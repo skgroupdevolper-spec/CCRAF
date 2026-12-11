@@ -95,7 +95,7 @@ export default function Header({ s }: { s: PublicSettings }) {
         {mega !== null && menu[mega]?.children?.length ? (
           <div className="hidden xl:block absolute inset-x-0 top-full" onMouseEnter={() => setMega(mega)}>
             <div className="container-x">
-              <div className="card mt-2 p-7 grid grid-cols-[1fr_2fr] gap-8 page-enter">
+              <div className="card mt-2 p-7 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-8 page-enter">
                 <div className="rounded-theme p-6 text-white bg-gradient-brand relative overflow-hidden">
                   <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-white/15 blob" />
                   <h3 className="text-2xl">{menu[mega].label}</h3>

@@ -80,7 +80,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             <div className="absolute top-20 right-[-120px] w-[460px] h-[460px] rounded-full opacity-25 blur-3xl blob" style={{ background: "var(--c-highlight)" }} />
             <div className="absolute bottom-[-160px] left-1/3 w-[420px] h-[420px] rounded-full opacity-20 blur-3xl blob" style={{ background: "var(--c-secondary)" }} />
           </div>
-          <div className="container-x relative grid lg:grid-cols-[1.05fr_.95fr] gap-10 items-center pt-10 pb-16 md:pt-16 md:pb-24">
+          <div className="container-x relative grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] gap-10 items-center pt-10 pb-16 md:pt-16 md:pb-24">
             <div className="relative z-10">
               {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
               <h1 className="mt-5">{p.title} {(p.highlight || (p.words || []).length > 0) && <WordRotator words={[p.highlight, ...((Array.isArray(p.words) ? p.words : []) as string[])].filter(Boolean)} />}</h1>
@@ -216,7 +216,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
     case "donateStrip": {
       const st = await getSettings();
       return (
-        <div className="rounded-theme p-6 md:p-10 bg-gradient-brand text-white grid md:grid-cols-[1fr_auto] gap-6 items-center reveal">
+        <div className="rounded-theme p-6 md:p-10 bg-gradient-brand text-white grid md:grid-cols-[minmax(0,1fr)_auto] gap-6 items-center reveal">
           <div><h2>{p.title || "Make a difference today"}</h2>{p.subtitle && <p className="mt-2 text-white/85">{p.subtitle}</p>}</div>
           <div className="flex flex-wrap gap-2">
             {st.payments.presetAmounts.map((a) => <Link key={a} href={`/donate?amount=${a}`} className="btn btn-white">₹{Number(a).toLocaleString("en-IN")}</Link>)}
@@ -449,7 +449,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className={cx("grid gap-10 text-ink", p.showForm !== false && "lg:grid-cols-[1fr_420px]")}>
+          <div className={cx("grid gap-10 text-ink", p.showForm !== false && "lg:grid-cols-[minmax(0,1fr)_420px]")}>
             <div className="space-y-4 stick">
               {rows.length === 0 && <p className="text-muted">No open positions right now — send us a general application.</p>}
               {rows.map((j) => (
@@ -520,7 +520,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="grid lg:grid-cols-[400px_1fr] gap-8 text-ink items-start">
+          <div className="grid lg:grid-cols-[400px_minmax(0,1fr)] gap-8 text-ink items-start">
             <div className="space-y-4 stick">
               {items.map((it) => (
                 <a key={it.l} href={it.h} className="card p-5 flex gap-4 items-start tilt">
@@ -566,7 +566,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       const causes = (await all("campaigns", { active: true })).map((c) => ({ id: c.id, slug: c.slug, title: c.title, image: c.image, impactNote: c.impactNote, suggestedAmounts: c.suggestedAmounts }));
       const TRUST = [["ShieldCheck", "Secure payments", "PCI-DSS via Razorpay"], ["FileText", "80G receipt", "Instant e-receipt by email"], ["Sparkles", "UPI in seconds", "GPay, PhonePe, Paytm, BHIM"], ["Eye", "Privacy first", "We never share your data"]];
       return (
-        <div className="grid lg:grid-cols-[1fr_1.15fr] gap-10 items-start">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-10 items-start">
           <div className="stick">
             {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
             <h1 className="mt-3">{p.title} {p.highlight && <span className="text-gradient">{p.highlight}</span>}</h1>
@@ -753,7 +753,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       );
     case "quote":
       return (
-        <div className="grid md:grid-cols-[auto_1fr] gap-8 items-center max-w-5xl mx-auto reveal">
+        <div className="grid md:grid-cols-[auto_minmax(0,1fr)] gap-8 items-center max-w-5xl mx-auto reveal">
           {p.image && <img src={p.image} alt="" className="w-40 h-40 md:w-56 md:h-56 rounded-full object-cover mx-auto shadow-xl ring-8 ring-primary/15" />}
           <div>
             <QuoteIcon size={44} className="text-primary" />
@@ -798,7 +798,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
     case "map": {
       const st = await getSettings();
       return (
-        <div className="grid lg:grid-cols-[1fr_1.4fr] gap-6 text-ink">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-6 text-ink">
           <div className="card p-7 space-y-5 reveal">
             <h2>{p.title || "Visit us"}</h2>
             <p className="flex gap-3"><MapPin className="text-primary shrink-0" />{st.contact.address}</p>

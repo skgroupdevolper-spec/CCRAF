@@ -20,7 +20,7 @@ export default async function Page({ params }: P) {
   return (
     <>
       <PageBanner title={p.title} subtitle={p.summary} image={p.image} crumbs={[{ label: "Focus Areas", href: "/focus-areas" }, { label: p.title }]} />
-      <section className="container-x py-14 grid lg:grid-cols-[1fr_340px] gap-10 items-start">
+      <section className="container-x py-14 grid lg:grid-cols-[minmax(0,1fr)_340px] gap-10 items-start">
         <article className="stick">
           {p.image && <div className="rounded-theme overflow-hidden shadow-xl mb-8"><Pic src={p.image} alt={p.title} ratio="aspect-video" hover={false} priority /></div>}
           <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(p.content) }} />

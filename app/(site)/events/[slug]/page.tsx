@@ -30,7 +30,7 @@ export default async function Page({ params }: P) {
     <>
       <PageBanner title={e.title} subtitle={e.summary} image={e.image} crumbs={[{ label: "Events & Projects", href: "/events" }, { label: e.title }]} />
 
-      <section className="container-x py-12 md:py-16 grid lg:grid-cols-[1fr_360px] gap-10 items-start">
+      <section className="container-x py-12 md:py-16 grid lg:grid-cols-[minmax(0,1fr)_360px] gap-10 items-start">
         <article className="stick min-w-0">
           <div className="glow p-3"><div className="rounded-[22px] overflow-hidden"><Pic src={e.image} alt={e.title} ratio="aspect-[16/10]" hover={false} priority /></div></div>
 

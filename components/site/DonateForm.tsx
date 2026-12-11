@@ -194,7 +194,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
           )}
 
           {method === "upi" && (
-            <div className="mt-5 grid sm:grid-cols-[auto_1fr] gap-5 items-center">
+            <div className="mt-5 grid sm:grid-cols-[auto_minmax(0,1fr)] gap-5 items-center">
               <div className="mx-auto p-3 bg-white rounded-2xl shadow-inner border">{p.upi.qrImage ? <img src={p.upi.qrImage} alt="UPI QR" className="w-52 h-52" /> : qr ? <img src={qr} alt="UPI QR" className="w-52 h-52" /> : <div className="w-52 h-52 grid place-items-center"><Loader2 className="animate-spin" /></div>}</div>
               <div className="space-y-3">
                 <p className="text-[15px]">Scan with any UPI app or tap below on your phone.</p>

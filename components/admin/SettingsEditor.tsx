@@ -234,7 +234,7 @@ function MenuEditor({ value, onChange }: { value: any[]; onChange: (v: any[]) =>
     <div className="space-y-3">
       {v.map((m, i) => (
         <div key={i} className="border rounded-xl p-3">
-          <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-2">
+          <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
             <input className="input !py-2 text-sm" placeholder="Label" value={m.label} onChange={(e) => upd(i, { label: e.target.value })} />
             <input className="input !py-2 text-sm" placeholder="/link" value={m.href} onChange={(e) => upd(i, { href: e.target.value })} />
             <div className="flex">

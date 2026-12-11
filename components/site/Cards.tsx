@@ -48,7 +48,7 @@ export function PageBanner({ title, subtitle, image, crumbs }: { title: string; 
             ))}
           </div>
         )}
-        <div className={image ? "grid lg:grid-cols-[1fr_380px] gap-8 items-center" : ""}>
+        <div className={image ? "grid lg:grid-cols-[minmax(0,1fr)_380px] gap-8 items-center" : ""}>
           <div>
             <h1 className="max-w-4xl">{title}</h1>
             {subtitle && <p className="mt-4 max-w-2xl text-lg text-white/90">{subtitle}</p>}
