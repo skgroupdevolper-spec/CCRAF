@@ -24,8 +24,8 @@ function Scene() {
   return (
     <group ref={g}>
       <Float speed={1.6} rotationIntensity={0.6} floatIntensity={1.2}>
-        <Sphere args={[1.35, 96, 96]}>
-          <MeshDistortMaterial color={c.p} distort={0.38} speed={1.8} roughness={0.15} metalness={0.15} />
+        <Sphere args={[0.62, 96, 96]} position={[-1.75, -1.25, 0.6]}>
+          <MeshDistortMaterial color={c.p} distort={0.42} speed={1.8} roughness={0.15} metalness={0.15} />
         </Sphere>
       </Float>
       <Float speed={2.2} rotationIntensity={1.4} floatIntensity={1.6}>
