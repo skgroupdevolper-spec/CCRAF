@@ -1,0 +1,165 @@
+// Default site settings. Everything here is editable in Admin → Settings.
+export const IMG = (p: string) => `https://ccraf.com/wp-content/uploads/${p}`;
+
+export const DEFAULT_SETTINGS = {
+  general: {
+    siteName: "CCRAF",
+    fullName: "Centre for Community Resilience and Advocacy Foundation",
+    tagline: "Building Resilient Minds & Empowered Communities",
+    logo: IMG("2026/01/FOUNDER-INFOTECH-LOGO.pdf.png"),
+    logoDark: "",
+    favicon: "/icons/icon-192.png",
+    showNameNextToLogo: true,
+  },
+  contact: {
+    phone: "+91 9799024701",
+    whatsapp: "919799024701",
+    email: "info@ccraf.com",
+    address: "507, City Corporate, Malviya Marg, C-Scheme, Jaipur-302001, Rajasthan",
+    hours: "Mon – Sat, 10:00 AM – 6:00 PM",
+    mapEmbed: "https://www.google.com/maps?q=City+Corporate+C-Scheme+Jaipur&output=embed",
+  },
+  social: {
+    facebook: "https://www.facebook.com/share/1DdBWGRYKp/",
+    instagram: "https://www.instagram.com/ccraf_india",
+    youtube: "https://www.youtube.com/@centreforcraf",
+    twitter: "",
+    linkedin: "",
+  },
+  theme: {
+    primary: "#f97316",
+    secondary: "#0d9488",
+    accent: "#db2777",
+    highlight: "#7c3aed",
+    background: "#fffaf5",
+    surface: "#ffffff",
+    text: "#1f2937",
+    muted: "#6b7280",
+    headingFont: "Poppins",
+    bodyFont: "Mukta",
+    baseFontSize: 17,
+    headingScale: 1,
+    radius: 20,
+    buttonStyle: "pill",
+    darkHeader: false,
+    enable3D: true,
+    animations: true,
+    customCss: "",
+  },
+  header: {
+    showTopbar: true,
+    topbarText: "80G tax exemption on every donation · Registered not-for-profit",
+    ctaText: "Donate Now",
+    ctaLink: "/donate",
+    sticky: true,
+    showSubscribe: true,
+  },
+  menu: [
+    { label: "Home", href: "/" },
+    {
+      label: "About Us", href: "/about-us", description: "Who we are, our people and our journey.",
+      children: [
+        { label: "Our Story", href: "/about-us" },
+        { label: "Our Team", href: "/team" },
+        { label: "Partners", href: "/partners" },
+        { label: "Certification & Transparency", href: "/transparency" },
+      ],
+    },
+    {
+      label: "What We Do", href: "/focus-areas", description: "Five focus areas building resilience across Rajasthan.",
+      children: [
+        { label: "Mental Health & Psychosocial Support", href: "/focus-areas/mental-health-psychosocial-support" },
+        { label: "Women's Empowerment & Gender Justice", href: "/focus-areas/womens-empowerment-gender-justice" },
+        { label: "Youth & Life Skills Education", href: "/focus-areas/youth-life-skills-education" },
+        { label: "Community Resilience & Livelihoods", href: "/focus-areas/community-resilience-livelihoods" },
+        { label: "Advocacy, Training & Research", href: "/focus-areas/advocacy-training-research" },
+      ],
+    },
+    { label: "Causes", href: "/causes" },
+    {
+      label: "Insights", href: "/blog", description: "Stories, newsletters and best practices.",
+      children: [
+        { label: "Blog & Stories", href: "/blog" },
+        { label: "Publications", href: "/publications" },
+        { label: "Events & Projects", href: "/events" },
+        { label: "Testimonials", href: "/testimonials" },
+      ],
+    },
+    {
+      label: "Get Involved", href: "/get-involved",
+      children: [
+        { label: "Volunteer", href: "/get-involved?type=volunteer" },
+        { label: "Partner With Us", href: "/get-involved?type=partner" },
+        { label: "Internship Program", href: "/careers?type=Internship" },
+        { label: "Careers", href: "/careers" },
+      ],
+    },
+    { label: "Media", href: "/media" },
+    { label: "Contact", href: "/contact" },
+  ],
+  mobileNav: [
+    { label: "Home", href: "/", icon: "Home" },
+    { label: "Causes", href: "/causes", icon: "HandHeart" },
+    { label: "Donate", href: "/donate", icon: "Heart" },
+    { label: "Updates", href: "/updates", icon: "Bell" },
+    { label: "Menu", href: "#menu", icon: "Menu" },
+  ],
+  footer: {
+    about: "CCRAF is a not-for-profit organisation working with students, women and vulnerable communities across Rajasthan to strengthen mental health, promote gender equality and build resilient communities.",
+    columns: [
+      { title: "About", links: [{ label: "Our Story", href: "/about-us" }, { label: "Our Team", href: "/team" }, { label: "Partners", href: "/partners" }, { label: "Transparency & Policies", href: "/transparency" }] },
+      { title: "Get Involved", links: [{ label: "Donate", href: "/donate" }, { label: "Join as a Volunteer", href: "/get-involved?type=volunteer" }, { label: "Join as a Partner", href: "/get-involved?type=partner" }, { label: "Careers", href: "/careers" }] },
+      { title: "Explore", links: [{ label: "Focus Areas", href: "/focus-areas" }, { label: "Blog", href: "/blog" }, { label: "Events & Projects", href: "/events" }, { label: "Privacy Policy", href: "/privacy-policy" }] },
+    ],
+    copyright: "© {year} CCRAF. All rights reserved.",
+    showNewsletter: true,
+    bottomLinks: [{ label: "Privacy Policy", href: "/privacy-policy" }, { label: "Terms", href: "/terms" }, { label: "Refund Policy", href: "/refund-policy" }],
+  },
+  payments: {
+    currency: "INR",
+    minAmount: 100,
+    presetAmounts: [500, 1000, 2500, 5000, 10000],
+    receiptPrefix: "CCRAF",
+    demoMode: true,
+    razorpay: { enabled: true, keyId: "", keySecret: "", webhookSecret: "" },
+    upi: { enabled: true, vpa: "ccraf@upi", payeeName: "CCRAF", qrImage: "" },
+    bank: { enabled: true, accountName: "Centre for Community Resilience and Advocacy Foundation", accountNo: "XXXXXXXXXXXX", ifsc: "XXXX0000000", bankName: "Your Bank", branch: "Jaipur" },
+    org: { pan: "XXXXX0000X", reg80G: "Add your 80G registration number", reg12A: "", csr1: "", signatory: "Authorised Signatory" },
+    thankYouMessage: "Thank you for standing with us. Your gift helps build resilient minds and empowered communities.",
+  },
+  email: {
+    smtp: { host: "", port: 587, secure: false, user: "", pass: "", fromName: "CCRAF", fromEmail: "info@ccraf.com" },
+    adminEmail: "info@ccraf.com",
+    notify: { donation: true, message: true, application: true, subscriber: true },
+    templates: {
+      donationSubject: "Thank you for your donation, {{name}} – Receipt {{receiptNo}}",
+      donationBody: "<p>Dear {{name}},</p><p>We have received your generous donation of <b>₹{{amount}}</b> towards <b>{{cause}}</b>. Your receipt number is <b>{{receiptNo}}</b>.</p><p>You can view and download your 80G receipt here: <a href=\"{{receiptUrl}}\">{{receiptUrl}}</a></p><p>With gratitude,<br/>Team CCRAF</p>",
+      contactSubject: "We received your message – CCRAF",
+      contactBody: "<p>Hi {{name}},</p><p>Thank you for reaching out. Our team will get back to you within 2 working days.</p><p>Team CCRAF</p>",
+      applicationSubject: "Thank you for applying – CCRAF",
+      applicationBody: "<p>Hi {{name}},</p><p>We received your {{kind}} application. Our team will review it and contact you soon.</p><p>Team CCRAF</p>",
+      subscribeSubject: "Welcome to the CCRAF community",
+      subscribeBody: "<p>Thank you for subscribing! You'll receive our newsletter, stories from the field and new campaigns.</p>",
+    },
+  },
+  features: {
+    liveDonationToasts: true,
+    whatsappButton: true,
+    pwa: true,
+    newsletterPopupDelay: 0,
+    cookieNotice: false,
+  },
+  seo: {
+    title: "CCRAF – Building Resilient Minds & Empowered Communities",
+    description: "Centre for Community Resilience and Advocacy Foundation works on mental health, women's empowerment, youth life skills and community resilience across Rajasthan. Donate and get involved.",
+    ogImage: IMG("2026/05/IMG_9031-scaled.jpg"),
+    googleAnalyticsId: "",
+  },
+};
+
+export type Settings = typeof DEFAULT_SETTINGS;
+
+export const FONT_OPTIONS = [
+  "Poppins", "Mukta", "Inter", "Nunito", "Montserrat", "Outfit", "DM Sans", "Plus Jakarta Sans", "Baloo 2",
+  "Hind", "Noto Sans Devanagari", "Playfair Display", "Lora", "Merriweather", "Raleway", "Rubik", "Work Sans",
+];
