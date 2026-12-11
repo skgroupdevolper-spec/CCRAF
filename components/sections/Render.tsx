@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Img from "../Img";
 import { ArrowRight, Heart, Play, Quote as QuoteIcon, Download, ChevronDown, Phone, Mail, MapPin, Megaphone, CalendarDays, Newspaper } from "lucide-react";
 import { publicSettings } from "@/lib/settings";
 import DonateForm from "../site/DonateForm";
@@ -15,6 +16,7 @@ import { WordRotator, Slideshow, Carousel, Ring, GroupTabs } from "../site/Fx";
 import Hero3DLoader from "./Hero3DLoader";
 import NewsletterForm from "../site/NewsletterForm";
 import SmartForm from "../site/Forms";
+import Publications from "../site/Publications";
 
 type Sec = { type: string; props: Record<string, any> };
 export type Query = Record<string, string | undefined>;
@@ -113,7 +115,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
             {slides.map((sl, i) => (
               <div key={i} className="relative snap-center shrink-0 w-full h-[60vh] min-h-[380px]">
-                <div className="absolute inset-0 bg-[#1b1430]" /><img src={img(sl.image)} alt={sl.title} className="absolute inset-0 w-full h-full object-contain" />
+                <div className="absolute inset-0 bg-[#1b1430]" /><Img src={img(sl.image)} alt={sl.title} priority={i === 0} sizes="100vw" className="absolute inset-0 w-full h-full object-contain" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/10" />
                 <div className="container-x relative h-full flex flex-col justify-center text-white">
                   <h1 className="max-w-2xl">{sl.title}</h1>
@@ -298,18 +300,18 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="columns-2 md:columns-4 gap-4 [&>*]:mb-4">
             {rows.filter((r) => r.kind === "image").map((r) => (
-              <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="block rounded-theme overflow-hidden reveal group"><img src={r.url} alt={r.title} loading="lazy" className="w-full group-hover:scale-105 transition duration-700" /></a>
+              <figure key={r.id} className="block rounded-theme overflow-hidden reveal group bg-white shadow-sm"><Img src={r.url} alt={r.title} zoom sizes="(max-width: 768px) 50vw, 25vw" className="w-full h-auto cursor-zoom-in group-hover:opacity-90 transition" /></figure>
             ))}
           </div>
         </>
       );
     }
     case "publications": {
-      const rows = await all("publications", p.kind ? { kind: p.kind } : undefined, undefined, Number(p.limit) || 50);
+      const rows = await all("publications", p.kind ? { kind: p.kind } : undefined, "date DESC", Number(p.limit) || 60);
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <PublicationGrid rows={rows} />
+          <PublicationGrid rows={rows} showFilters={!p.kind} />
         </>
       );
     }
@@ -428,7 +430,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           {p.showPhotos !== false && images.length > 0 && (
             <div><h2 className="mb-6">Photo gallery</h2>
               <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [&>*]:mb-4">
-                {images.map((r) => <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="block rounded-theme overflow-hidden group relative reveal"><img src={r.url} alt={r.title} loading="lazy" className="w-full group-hover:scale-105 transition duration-700" /><span className="absolute inset-x-0 bottom-0 p-3 text-white text-sm bg-gradient-to-t from-black/60 opacity-0 group-hover:opacity-100 transition">{r.title}</span></a>)}
+                {images.map((r) => <figure key={r.id} className="block rounded-theme overflow-hidden group relative reveal bg-white shadow-sm"><Img src={r.url} alt={r.title} zoom sizes="(max-width: 768px) 50vw, 25vw" className="w-full h-auto cursor-zoom-in" />{r.title && <figcaption className="px-3 py-2 text-sm text-muted">{r.title}</figcaption>}</figure>)}
               </div>
             </div>
           )}
@@ -541,7 +543,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="card p-5 mb-8 flex flex-col sm:flex-row items-center gap-4 justify-between"><b>Get updates by email</b><NewsletterForm /></div>
           {anns.filter((a) => a.display !== "ticker").map((a) => (
             <Link key={"a" + a.id} href={a.ctaUrl || "#"} className="card overflow-hidden flex mb-4 tilt">
-              {a.image && <img src={a.image} alt="" className="w-28 md:w-40 object-cover" />}
+              {a.image && <Img src={a.image} alt="" sizes="160px" className="w-28 md:w-40 object-contain bg-white" />}
               <div className="p-5"><span className="text-xs font-bold uppercase text-accent flex items-center gap-1"><Megaphone size={13} /> Announcement</span><h3 className="mt-1">{a.title}</h3>{a.message && <p className="text-muted text-[15px] mt-1">{a.message}</p>}</div>
             </Link>
           ))}
@@ -845,27 +847,8 @@ export function TeamGrid({ rows }: { rows: any[] }) {
   );
 }
 
-export function PublicationGrid({ rows }: { rows: any[] }) {
-  return (
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">
-      {rows.map((r) => (
-        <div key={r.id} className="glow overflow-hidden reveal flex flex-col">
-          {r.cover ? <Pic src={r.cover} alt={r.title} ratio="aspect-[4/3]" hover={false} /> : <div className="aspect-[4/3] bg-gradient-brand grid place-items-center text-white"><span className="text-center"><Download size={40} className="mx-auto" /><b className="block mt-2 font-head">{r.kind}</b></span></div>}
-          <div className="p-5 flex flex-col flex-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-secondary">{r.kind} · {fmtDate(r.date)}</span>
-            <h3 className="mt-2">{r.title}</h3>
-            <p className="text-muted text-[15px] mt-2 flex-1">{r.summary}</p>
-            {r.fileUrl ? (
-              <div className="flex gap-2 mt-4">
-                <a href={r.fileUrl} target="_blank" rel="noreferrer" className="btn btn-ghost flex-1">View</a>
-                <a href={r.fileUrl} download className="btn btn-primary flex-1"><Download size={16} />Download</a>
-              </div>
-            ) : <span className="text-sm text-muted mt-4">Coming soon</span>}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+export function PublicationGrid({ rows, showFilters = true }: { rows: any[]; showFilters?: boolean }) {
+  return <Publications rows={rows.map((r) => ({ id: r.id, title: r.title, kind: r.kind, summary: r.summary, cover: r.cover, fileUrl: r.fileUrl, date: r.date }))} showFilters={showFilters} />;
 }
 
 function Filters({ param, current, options }: { base: string; param: string; current?: string; options: string[][] }) {

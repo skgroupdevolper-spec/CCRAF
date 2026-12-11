@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin, Heart, ChevronRight } from "lucide-react";
 import Icon from "../Icon";
+import Img from "../Img";
 import { inr, fmtDate, cx } from "@/lib/utils";
 
 const FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='#fdba74'/><stop offset='1' stop-color='#f0abfc'/></linearGradient></defs><rect width='400' height='300' fill='url(#g)'/></svg>`);
 export const img = (u?: string) => u || FALLBACK;
 
-/** Shows the WHOLE image (never cropped). Empty space is filled with a soft blurred copy of the same picture. */
-export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hover = true, priority = false }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean }) {
+/** Shows the WHOLE image — never cropped — in its original sharpness. */
+export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hover = true, priority = false, zoom = true, sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean; zoom?: boolean; sizes?: string }) {
   const u = img(src);
-  if (ratio === "auto") return <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("block w-full h-auto", hover && "group-hover:scale-[1.03] transition duration-700", className)} />;
+  if (ratio === "auto") return <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("block w-full h-auto", hover && "group-hover:scale-[1.03] transition duration-700", className)} />;
   return (
     <div className={cx("relative overflow-hidden", ratio, className)} style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 8%, #fff), color-mix(in srgb, var(--c-highlight) 8%, #fff))" }}>
-      <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("relative w-full h-full object-contain text-transparent", hover && "group-hover:scale-[1.03] transition duration-700")} />
+      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("relative w-full h-full object-contain text-transparent", hover && "group-hover:scale-[1.03] transition duration-700")} />
     </div>
   );
 }
@@ -36,7 +37,6 @@ export function PageBanner({ title, subtitle, image, crumbs }: { title: string; 
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-brand" />
-      {image && <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 blur-sm" />}
       <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/15 blob" />
       <div className="absolute left-1/3 -bottom-24 w-64 h-64 rounded-full bg-white/10 blob" />
       <div className="container-x relative py-14 md:py-24 text-white">
@@ -53,7 +53,7 @@ export function PageBanner({ title, subtitle, image, crumbs }: { title: string; 
             <h1 className="max-w-4xl">{title}</h1>
             {subtitle && <p className="mt-4 max-w-2xl text-lg text-white/90">{subtitle}</p>}
           </div>
-          {image && <div className="hidden lg:block rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white/30"><Pic src={image} alt={title} ratio="aspect-[4/3]" hover={false} /></div>}
+          {image && <div className="hidden lg:block rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white/30 bg-white"><Pic src={image} alt={title} ratio="auto" hover={false} priority zoom sizes="380px" /></div>}
         </div>
       </div>
       <svg className="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-bg" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor"><path d="M0 60V30C240 0 480 0 720 22s480 38 720 8v30z" /></svg>
@@ -146,17 +146,15 @@ export function EventCard({ e }: { e: any }) {
 
 export function ProgramCard({ p, i = 0 }: { p: any; i?: number }) {
   return (
-    <Link href={`/focus-areas/${p.slug}`} className="group relative block rounded-[28px] overflow-hidden min-h-[340px] reveal shadow-[0_20px_45px_-25px_rgba(0,0,0,.45)]" style={{ transitionDelay: `${i * 70}ms` }}>
-      <div className="absolute inset-0 bg-gradient-brand" />
-      {p.image && <img src={p.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover text-transparent group-hover:scale-110 transition duration-[1200ms]" />}
-      <div className="absolute inset-0 transition duration-500" style={{ background: `linear-gradient(180deg, transparent 20%, color-mix(in srgb, ${p.color} 55%, #000) 100%)` }} />
-      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${p.color} 35%, transparent), color-mix(in srgb, ${p.color} 85%, #000))` }} />
-      <span className="absolute top-5 left-5 w-12 h-12 rounded-2xl chip-glass grid place-items-center shadow" style={{ color: p.color }}><Icon name={p.icon} size={22} /></span>
-      <span className="absolute top-4 right-5 font-head font-extrabold text-5xl text-white/25">{String(i + 1).padStart(2, "0")}</span>
-      <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-        <h3 className="text-white text-xl md:text-2xl">{p.title}</h3>
-        <p className="text-white/85 text-[15px] mt-2 line-clamp-2 max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100 transition-all duration-500">{p.summary}</p>
-        <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">Know more <span className="w-8 h-8 rounded-full bg-white/20 grid place-items-center group-hover:bg-white group-hover:text-ink transition"><ArrowRight size={15} /></span></span>
+    <Link href={`/focus-areas/${p.slug}`} className="group card overflow-hidden flex flex-col reveal hover:-translate-y-1 hover:shadow-xl transition" style={{ transitionDelay: `${i * 70}ms` }}>
+      <div className="relative">
+        <Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" />
+        <span className="absolute top-4 left-4 w-11 h-11 rounded-2xl bg-white/95 grid place-items-center shadow" style={{ color: p.color }}><Icon name={p.icon} size={20} /></span>
+      </div>
+      <div className="p-5 flex flex-col flex-1 border-t-4" style={{ borderTopColor: p.color }}>
+        <h3 className="text-lg md:text-xl">{p.title}</h3>
+        {p.summary && <p className="text-muted text-[15px] mt-2 line-clamp-3 flex-1">{p.summary}</p>}
+        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: p.color }}>Know more <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
       </div>
     </Link>
   );

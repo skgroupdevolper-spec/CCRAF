@@ -123,7 +123,7 @@ export default function LiveLayer({ announcements, whatsapp, liveToasts, pwa }: 
       {popup && path !== "/donate" && (
         <div className="fixed inset-0 z-[80] grid place-items-end sm:place-items-center p-0 sm:p-6 bg-black/50 backdrop-blur-sm no-print" onClick={closePopup}>
           <div className="w-full sm:max-w-md bg-surface rounded-t-[28px] sm:rounded-theme overflow-hidden shadow-2xl" style={{ animation: "slideUp .5s cubic-bezier(.2,.7,.2,1)" }} onClick={(e) => e.stopPropagation()}>
-            {popup.image ? <img src={popup.image} alt="" className="w-full h-52 object-cover" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} /> : <div className="h-3" style={{ background: popup.color || "var(--c-primary)" }} />}
+            {popup.image ? <img src={popup.image} alt="" className="w-full max-h-72 object-contain bg-black/5" onError={(e) => ((e.target as HTMLImageElement).style.display = "none")} /> : <div className="h-3" style={{ background: popup.color || "var(--c-primary)" }} />}
             <div className="p-6">
               <span className="eyebrow">New</span>
               <h3 className="text-2xl mt-2">{popup.title}</h3>

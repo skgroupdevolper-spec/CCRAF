@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 8;
+const VERSION = 9;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -69,7 +69,25 @@ const DOCS = [
 
 const MEDIA = ["2026/01/2816X1536-scaled.jpg", "2026/01/700X1024.jpg", "2026/01/Gemini_Generated_Image_nojczjnojczjnojc.png", "2026/01/ChatGPT-Image-Jan-10-2026-09_04_46-AM.png"];
 
+/** Several build workers can start at once — a lock row makes sure only one of them syncs (this caused duplicate rows). */
 export async function syncContent(db: Client) {
+  const one = async (sql: string, args: InValue[] = []) => (await db.execute({ sql, args })).rows as any[];
+  const v = await one(`SELECT value FROM settings WHERE key = 'content_version'`);
+  if (Number(v[0]?.value || 1) >= VERSION) return;
+  await one(`DELETE FROM settings WHERE key = 'content_lock' AND updatedAt < datetime('now', '-3 minutes')`);
+  try { await one(`INSERT INTO settings (key, value, updatedAt) VALUES ('content_lock', '1', datetime('now'))`); } catch { return; }
+  try { await syncContentInner(db); } finally { await one(`DELETE FROM settings WHERE key = 'content_lock'`); }
+}
+
+/** Remove rows that were inserted twice (keeps the oldest copy). */
+async function dedupe(q: (sql: string, args?: InValue[]) => Promise<any[]>) {
+  const keys: [string, string][] = [["publications", "COALESCE(fileUrl,'') || '|' || title"], ["team", "name"], ["testimonials", "name || '|' || COALESCE(quote,'')"], ["gallery", "url"], ["events", "slug"], ["causes", "slug"], ["posts", "slug"], ["programs", "slug"], ["partners", "name"], ["jobs", "title"], ["faqs", "question"], ["announcements", "title"]];
+  for (const [t, k] of keys) {
+    try { await q(`DELETE FROM ${t} WHERE id NOT IN (SELECT MIN(id) FROM ${t} GROUP BY ${k})`); } catch { /* table/column may not exist */ }
+  }
+}
+
+async function syncContentInner(db: Client) {
   const q = async (sql: string, args: InValue[] = []) => (await db.execute({ sql, args })).rows as any[];
   const v = await q(`SELECT value FROM settings WHERE key = 'content_version'`);
   const current = Number(v[0]?.value || 1);
@@ -112,6 +130,7 @@ export async function syncContent(db: Client) {
     await ins("jobs", { title: "General Application – All Roles", kind: "Job", location: "Jaipur (Corporate Office) / Field / Remote", summary: "Full-time, part-time, contractual and volunteer engagements across programme, research, field, training, counselling, advocacy, admin and media roles.", description: "<p>No specific opening right now? Send us your profile and preferred role — we'll contact you when a matching position opens.</p>", active: true });
 
   if (current < 3) await v3(q, ins);
+  if (current < 9) await dedupe(q);
   if (current < 8) {
     // the scrolling ticker repeated the top-bar message — switch it off unless edited
     await q(`UPDATE announcements SET active = 0 WHERE display = 'ticker' AND title LIKE '80G tax benefit%' AND createdAt = updatedAt`);

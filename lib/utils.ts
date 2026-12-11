@@ -27,7 +27,11 @@ export const safeHtml = (h?: string) =>
   (h || "")
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/\son\w+\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, "")
-    .replace(/javascript:/gi, "");
+    .replace(/javascript:/gi, "")
+    // sharp images inside articles: WordPress thumbnails → original files
+    .replace(/(https?:\/\/(?:www\.)?ccraf\.com\/wp-content\/uploads\/[^"'\s)]+?)-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))/gi, "$1$2")
+    .replace(/\s(?:srcset|sizes)\s*=\s*("[^"]*"|'[^']*')/gi, "")
+    .replace(/<img\b(?![^>]*\bloading=)/gi, '<img loading="lazy" decoding="async"');
 
 export function youtubeEmbed(url?: string) {
   if (!url) return null;

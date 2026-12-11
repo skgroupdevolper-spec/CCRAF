@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, Children } from "react";
 import { ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { cx } from "@/lib/utils";
+import Img from "../Img";
 
 export function ScrollProgress() {
   const [p, setP] = useState(0);
@@ -43,20 +44,20 @@ export function WordRotator({ words, className }: { words: string[]; className?:
   );
 }
 
-/** Crossfading slideshow with slow zoom (Ken Burns). Images are shown whole. */
-export function Slideshow({ images, alt = "", fit = "cover" }: { images: string[]; alt?: string; fit?: "cover" | "contain" }) {
+/** Crossfading slideshow. Images are shown whole and sharp (never cropped). */
+export function Slideshow({ images, alt = "", fit = "contain" }: { images: string[]; alt?: string; fit?: "cover" | "contain" }) {
   const [i, setI] = useState(0);
   useEffect(() => { if (images.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % images.length), 4500); return () => clearInterval(t); }, [images.length]);
   return (
     <div className="relative aspect-[3/2] overflow-hidden" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 10%, #fff), color-mix(in srgb, var(--c-highlight) 10%, #fff))" }}>
       {images.map((src, k) => (
-        <img key={src + k} src={src} alt={k === 0 ? alt : ""} loading={k === 0 ? "eager" : "lazy"}
-          className={cx("absolute inset-0 w-full h-full transition-all duration-[1400ms] ease-out", fit === "cover" ? "object-cover" : "object-contain")}
-          style={{ opacity: k === i ? 1 : 0, transform: k === i ? "scale(1.06)" : "scale(1)" }} />
+        <Img key={src + k} src={src} alt={k === 0 ? alt : ""} priority={k === 0} zoom sizes="(max-width: 1024px) 100vw, 600px"
+          className={cx("absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out cursor-zoom-in", fit === "cover" ? "object-cover" : "object-contain")}
+          style={{ opacity: k === i ? 1 : 0, zIndex: k === i ? 1 : 0 }} />
       ))}
       {images.length > 1 && (
-        <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">
-          {images.map((_, k) => <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={cx("h-2 rounded-full transition-all", k === i ? "w-6 bg-white" : "w-2 bg-white/60")} />)}
+        <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 z-10">
+          {images.map((_, k) => <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={cx("h-2 rounded-full transition-all", k === i ? "w-6 bg-primary" : "w-2 bg-black/25")} />)}
         </div>
       )}
     </div>

@@ -38,7 +38,7 @@ export default function InstagramFeed({ handle, profileUrl, limit, pinned }: { h
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {posts.slice(0, limit).map((p) => (
             <a key={p.id} href={p.link} target="_blank" rel="noreferrer" className="group relative aspect-square rounded-2xl overflow-hidden bg-soft">
-              {p.image && <img src={p.image} alt={p.caption?.slice(0, 80) || "Instagram post"} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />}
+              {p.image && <img src={p.image} alt={p.caption?.slice(0, 80) || "Instagram post"} loading="lazy" className="w-full h-full object-contain bg-black/5 group-hover:scale-105 transition duration-500" />}
               {p.type === "VIDEO" && <Play className="absolute top-3 right-3 text-white drop-shadow" size={22} fill="currentColor" />}
               <div className="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition p-3 flex flex-col justify-end text-white text-xs">
                 <span className="line-clamp-3">{p.caption}</span>

@@ -2,6 +2,7 @@ import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import MobileNav from "@/components/site/MobileNav";
 import LiveLayer from "@/components/site/LiveLayer";
+import Lightbox from "@/components/site/Lightbox";
 import Link from "next/link";
 import { ScrollProgress, BackToTop } from "@/components/site/Fx";
 import { getSettings, publicSettings } from "@/lib/settings";
@@ -39,6 +40,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Footer s={s} />
       <BackToTop />
       <MobileNav items={s.mobileNav as any} />
+      <Lightbox />
       <LiveLayer
         announcements={anns.filter((a) => a.display === "popup" || a.display === "toast") as any}
         whatsapp={s.features.whatsappButton ? s.contact.whatsapp : undefined}

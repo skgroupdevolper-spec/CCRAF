@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   devIndicators: false,
   serverExternalPackages: ["@libsql/client", "libsql", "nodemailer", "bcryptjs"],
-  images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
+  images: { remotePatterns: [{ protocol: "https", hostname: "**" }], formats: ["image/webp"], minimumCacheTTL: 60 * 60 * 24 * 30, deviceSizes: [640, 828, 1200, 1920], imageSizes: [96, 256, 384] },
   // Old ccraf.com (WordPress) URLs → new pages, so existing links & Google results keep working
   async redirects() {
     const r = (source: string, destination: string) => ({ source, destination, permanent: true });
