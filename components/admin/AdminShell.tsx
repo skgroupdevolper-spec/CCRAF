@@ -60,7 +60,7 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
     <div className="min-h-screen bg-[#f6f5fb] text-[15px]" style={{ fontSize: 15 }}>
       <aside className={cx("fixed inset-y-0 left-0 z-50 w-64 text-white flex flex-col transition-transform lg:translate-x-0", side ? "translate-x-0" : "-translate-x-full")} style={{ background: "linear-gradient(180deg,#1b1430,#2a1846 60%,#3b1d4e)" }}>
         <div className="flex items-center gap-2 p-4 border-b border-white/10">
-          {logo && <img src={logo} alt="" className="w-9 h-9 rounded-lg bg-white object-contain p-0.5" />}
+          {logo && <img src={logo} alt="" className="h-9 w-auto max-w-[70px] object-contain" />}
           <div className="flex-1"><b className="font-head">{siteName}</b><div className="text-[11px] text-white/50">Admin dashboard</div></div>
           <button className="lg:hidden" onClick={() => setSide(false)}><X size={18} /></button>
         </div>

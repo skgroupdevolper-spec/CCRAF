@@ -11,7 +11,7 @@ function layout(html: string, s: Awaited<ReturnType<typeof getSettings>>) {
   <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
   <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:14px;overflow:hidden">
   <tr><td style="background:${p};padding:20px 28px;color:#fff;font-size:20px;font-weight:bold">
-    ${s.general.logo ? `<img src="${s.general.logo}" alt="" height="40" style="vertical-align:middle;background:#fff;border-radius:8px;padding:4px;margin-right:10px">` : ""}${s.general.siteName}</td></tr>
+    ${s.general.logo ? `<img src="${s.general.logo}" alt="" height="40" style="vertical-align:middle;margin-right:10px">` : ""}${s.general.siteName}</td></tr>
   <tr><td style="padding:28px;color:#1f2937;font-size:15px;line-height:1.6">${html}</td></tr>
   <tr><td style="padding:18px 28px;background:#fafafa;color:#6b7280;font-size:12px">${s.general.fullName}<br>${s.contact.address}<br>${s.contact.phone} · ${s.contact.email}</td></tr>
   </table></td></tr></table></body></html>`;

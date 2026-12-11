@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
     logoDark: "",
     favicon: "/icons/icon-192.png",
     showNameNextToLogo: true,
+    logoBadge: true,
   },
   contact: {
     phone: "+91 9799024701",

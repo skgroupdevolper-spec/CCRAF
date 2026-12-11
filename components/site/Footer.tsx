@@ -25,7 +25,7 @@ export default function Footer({ s }: { s: PublicSettings }) {
       <div className="container-x relative grid gap-10 md:grid-cols-12 py-14">
         <div className="md:col-span-4">
           <div className="flex items-center gap-3">
-            {s.general.logo && <img src={s.general.logo} alt="" className="h-12 w-12 object-contain bg-white rounded-xl p-1" />}
+            {s.general.logo && <img src={s.general.logo} alt="" className="h-14 w-auto max-w-[180px] object-contain" />}
             <div>
               <div className="font-head font-extrabold text-2xl text-white">{s.general.siteName}</div>
               <div className="text-xs text-white/60">{s.general.fullName}</div>

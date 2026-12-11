@@ -55,7 +55,11 @@ export default function Header({ s }: { s: PublicSettings }) {
       >
         <div className="container-x flex items-center justify-between h-16 md:h-[76px] gap-4">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            {s.general.logo ? <img src={s.general.logo} alt={s.general.siteName} className="h-10 md:h-12 w-auto max-w-[120px] xl:max-w-[150px] object-contain" /> : null}
+            {s.general.logo ? (
+              <span className={cx("inline-flex items-center", (s.general as any).logoBadge !== false && "rounded-2xl px-2.5 py-1.5 shadow-md")} style={(s.general as any).logoBadge !== false ? { background: "linear-gradient(120deg, var(--c-primary), var(--c-accent) 55%, var(--c-highlight))" } : undefined}>
+                <img src={s.general.logo} alt={s.general.siteName} className="h-9 md:h-11 w-auto max-w-[130px] xl:max-w-[160px] object-contain" />
+              </span>
+            ) : null}
             {s.general.showNameNextToLogo && (
               <span className="leading-tight xl:hidden 2xl:inline">
                 <span className="block font-head font-extrabold text-lg md:text-xl text-gradient">{s.general.siteName}</span>
