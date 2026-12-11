@@ -42,6 +42,11 @@ export default function Dashboard() {
           <Heart size={20} fill="currentColor" /><b className="flex-1">{d.wall} donor message{d.wall > 1 ? "s" : ""} waiting for your approval on the Donor Wall</b><span className="text-sm underline">Review →</span>
         </Link>
       )}
+      {d.members > 0 && (
+        <Link href="/admin/r/applications?published=false" className="flex items-center gap-3 p-4 rounded-2xl text-white shadow" style={{ background: "linear-gradient(120deg, var(--c-secondary), var(--c-highlight))" }}>
+          <Users size={20} /><b className="flex-1">{d.members} new volunteer / partner / intern application{d.members > 1 ? "s" : ""} — approve to show them on the website</b><span className="text-sm underline">Review →</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map(({ l, v, I, c, h }) => (
           <Link key={l} href={h} className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition">

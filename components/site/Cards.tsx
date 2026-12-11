@@ -10,8 +10,7 @@ export const img = (u?: string) => u || FALLBACK;
 export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hover = true, priority = false }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean }) {
   const u = img(src);
   return (
-    <div className={cx("relative overflow-hidden bg-soft", ratio, className)}>
-      <img src={u} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" loading="lazy" />
+    <div className={cx("relative overflow-hidden", ratio, className)} style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 8%, #fff), color-mix(in srgb, var(--c-highlight) 8%, #fff))" }}>
       <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("relative w-full h-full object-contain", hover && "group-hover:scale-[1.03] transition duration-700")} />
     </div>
   );

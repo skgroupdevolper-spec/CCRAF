@@ -23,7 +23,8 @@ export async function POST(req: Request) {
     kind = KINDS.includes(String(fd.get("kind"))) ? String(fd.get("kind")) : "volunteer";
     const def = FORMS[kind];
     const labels: Record<string, string> = {};
-    def.sections.forEach((s) => s.fields.forEach((f) => (labels[f.name] = f.label)));
+    const publicFields = new Set<string>();
+    def.sections.forEach((s) => s.fields.forEach((f) => { labels[f.name] = f.label; if (f.public) publicFields.add(f.name); }));
     for (const [k, v] of fd.entries()) {
       if (k === "kind") continue;
       if (typeof v === "string") {
@@ -35,11 +36,14 @@ export async function POST(req: Request) {
         const ext = path.extname(v.name).toLowerCase();
         if (!OK_EXT.includes(ext)) return bad(`${v.name}: only PDF, DOC or image files are allowed`);
         const ym = new Date().toISOString().slice(0, 7);
-        const dir = path.join(UPLOAD_DIR, "private", "applications", ym);
+        const isPublic = publicFields.has(k);
+        if (isPublic && ![".png", ".jpg", ".jpeg"].includes(ext)) return bad(`${v.name}: photo / logo must be JPG or PNG`);
+        const dir = isPublic ? path.join(UPLOAD_DIR, "members", ym) : path.join(UPLOAD_DIR, "private", "applications", ym);
         await fs.mkdir(dir, { recursive: true });
         const name = `${kind}-${crypto.randomBytes(8).toString("hex")}${ext}`;
         await fs.writeFile(path.join(dir, name), Buffer.from(await v.arrayBuffer()));
-        files[labels[k] || k] = `/api/admin/file/applications/${ym}/${name}`;
+        if (isPublic) answers.__photo = `/uploads/members/${ym}/${name}`;
+        else files[labels[k] || k] = `/api/admin/file/applications/${ym}/${name}`;
       }
     }
     for (const s of def.sections) for (const f of s.fields)
@@ -59,7 +63,8 @@ export async function POST(req: Request) {
     kind, name: str(answers.name, 120), email: str(answers.email, 200), phone: str(answers.phone, 20),
     organization: str(answers.organization, 200), position: str(answers.position || answers.category, 200),
     message: str(answers.message, 5000), resumeUrl: files["CV / Resume (PDF/DOC)"] || files["Resume / CV (PDF or DOC, max 5 MB)"] || files["Resume / Profile (PDF or DOC)"] || str(answers.resumeUrl, 500),
-    details: answers.__readable || {}, status: "new",
+    details: answers.__readable || {}, status: "new", photo: answers.__photo || "", city: str(answers.city, 120), published: false,
+    role: kind === "partner" ? str(answers.orgType, 120) : `${kind === "internship" ? "Intern" : "Volunteer"}${answers.interests ? " · " + [].concat(answers.interests)[0] : ""}`,
   };
   if (!d.name || !isEmail(d.email)) return bad("Name and a valid email are required");
   const row = await insert("applications", d);

@@ -2,7 +2,7 @@
 export type FF = {
   name: string; label: string;
   type: "text" | "email" | "tel" | "date" | "number" | "select" | "radio" | "checkboxes" | "textarea" | "file" | "agree";
-  required?: boolean; options?: string[]; placeholder?: string; words?: number; half?: boolean; help?: string;
+  required?: boolean; options?: string[]; placeholder?: string; words?: number; half?: boolean; help?: string; accept?: string; public?: boolean;
 };
 export type FormDef = { title: string; intro?: string; submit: string; sections: { title: string; fields: FF[] }[] };
 
@@ -44,7 +44,10 @@ export const FORMS: Record<string, FormDef> = {
         { name: "experience", label: "Previous Volunteering / Social Work Experience (if any)", type: "textarea" },
         { name: "message", label: "Why do you want to volunteer with CCRAF?", type: "textarea", required: true, words: 250 },
       ] },
-      { title: "Upload Resume / Profile", fields: [{ name: "resume", label: "Resume / Profile (PDF or DOC)", type: "file" }] },
+      { title: "Upload Resume / Profile", fields: [
+        { name: "resume", label: "Resume / Profile (PDF or DOC)", type: "file", half: true },
+        { name: "photo", label: "Your photo (optional — shown on our website after approval)", type: "file", accept: "image/*", public: true, half: true },
+      ] },
       { title: "Declaration", fields: [{ name: "agree", label: "I declare that the information provided is true to the best of my knowledge and understand that volunteering is unpaid unless stated otherwise. I agree to the terms and conditions.", type: "agree", required: true }] },
     ],
   },
@@ -78,7 +81,8 @@ export const FORMS: Record<string, FormDef> = {
       { title: "7. Upload Supporting Documents (Optional)", fields: [
         { name: "profileDoc", label: "Organization Profile / Brochure", type: "file", half: true },
         { name: "conceptDoc", label: "CSR Policy / Concept Note", type: "file", half: true },
-        { name: "otherDoc", label: "Any relevant documents", type: "file" },
+        { name: "otherDoc", label: "Any relevant documents", type: "file", half: true },
+        { name: "logo", label: "Organization Logo (shown on our website after approval)", type: "file", accept: "image/*", public: true, half: true },
       ] },
       { title: "8. Declaration", fields: [{ name: "agree", label: "I confirm the above information is correct. I agree to the terms and conditions.", type: "agree", required: true }] },
     ],
@@ -111,6 +115,7 @@ export const FORMS: Record<string, FormDef> = {
         { name: "resume", label: "CV / Resume (PDF/DOC)", type: "file", required: true },
         { name: "idCard", label: "Bonafide / ID Card", type: "file", half: true },
         { name: "sample", label: "Writing Sample / Research Abstract", type: "file", half: true },
+        { name: "photo", label: "Your photo (optional — shown on our website after approval)", type: "file", accept: "image/*", public: true },
       ] },
       { title: "Declaration", fields: [{ name: "agree", label: "I confirm the information is true and correct, and I understand the internship is non-stipendiary and a voluntary learning engagement. I agree to the terms and conditions.", type: "agree", required: true }] },
     ],

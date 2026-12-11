@@ -122,7 +122,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
             {slides.map((sl, i) => (
               <div key={i} className="relative snap-center shrink-0 w-full h-[60vh] min-h-[380px]">
-                <img src={img(sl.image)} alt="" className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-70" /><img src={img(sl.image)} alt={sl.title} className="absolute inset-0 w-full h-full object-contain" />
+                <div className="absolute inset-0 bg-[#1b1430]" /><img src={img(sl.image)} alt={sl.title} className="absolute inset-0 w-full h-full object-contain" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/10" />
                 <div className="container-x relative h-full flex flex-col justify-center text-white">
                   <h1 className="max-w-2xl">{sl.title}</h1>
@@ -263,14 +263,19 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       );
     }
     case "partners": {
-      const rows = await all("partners");
+      const approved = (await sql(`SELECT organization, photo, details FROM applications WHERE kind = 'partner' AND published = 1 ORDER BY id DESC`)).map((a: any) => {
+        let url = ""; try { url = JSON.parse(a.details || "{}")["Website / Social Media Link"] || ""; } catch {}
+        return { id: "a" + a.organization, name: a.organization, logo: a.photo, url };
+      });
+      const rows = [...(await all("partners")), ...approved];
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {rows.map((r) => (
-              <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="card h-28 grid place-items-center p-5 text-center reveal tilt text-ink">
-                {r.logo ? <img src={r.logo} alt={r.name} className="max-h-20 max-w-full object-contain" /> : <span className="font-head font-bold text-lg">{r.name}</span>}
+              <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="card min-h-36 flex flex-col items-center justify-center gap-2 p-5 text-center reveal tilt text-ink">
+                {r.logo ? <img src={r.logo} alt={r.name} className="max-h-20 max-w-full object-contain" /> : <span className="w-14 h-14 rounded-2xl bg-gradient-brand text-white grid place-items-center font-head font-bold text-xl">{String(r.name).charAt(0)}</span>}
+                <span className="text-sm font-semibold">{r.name}</span>
               </a>
             ))}
           </div>
@@ -612,6 +617,53 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto no-scrollbar snap-x pb-2">{rows.map((d, i) => <Card key={i} d={d} i={i} />)}</div>
           )}
           <div className="text-center mt-8"><Link href="/donate" className="btn btn-ghost"><Heart size={16} /> Add your name to the wall</Link></div>
+        </>
+      );
+    }
+    case "membersWall": {
+      const kinds = (Array.isArray(p.kinds) && p.kinds.length ? p.kinds : ["volunteer", "internship"]).filter((k: string) => /^[a-z]+$/.test(k));
+      const rows = await sql(`SELECT name, photo, city, role, kind, organization FROM applications WHERE published = 1 AND kind IN (${kinds.map(() => "?").join(",")}) ORDER BY id DESC LIMIT ${Math.min(Number(p.limit) || 12, 60)}`, kinds);
+      const colors = ["var(--c-primary)", "var(--c-accent)", "var(--c-secondary)", "var(--c-highlight)"];
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {rows.length === 0 ? (
+            <div className="text-center card p-8 max-w-xl mx-auto text-ink"><Icon name="Users" className="mx-auto text-primary" size={36} /><p className="mt-3 text-muted">Our volunteer family is growing — be the first face here!</p><Link href="/join-now" className="btn btn-primary mt-4">Join as a volunteer</Link></div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 text-ink">
+              {rows.map((m: any, i: number) => (
+                <div key={i} className="card p-4 text-center tilt reveal">
+                  <div className="relative w-20 h-20 mx-auto">
+                    <div className="absolute inset-0 rounded-full" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }} />
+                    {m.photo ? <img src={m.photo} alt={m.name} className="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full object-cover bg-white" loading="lazy" />
+                      : <span className="absolute inset-[3px] rounded-full bg-surface grid place-items-center text-2xl font-head font-bold" style={{ color: colors[i % 4] }}>{String(m.name).trim().charAt(0).toUpperCase()}</span>}
+                  </div>
+                  <b className="block mt-3 text-[15px] leading-tight">{m.name}</b>
+                  <span className="block text-xs text-primary font-semibold mt-1 line-clamp-2">{m.role || m.kind}</span>
+                  {m.city && <span className="block text-xs text-muted mt-0.5">{m.city}</span>}
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="text-center mt-8 flex flex-wrap justify-center gap-3"><Link href="/join-now" className="btn btn-ghost">Become a volunteer</Link><Link href="/internship" className="btn btn-ghost">Apply for internship</Link></div>
+        </>
+      );
+    }
+    case "logos": {
+      const items = (Array.isArray(p.items) ? p.items : []).filter((x: any) => x?.image) as any[];
+      if (!items.length) return null;
+      const Logo = ({ it }: { it: any }) => {
+        const inner = <img src={it.image} alt={it.name || ""} title={it.name} className="max-h-16 max-w-[160px] object-contain" loading="lazy" />;
+        return <span className="shrink-0 h-24 px-6 card grid place-items-center">{it.href ? <a href={it.href} target="_blank" rel="noreferrer">{inner}</a> : inner}</span>;
+      };
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {p.scroll !== false && items.length > 3 ? (
+            <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+              <div className="flex gap-4 w-max marquee hover:[animation-play-state:paused] py-2">{[...items, ...items].map((it, i) => <Logo key={i} it={it} />)}</div>
+            </div>
+          ) : <div className="flex flex-wrap justify-center gap-4">{items.map((it, i) => <Logo key={i} it={it} />)}</div>}
         </>
       );
     }

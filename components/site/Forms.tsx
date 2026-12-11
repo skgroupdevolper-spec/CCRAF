@@ -90,8 +90,8 @@ function Field({ f }: { f: FF }) {
         <div><span className="label">{f.label}{req}</span>
           <label className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-black/15 cursor-pointer hover:border-primary transition">
             <span className="w-10 h-10 rounded-lg bg-primary/10 text-primary grid place-items-center shrink-0"><Upload size={18} /></span>
-            <span className="text-sm text-muted truncate">{file || "Choose PDF / DOC / image (max 5 MB)"}</span>
-            <input type="file" name={f.name} required={f.required} accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" className="sr-only" onChange={(e) => setFile(e.target.files?.[0]?.name || "")} />
+            <span className="text-sm text-muted truncate">{file || (f.accept ? "Choose an image (JPG / PNG, max 5 MB)" : "Choose PDF / DOC / image (max 5 MB)")}</span>
+            <input type="file" name={f.name} required={f.required} accept={f.accept || ".pdf,.doc,.docx,.png,.jpg,.jpeg"} className="sr-only" onChange={(e) => setFile(e.target.files?.[0]?.name || "")} />
           </label>
         </div>
       );

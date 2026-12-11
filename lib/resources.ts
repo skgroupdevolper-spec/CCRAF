@@ -276,7 +276,11 @@ export const RESOURCES: Resource[] = [
       { name: "message", label: "Message", type: "textarea" },
       { name: "resumeUrl", label: "Resume / link", type: "url" },
       { name: "details", label: "All form answers", type: "json", readOnly: true },
+      { name: "photo", label: "Photo / organisation logo", type: "image", list: true },
+      { name: "city", label: "City", type: "text" },
+      { name: "role", label: "Shown on website as (role / tagline)", type: "text", help: "e.g. Volunteer · Mental Health Awareness" },
       { name: "status", label: "Status", type: "select", options: ["new", "reviewing", "accepted", "rejected"], default: "new", list: true },
+      { name: "published", label: "Approved — show on website", type: "boolean", list: true, help: "Volunteers/interns appear in 'Our Volunteers & Members'; partners appear with their logo in 'Our Partners'" },
     ],
   },
   {

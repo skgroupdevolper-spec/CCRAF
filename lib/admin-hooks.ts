@@ -35,6 +35,7 @@ export async function beforeSave(resource: string, data: any, existing?: any) {
     }
     delete data.password;
   }
+  if (resource === "applications" && (data.published === true || data.published === "true") && !existing?.published) data.status = "accepted";
   if (resource === "donations") {
     // status transitions to "paid" go through markPaid() after save so receipts are issued
     if (data.status === "paid" && existing?.status !== "paid") { data.__markPaid = true; data.status = existing?.status || "pending"; }
