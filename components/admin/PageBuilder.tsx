@@ -12,6 +12,7 @@ export default function PageBuilder({ value, onChange }: { value: Sec[]; onChang
   const list = Array.isArray(value) ? value : [];
   const [open, setOpen] = useState<number | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
+  const [find, setFind] = useState("");
 
   const update = (i: number, props: Record<string, any>) => onChange(list.map((s, j) => (j === i ? { ...s, props } : s)));
   const move = (i: number, d: number) => { const n = [...list]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); onChange(n); setOpen(null); };
@@ -75,12 +76,12 @@ export default function PageBuilder({ value, onChange }: { value: Sec[]; onChang
       })}
 
       {adding !== null && (
-        <div className="fixed inset-0 z-[100] bg-black/50 grid place-items-center p-4" onClick={() => setAdding(null)}>
-          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <div className="flex justify-between items-center p-4 border-b sticky top-0 bg-white"><b>Add a section</b><button onClick={() => setAdding(null)}><X size={18} /></button></div>
+        <div className="fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm grid place-items-center p-4" onClick={() => { setAdding(null); setFind(""); }}>
+          <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto page-enter shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-3 p-4 border-b sticky top-0 bg-white z-10"><b className="shrink-0">Add a section</b><input autoFocus value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search blocks…" className="input !py-2 text-sm flex-1" /><button onClick={() => setAdding(null)} aria-label="Close"><X size={18} /></button></div>
             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3 p-4">
-              {SECTIONS.map((d) => (
-                <button key={d.type} type="button" onClick={() => insert(adding, d.type)} className="text-left p-4 rounded-xl border hover:border-[var(--c-primary)] hover:shadow-md transition">
+              {SECTIONS.filter((d) => !find || `${d.label} ${d.description}`.toLowerCase().includes(find.toLowerCase())).map((d) => (
+                <button key={d.type} type="button" onClick={() => insert(adding, d.type)} className="text-left p-4 rounded-xl border hover:border-[var(--c-primary)] hover:shadow-md hover:-translate-y-0.5 transition">
                   <span className="w-9 h-9 rounded-xl bg-gradient-brand text-white grid place-items-center"><Icon name={d.icon} size={17} /></span>
                   <b className="block mt-2 text-sm">{d.label}</b><span className="text-xs text-gray-500">{d.description}</span>
                 </button>

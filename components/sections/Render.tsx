@@ -55,17 +55,24 @@ function SectionShell({ s, children }: { s: Sec; children: React.ReactNode }) {
       {p.overlay && p.overlay !== "none" && <div className={cx("absolute inset-0", OVERLAY[p.overlay])} />}
     </>
   ) : null;
-  const alignLeft = p.align === "left" ? "sec-left" : "";
+  const alignLeft = cx(p.align === "left" && "sec-left", p.titleSize && p.titleSize !== "normal" && `sec-t-${p.titleSize}`, p.cardStyle && p.cardStyle !== "default" && `cards-${p.cardStyle}`, p.animation && p.animation !== "rise" && `anim-${p.animation}`);
+  const divider = p.divider && p.divider !== "none" ? <Divider kind={p.divider} /> : null;
   if (FULL_BLEED.includes(s.type))
     return <div id={p.anchor || undefined} className={cx("relative", hide, alignLeft, p.customClass)} style={style}>{bgImg}<div className="relative">{children}</div></div>;
   const boxed = !!p.radius;
   const inner = (
     <section id={p.anchor || undefined} className={cx("relative overflow-hidden", BG[p.bg || "default"], PAD[p.padding || "normal"], boxed && "rounded-[32px]", alignLeft, p.customClass)} style={style}>
       {bgImg}
-      <div className={cx("relative", WIDTH[p.width || "normal"])}>{children}</div>
+      <div className={cx("relative", WIDTH[p.width || "normal"], divider && "pb-6 md:pb-10")}>{children}</div>
+      {divider}
     </section>
   );
   return boxed ? <div className={cx("container-x py-4", hide)}>{inner}</div> : <div className={hide}>{inner}</div>;
+}
+
+function Divider({ kind }: { kind: string }) {
+  const d = kind === "curve" ? "M0 60V40Q720 -20 1440 40V60z" : kind === "slant" ? "M0 60L1440 0V60z" : "M0 60V30C240 0 480 0 720 22s480 38 720 8v30z";
+  return <svg aria-hidden className="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-bg pointer-events-none" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor"><path d={d} /></svg>;
 }
 
 async function Section({ s, q }: { s: Sec; q: Query }) {

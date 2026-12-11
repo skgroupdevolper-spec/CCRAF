@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Upload, X, Image as ImageIcon, Bold, Italic, List, ListOrdered, Heading2, Heading3, Link2, Quote, Code, Plus, Trash2, ChevronUp, ChevronDown, Loader2, Underline } from "lucide-react";
+import { Upload, X, Image as ImageIcon, Bold, Italic, List, ListOrdered, Heading2, Heading3, Link2, Quote, Code, Plus, Trash2, Copy, ChevronUp, ChevronDown, Loader2, Underline } from "lucide-react";
 import type { Field } from "@/lib/resources";
 import { slugify, cx } from "@/lib/utils";
 import { ICON_NAMES } from "../Icon";
@@ -138,42 +138,58 @@ export function RichEditor({ value, onChange }: { value: string; onChange: (v: s
 }
 
 /** Edits an array of objects (slides, cards, links…) with an inferred schema. */
+const IMG_KEYS = ["image", "logo", "photo", "icon_image", "bg", "cover", "avatar"];
+const LONG_KEYS = ["text", "body", "description", "quote", "summary", "answer"];
 export function ObjectList({ value, onChange, template }: { value: any[]; onChange: (v: any[]) => void; template?: Record<string, any> }) {
   const v = Array.isArray(value) ? value : [];
+  const [open, setOpen] = useState<number | null>(v.length <= 3 ? -1 : null); // -1 = all open
   const keys = Array.from(new Set([...Object.keys(template || {}), ...v.flatMap((x) => Object.keys(x || {}))])).filter((k) => k !== "children");
   const set = (i: number, k: string, val: any) => onChange(v.map((x, j) => (j === i ? { ...x, [k]: val } : x)));
   const move = (i: number, d: number) => { const n = [...v]; const [x] = n.splice(i, 1); n.splice(i + d, 0, x); onChange(n); };
+  const isOpen = (i: number) => open === -1 || open === i;
   return (
-    <div className="space-y-3">
-      {v.map((item, i) => (
-        <div key={i} className="border rounded-xl p-3 bg-gray-50/60">
-          <div className="flex justify-between items-center mb-2"><b className="text-xs text-gray-500">#{i + 1}</b>
-            <div className="flex gap-1">
-              <button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="p-1 disabled:opacity-30"><ChevronUp size={15} /></button>
-              <button type="button" disabled={i === v.length - 1} onClick={() => move(i, 1)} className="p-1 disabled:opacity-30"><ChevronDown size={15} /></button>
-              <button type="button" onClick={() => onChange(v.filter((_, j) => j !== i))} className="p-1 text-red-600"><Trash2 size={15} /></button>
+    <div className="space-y-2.5">
+      {v.map((item, i) => {
+        const name = item?.title || item?.name || item?.label || item?.year || item?.text || `Item ${i + 1}`;
+        const thumb = IMG_KEYS.map((k) => item?.[k]).find(Boolean);
+        return (
+          <div key={i} className="border border-black/10 rounded-xl bg-white overflow-hidden transition hover:border-[color-mix(in_srgb,var(--c-primary)_40%,transparent)]">
+            <div className="flex items-center gap-2 px-3 py-2 bg-gray-50/70">
+              <button type="button" onClick={() => setOpen(isOpen(i) && open !== -1 ? null : i)} className="flex-1 min-w-0 flex items-center gap-2 text-left">
+                {thumb ? <img src={thumb} alt="" className="w-8 h-8 rounded-lg object-contain bg-white border" /> : <span className="w-8 h-8 rounded-lg bg-gradient-brand text-white grid place-items-center text-xs font-bold">{i + 1}</span>}
+                <b className="text-sm truncate">{String(name).replace(/<[^>]+>/g, "").slice(0, 60)}</b>
+              </button>
+              <button type="button" title="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="p-1 rounded hover:bg-white disabled:opacity-30"><ChevronUp size={15} /></button>
+              <button type="button" title="Move down" disabled={i === v.length - 1} onClick={() => move(i, 1)} className="p-1 rounded hover:bg-white disabled:opacity-30"><ChevronDown size={15} /></button>
+              <button type="button" title="Duplicate" onClick={() => { const n = [...v]; n.splice(i + 1, 0, { ...item }); onChange(n); }} className="p-1 rounded hover:bg-white"><Copy size={14} /></button>
+              <button type="button" title="Remove" onClick={() => onChange(v.filter((_, j) => j !== i))} className="p-1 rounded hover:bg-red-50 text-red-600"><Trash2 size={15} /></button>
             </div>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-2">
-            {keys.map((k) => (
-              <div key={k} className={k === "text" ? "sm:col-span-2" : ""}>
-                <label className="text-xs font-semibold text-gray-500 capitalize">{k}</label>
-                {k === "image" ? <ImageInput value={item[k]} onChange={(x) => set(i, k, x)} />
-                  : k === "icon" ? <select className="input !py-2 text-sm" value={item[k] || ""} onChange={(e) => set(i, k, e.target.value)}><option value="">—</option>{ICON_NAMES.map((n) => <option key={n}>{n}</option>)}</select>
-                  : k === "text" ? <textarea className="input !py-2 text-sm" rows={2} value={item[k] || ""} onChange={(e) => set(i, k, e.target.value)} />
-                  : <input className="input !py-2 text-sm" value={item[k] ?? ""} onChange={(e) => set(i, k, e.target.value)} />}
+            {isOpen(i) && (
+              <div className="grid sm:grid-cols-2 gap-2.5 p-3 page-enter">
+                {keys.map((k) => (
+                  <div key={k} className={LONG_KEYS.includes(k) || IMG_KEYS.includes(k) ? "sm:col-span-2" : ""}>
+                    <label className="text-xs font-semibold text-gray-500 capitalize">{k.replace(/([A-Z])/g, " $1")}</label>
+                    {IMG_KEYS.includes(k) ? <ImageInput value={item[k]} onChange={(x) => set(i, k, x)} />
+                      : k === "icon" ? <select className="input !py-2 text-sm" value={item[k] || ""} onChange={(e) => set(i, k, e.target.value)}><option value="">—</option>{ICON_NAMES.map((n) => <option key={n}>{n}</option>)}</select>
+                      : k === "color" ? <div className="flex gap-2"><input type="color" value={item[k] || "#f97316"} onChange={(e) => set(i, k, e.target.value)} className="w-11 h-10 rounded-lg border" /><input className="input !py-2 text-sm" value={item[k] ?? ""} onChange={(e) => set(i, k, e.target.value)} /></div>
+                      : LONG_KEYS.includes(k) ? <textarea className="input !py-2 text-sm" rows={3} value={item[k] || ""} onChange={(e) => set(i, k, e.target.value)} />
+                      : typeof item[k] === "boolean" ? <input type="checkbox" checked={!!item[k]} onChange={(e) => set(i, k, e.target.checked)} className="w-5 h-5 accent-[var(--c-primary)]" />
+                      : <input className="input !py-2 text-sm" list={["href", "link", "url"].includes(k) ? "site-links" : undefined} placeholder={["href", "link", "url"].includes(k) ? "/page or https://…" : ""} value={item[k] ?? ""} onChange={(e) => set(i, k, e.target.value)} />}
+                  </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
-        </div>
-      ))}
-      <button type="button" onClick={() => onChange([...v, Object.fromEntries(keys.map((k) => [k, ""]))])} className="btn btn-ghost !py-2 text-sm"><Plus size={15} /> Add item</button>
+        );
+      })}
+      <datalist id="site-links">{["/", "/about-us", "/our-team", "/focus-areas", "/causes", "/donate", "/events", "/blog", "/media", "/publications", "/careers", "/internship", "/join-now", "/join-as-a-partner", "/get-involved", "/contact", "/updates", "/testimonials", "/certification", "/transparency"].map((l) => <option key={l} value={l} />)}</datalist>
+      <button type="button" onClick={() => { onChange([...v, Object.fromEntries(keys.map((k) => [k, typeof (template || v[0] || {})[k] === "boolean" ? false : ""]))]); setOpen(v.length); }} className="btn btn-ghost !py-2 text-sm"><Plus size={15} /> Add item</button>
     </div>
   );
 }
 
-function JsonInput({ value, onChange }: { value: any; onChange: (v: any) => void }) {
-  if (Array.isArray(value) && (value.length === 0 || typeof value[0] === "object")) return <ObjectList value={value} onChange={onChange} />;
+function JsonInput({ value, onChange, tpl }: { value: any; onChange: (v: any) => void; tpl?: Record<string, any> }) {
+  if (Array.isArray(value) && (value.length === 0 || typeof value[0] === "object")) return <ObjectList value={value} onChange={onChange} template={tpl} />;
   return <JsonText value={value} onChange={onChange} />;
 }
 function JsonText({ value, onChange }: { value: any; onChange: (v: any) => void }) {
@@ -190,7 +206,7 @@ export function FieldInput({ f, value, onChange, all }: { f: Field; value: any; 
     case "file": return <ImageInput file value={value ?? ""} onChange={onChange} />;
     case "gallery": return <GalleryInput value={value} onChange={onChange} />;
     case "tags": return <TagsInput value={value} onChange={onChange} />;
-    case "json": return <JsonInput value={value ?? f.default ?? []} onChange={onChange} />;
+    case "json": return <JsonInput value={value ?? f.default ?? []} onChange={onChange} tpl={Array.isArray(f.default) && f.default[0] && typeof f.default[0] === "object" ? f.default[0] : undefined} />;
     case "number": return <input type="number" className="input" value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} />;
     case "boolean":
       return (
