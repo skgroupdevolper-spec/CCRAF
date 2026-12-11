@@ -275,6 +275,7 @@ export const RESOURCES: Resource[] = [
       { name: "position", label: "Position", type: "text" },
       { name: "message", label: "Message", type: "textarea" },
       { name: "resumeUrl", label: "Resume / link", type: "url" },
+      { name: "details", label: "All form answers", type: "json", readOnly: true },
       { name: "status", label: "Status", type: "select", options: ["new", "reviewing", "accepted", "rejected"], default: "new", list: true },
     ],
   },

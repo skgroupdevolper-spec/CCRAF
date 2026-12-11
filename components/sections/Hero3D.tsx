@@ -24,27 +24,27 @@ function Scene() {
   return (
     <group ref={g}>
       <Float speed={1.6} rotationIntensity={0.6} floatIntensity={1.2}>
-        <Sphere args={[0.62, 96, 96]} position={[-1.75, -1.25, 0.6]}>
+        <Sphere args={[0.55, 96, 96]} position={[-2.1, -1.35, 0]}>
           <MeshDistortMaterial color={c.p} distort={0.42} speed={1.8} roughness={0.15} metalness={0.15} />
         </Sphere>
       </Float>
       <Float speed={2.2} rotationIntensity={1.4} floatIntensity={1.6}>
-        <Torus args={[0.55, 0.18, 32, 96]} position={[1.9, 1.1, -0.4]} rotation={[0.8, 0.3, 0]}>
+        <Torus args={[0.55, 0.18, 32, 96]} position={[2.15, 1.45, -0.4]} rotation={[0.8, 0.3, 0]}>
           <meshStandardMaterial color={c.s} roughness={0.25} metalness={0.3} />
         </Torus>
       </Float>
       <Float speed={2.6} rotationIntensity={2} floatIntensity={2}>
-        <Icosahedron args={[0.42, 0]} position={[-1.95, -0.9, 0.3]}>
+        <Icosahedron args={[0.42, 0]} position={[-2.2, 1.4, 0.3]}>
           <meshStandardMaterial color={c.a} roughness={0.3} flatShading />
         </Icosahedron>
       </Float>
       <Float speed={3} floatIntensity={2.4}>
-        <Sphere args={[0.24, 32, 32]} position={[-1.5, 1.35, 0.6]}>
+        <Sphere args={[0.24, 32, 32]} position={[2.3, -1.4, 0.6]}>
           <meshStandardMaterial color={c.h} roughness={0.1} metalness={0.5} />
         </Sphere>
       </Float>
       <Float speed={2} floatIntensity={2}>
-        <Sphere args={[0.16, 32, 32]} position={[1.6, -1.3, 0.8]}>
+        <Sphere args={[0.16, 32, 32]} position={[0.2, -1.75, 0.8]}>
           <meshStandardMaterial color="#facc15" roughness={0.2} />
         </Sphere>
       </Float>

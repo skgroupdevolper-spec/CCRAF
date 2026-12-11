@@ -1,7 +1,7 @@
 import RenderSections from "@/components/sections/Render";
 import { templateSections } from "@/lib/pages";
 import { getBy } from "@/lib/db";
-import { PageBanner, img } from "@/components/site/Cards";
+import { PageBanner, Pic, img } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
 import { safeHtml, fmtDate } from "@/lib/utils";
 import { CalendarDays, MapPin } from "lucide-react";
@@ -24,11 +24,11 @@ export default async function Page({ params }: P) {
           {e.location && <span className="card px-4 py-2.5 flex items-center gap-2"><MapPin size={18} className="text-primary" />{e.location}</span>}
           {e.registrationUrl && <a href={e.registrationUrl} target="_blank" rel="noreferrer" className="btn btn-primary">Register</a>}
         </div>
-        <img src={img(e.image)} alt="" className="w-full rounded-theme shadow-xl mb-8" />
+        <div className="rounded-theme overflow-hidden shadow-xl mb-8"><Pic src={e.image} alt={e.title} ratio="aspect-video" hover={false} priority /></div>
         <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(e.content) }} />
         {e.gallery?.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-10">
-            {e.gallery.map((g: string, i: number) => <a key={i} href={g} target="_blank" rel="noreferrer"><img src={g} alt="" loading="lazy" className="w-full aspect-square object-cover rounded-xl hover:opacity-90" /></a>)}
+            {e.gallery.map((g: string, i: number) => <a key={i} href={g} target="_blank" rel="noreferrer" className="group"><Pic src={g} ratio="aspect-square" className="rounded-xl" /></a>)}
           </div>
         )}
         <div className="mt-10 text-center"><Link href="/donate" className="btn btn-primary">Support projects like this</Link></div>

@@ -24,7 +24,7 @@
 @layer base {
 html { font-size: calc(var(--fs-base) - 1px); scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 @media (min-width: 768px) { html { font-size: var(--fs-base); } }
-body { background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+body { overflow-x: clip; background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
 h1, h2, h3, h4, h5, .font-head { font-family: var(--font-head); letter-spacing: -0.015em; }
 h1 { font-size: calc(clamp(2.1rem, 4.6vw, 3.7rem) * var(--h-scale)); line-height: 1.08; font-weight: 800; }
 h2 { font-size: calc(clamp(1.6rem, 3vw, 2.5rem) * var(--h-scale)); line-height: 1.15; font-weight: 750; }

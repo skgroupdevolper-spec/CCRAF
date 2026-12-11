@@ -6,6 +6,17 @@ import { inr, fmtDate, cx } from "@/lib/utils";
 const FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='#fdba74'/><stop offset='1' stop-color='#f0abfc'/></linearGradient></defs><rect width='400' height='300' fill='url(#g)'/></svg>`);
 export const img = (u?: string) => u || FALLBACK;
 
+/** Shows the WHOLE image (never cropped). Empty space is filled with a soft blurred copy of the same picture. */
+export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hover = true, priority = false }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean }) {
+  const u = img(src);
+  return (
+    <div className={cx("relative overflow-hidden bg-soft", ratio, className)}>
+      <img src={u} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" loading="lazy" />
+      <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("relative w-full h-full object-contain", hover && "group-hover:scale-[1.03] transition duration-700")} />
+    </div>
+  );
+}
+
 export function SectionHead({ eyebrow, title, subtitle, center = true, action }: { eyebrow?: string; title?: string; subtitle?: string; center?: boolean; action?: { label: string; href: string } }) {
   if (!title && !eyebrow) return null;
   return (
@@ -24,7 +35,7 @@ export function PageBanner({ title, subtitle, image, crumbs }: { title: string; 
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-brand" />
-      {image && <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-40" />}
+      {image && <img src={image} alt="" className="absolute inset-0 w-full h-full object-cover opacity-15 blur-sm" />}
       <div className="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/15 blob" />
       <div className="absolute left-1/3 -bottom-24 w-64 h-64 rounded-full bg-white/10 blob" />
       <div className="container-x relative py-14 md:py-24 text-white">
@@ -36,8 +47,13 @@ export function PageBanner({ title, subtitle, image, crumbs }: { title: string; 
             ))}
           </div>
         )}
-        <h1 className="max-w-4xl">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-2xl text-lg text-white/90">{subtitle}</p>}
+        <div className={image ? "grid lg:grid-cols-[1fr_380px] gap-8 items-center" : ""}>
+          <div>
+            <h1 className="max-w-4xl">{title}</h1>
+            {subtitle && <p className="mt-4 max-w-2xl text-lg text-white/90">{subtitle}</p>}
+          </div>
+          {image && <div className="hidden lg:block rounded-3xl overflow-hidden shadow-2xl ring-4 ring-white/30"><Pic src={image} alt={title} ratio="aspect-[4/3]" hover={false} /></div>}
+        </div>
       </div>
       <svg className="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-bg" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor"><path d="M0 60V30C240 0 480 0 720 22s480 38 720 8v30z" /></svg>
     </section>
@@ -63,8 +79,8 @@ export function CampaignCard({ c }: { c: any }) {
   const raised = Number(c.raised || 0) + Number(c.offlineRaised || 0);
   return (
     <div className="card overflow-hidden flex flex-col tilt reveal group">
-      <Link href={`/causes/${c.slug}`} className="relative block aspect-[4/3] overflow-hidden">
-        <img src={img(c.image)} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+      <Link href={`/causes/${c.slug}`} className="relative block">
+        <Pic src={c.image} alt={c.title} ratio="aspect-[16/10]" />
         {c.category && <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-primary">{c.category}</span>}
       </Link>
       <div className="p-5 flex flex-col flex-1">
@@ -80,7 +96,7 @@ export function CampaignCard({ c }: { c: any }) {
 export function PostCard({ p }: { p: any }) {
   return (
     <Link href={`/blog/${p.slug}`} className="card overflow-hidden flex flex-col tilt reveal group">
-      <div className="aspect-[16/10] overflow-hidden"><img src={img(p.cover)} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-700" /></div>
+      <Pic src={p.cover} alt={p.title} ratio="aspect-[16/10]" />
       <div className="p-5 flex-1 flex flex-col">
         <div className="text-xs font-bold uppercase tracking-wider text-primary">{p.category}</div>
         <h3 className="mt-2 line-clamp-2 group-hover:text-primary transition">{p.title}</h3>
@@ -97,8 +113,8 @@ export function PostCard({ p }: { p: any }) {
 export function EventCard({ e }: { e: any }) {
   return (
     <Link href={`/events/${e.slug}`} className="card overflow-hidden tilt reveal group flex flex-col">
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <img src={img(e.image)} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+      <div className="relative">
+        <Pic src={e.image} alt={e.title} ratio="aspect-[4/3]" />
         {e.date && (
           <div className="absolute top-3 left-3 bg-white rounded-xl px-3 py-1.5 text-center shadow">
             <div className="text-xl font-extrabold font-head text-primary leading-none">{new Date(e.date).getDate()}</div>

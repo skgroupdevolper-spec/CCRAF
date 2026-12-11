@@ -1,7 +1,7 @@
 import RenderSections from "@/components/sections/Render";
 import { templateSections } from "@/lib/pages";
 import { all, getBy } from "@/lib/db";
-import { PageBanner, PostCard, img } from "@/components/site/Cards";
+import { PageBanner, PostCard, Pic, img } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
 import { safeHtml, fmtDate } from "@/lib/utils";
 import Link from "next/link";
@@ -21,7 +21,7 @@ export default async function Page({ params }: P) {
     <>
       <PageBanner title={p.title} subtitle={`${p.category || ""} · ${fmtDate(p.publishedAt)} · ${p.author || ""}`} image={p.cover} crumbs={[{ label: "Blog", href: "/blog" }, { label: p.category || "Story" }]} />
       <article className="container-x py-12 max-w-3xl">
-        <img src={img(p.cover)} alt="" className="w-full aspect-video object-cover rounded-theme shadow-xl mb-10" />
+        <div className="rounded-theme overflow-hidden shadow-xl mb-10"><Pic src={p.cover} alt={p.title} ratio="aspect-video" hover={false} priority /></div>
         <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(p.content) }} />
         <div className="flex flex-wrap items-center gap-2 mt-10 pt-6 border-t border-black/10">
           {(p.tags || []).map((t: string) => <span key={t} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">#{t}</span>)}

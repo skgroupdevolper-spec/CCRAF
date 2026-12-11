@@ -16,8 +16,9 @@ export const DEFAULT_SETTINGS = {
     whatsapp: "919799024701",
     email: "info@ccraf.com",
     address: "507, City Corporate, Malviya Marg, C-Scheme, Jaipur-302001, Rajasthan",
+    address2: "Plot No. 06, C Block, Krishna City, Madarampura, Sanganer, Jaipur-302029",
     hours: "Mon – Sat, 10:00 AM – 6:00 PM",
-    mapEmbed: "https://www.google.com/maps?q=City+Corporate+C-Scheme+Jaipur&output=embed",
+    mapEmbed: "https://maps.google.com/maps?q=Plot%20No.%2006%2C%20C%20Block%2C%20Krishna%20City%2C%20Madarampura%2C%20Sanganer%2C%20Jaipur-302029&t=m&z=13&output=embed&iwloc=near",
   },
   social: {
     facebook: "https://www.facebook.com/share/1DdBWGRYKp/",

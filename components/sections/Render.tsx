@@ -8,7 +8,7 @@ import { all, sql } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { activeAnnouncements } from "@/lib/queries";
 import { safeHtml, youtubeEmbed, fmtDate, cx, timeAgo } from "@/lib/utils";
-import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, img } from "../site/Cards";
+import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, Pic, img } from "../site/Cards";
 import Icon from "../Icon";
 import Counter from "./Counter";
 import Hero3DLoader from "./Hero3DLoader";
@@ -97,17 +97,16 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
                 <p className="text-sm text-muted leading-snug"><b className="text-ink">80G tax benefit</b> on every donation<br />Instant e-receipt · UPI, cards & netbanking</p>
               </div>
             </div>
-            <div className="relative h-[380px] sm:h-[460px] lg:h-[540px]">
-              <div className="absolute inset-[8%] rounded-[44%_56%_52%_48%/48%_42%_58%_52%] overflow-hidden shadow-2xl blob">
-                <img src={img(p.image)} alt="" className="w-full h-full object-cover" fetchPriority="high" />
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/20 to-transparent" />
+            <div className="relative py-6 lg:py-10">
+              {show3D && <div className="absolute -inset-6 lg:-inset-10 z-0 pointer-events-none"><Hero3DLoader /></div>}
+              <div className="relative z-10 rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70">
+                <Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" hover={false} priority />
               </div>
-              {show3D && <Hero3DLoader />}
-              <div className="absolute left-0 bottom-10 card px-4 py-3 flex items-center gap-3 floaty z-10">
+              <div className="absolute -left-3 bottom-0 card px-4 py-3 hidden sm:flex items-center gap-3 floaty z-20">
                 <span className="w-10 h-10 rounded-full bg-secondary/15 text-secondary grid place-items-center"><Icon name="Brain" /></span>
                 <div className="text-sm"><b className="block">Mental health</b><span className="text-muted">in schools & communities</span></div>
               </div>
-              <div className="absolute right-0 top-12 card px-4 py-3 flex items-center gap-3 floaty z-10" style={{ animationDelay: "1.5s" }}>
+              <div className="absolute -right-3 top-0 card px-4 py-3 hidden sm:flex items-center gap-3 floaty z-20" style={{ animationDelay: "1.5s" }}>
                 <span className="w-10 h-10 rounded-full bg-accent/15 text-accent grid place-items-center"><Icon name="HeartHandshake" /></span>
                 <div className="text-sm"><b className="block">Women first</b><span className="text-muted">skills & justice</span></div>
               </div>
@@ -123,7 +122,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
             {slides.map((sl, i) => (
               <div key={i} className="relative snap-center shrink-0 w-full h-[60vh] min-h-[380px]">
-                <img src={img(sl.image)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                <img src={img(sl.image)} alt="" className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-70" /><img src={img(sl.image)} alt={sl.title} className="absolute inset-0 w-full h-full object-contain" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/10" />
                 <div className="container-x relative h-full flex flex-col justify-center text-white">
                   <h1 className="max-w-2xl">{sl.title}</h1>
@@ -271,7 +270,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {rows.map((r) => (
               <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="card h-28 grid place-items-center p-5 text-center reveal tilt text-ink">
-                {r.logo ? <img src={r.logo} alt={r.name} className="max-h-16 max-w-full object-contain grayscale hover:grayscale-0 transition" /> : <span className="font-head font-bold text-lg">{r.name}</span>}
+                {r.logo ? <img src={r.logo} alt={r.name} className="max-h-20 max-w-full object-contain" /> : <span className="font-head font-bold text-lg">{r.name}</span>}
               </a>
             ))}
           </div>
@@ -505,6 +504,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
         { i: "Phone", l: "Call us", v: st.contact.phone, h: `tel:${st.contact.phone}` },
         { i: "Mail", l: "Email", v: st.contact.email, h: `mailto:${st.contact.email}` },
         { i: "MapPin", l: "Corporate office", v: st.contact.address },
+        ...((st.contact as any).address2 ? [{ i: "Building2", l: "Field office / Centre", v: (st.contact as any).address2 }] : []),
         { i: "CalendarDays", l: "Hours", v: st.contact.hours },
       ];
       return (
@@ -627,7 +627,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
         <div className={cx("grid lg:grid-cols-2 gap-10 lg:gap-16 items-center")}>
           <div className={cx("relative reveal", p.imageSide === "right" && "lg:order-2")}>
             <div className="absolute -inset-4 rounded-[40px] bg-gradient-brand opacity-20 blur-2xl" />
-            <img src={img(p.image)} alt="" loading="lazy" className="relative w-full aspect-[4/3.3] object-cover rounded-[32px] shadow-2xl" />
+            <div className="relative rounded-[32px] overflow-hidden shadow-2xl"><Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" hover={false} /></div>
             <div className="absolute -bottom-5 -right-3 md:-right-6 w-24 h-24 rounded-3xl bg-gradient-brand opacity-90 -z-0 floaty" />
           </div>
           <div className="reveal">
@@ -649,7 +649,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             {items.map((it, i) => {
               const inner = (
                 <>
-                  {it.image ? <img src={it.image} alt="" className="w-full aspect-video object-cover rounded-xl mb-5" /> : (
+                  {it.image ? <Pic src={it.image} alt={it.title} ratio="aspect-video" className="rounded-xl mb-5" hover={false} /> : (
                     <span className="w-14 h-14 rounded-2xl grid place-items-center text-white mb-5" style={{ background: colors[i % 4] }}><Icon name={it.icon} size={26} /></span>
                   )}
                   <h3>{it.title}</h3>
@@ -773,7 +773,7 @@ export function PublicationGrid({ rows }: { rows: any[] }) {
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">
       {rows.map((r) => (
         <div key={r.id} className="card overflow-hidden tilt reveal flex flex-col">
-          <div className="aspect-[4/3] overflow-hidden bg-soft"><img src={img(r.cover)} alt="" loading="lazy" className="w-full h-full object-cover" /></div>
+          {r.cover ? <Pic src={r.cover} alt={r.title} ratio="aspect-[4/3]" hover={false} /> : <div className="aspect-[4/3] bg-gradient-brand grid place-items-center text-white"><span className="text-center"><Download size={40} className="mx-auto" /><b className="block mt-2 font-head">{r.kind}</b></span></div>}
           <div className="p-5 flex flex-col flex-1">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">{r.kind} · {fmtDate(r.date)}</span>
             <h3 className="mt-2">{r.title}</h3>

@@ -52,7 +52,7 @@ export default function ResourceForm({ resource, id }: { resource: string; id: s
 
   if (!data) return <div className="p-10 grid place-items-center"><Loader2 className="animate-spin" /></div>;
   const set = (k: string, v: any) => setData((d) => ({ ...d!, [k]: v }));
-  const fields = r.fields.filter((f) => !(resource === "pages" && f.name === "sections"));
+  const fields = r.fields.filter((f) => !(resource === "pages" && f.name === "sections") && !(resource === "applications" && f.name === "details"));
   const main = fields.filter((f) => !SIDE_TYPES.includes(f.type));
   const side = fields.filter((f) => SIDE_TYPES.includes(f.type));
   const pub = !isNew && r.publicPath ? r.publicPath(data) : null;
@@ -84,6 +84,17 @@ export default function ResourceForm({ resource, id }: { resource: string; id: s
         </div>
       )}
 
+      {resource === "applications" && data.details && Object.keys(data.details).length > 0 && (
+        <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm mb-5">
+          <h2 className="text-lg mb-3">Application answers</h2>
+          <table className="w-full text-sm"><tbody>
+            {Object.entries(data.details as Record<string, any>).map(([k, v]) => (
+              <tr key={k} className="border-b last:border-0 align-top"><td className="py-2 pr-4 text-gray-500 w-1/3">{k}</td>
+                <td className="py-2">{String(v).startsWith("/api/admin/file/") ? <a href={String(v)} target="_blank" className="text-[var(--c-primary)] font-semibold underline">Open / download file</a> : Array.isArray(v) ? v.join(", ") : String(v)}</td></tr>
+            ))}
+          </tbody></table>
+        </div>
+      )}
       <div className="grid lg:grid-cols-[1fr_320px] gap-5">
         <div className="space-y-5">
           <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm space-y-5">{main.map(F)}</div>

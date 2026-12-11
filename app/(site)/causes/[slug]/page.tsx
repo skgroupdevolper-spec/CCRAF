@@ -1,7 +1,7 @@
 import RenderSections from "@/components/sections/Render";
 import { templateSections } from "@/lib/pages";
 import { getBy, sql } from "@/lib/db";
-import { PageBanner, Progress, img } from "@/components/site/Cards";
+import { PageBanner, Progress, Pic, img } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { safeHtml, inr, timeAgo, fmtDate } from "@/lib/utils";
@@ -24,7 +24,7 @@ export default async function Page({ params }: P) {
       <PageBanner title={c.title} subtitle={c.summary} image={c.image} crumbs={[{ label: "Causes", href: "/causes" }, { label: c.title }]} />
       <section className="container-x py-12 grid lg:grid-cols-[1fr_380px] gap-10">
         <article>
-          <img src={img(c.image)} alt="" className="w-full aspect-video object-cover rounded-theme shadow-xl reveal" />
+          <div className="rounded-theme overflow-hidden shadow-xl"><Pic src={c.image} alt={c.title} ratio="aspect-video" hover={false} priority /></div>
           <div className="prose-c mt-8" dangerouslySetInnerHTML={{ __html: safeHtml(c.content) }} />
           {c.impactNote && <div className="card p-5 mt-6 border-l-4 border-primary font-semibold">💡 {c.impactNote}</div>}
         </article>

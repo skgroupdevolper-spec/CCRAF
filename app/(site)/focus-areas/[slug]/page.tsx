@@ -1,7 +1,7 @@
 import RenderSections from "@/components/sections/Render";
 import { templateSections } from "@/lib/pages";
 import { all, getBy } from "@/lib/db";
-import { PageBanner, PostCard } from "@/components/site/Cards";
+import { PageBanner, PostCard, Pic } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/components/Icon";
@@ -22,7 +22,7 @@ export default async function Page({ params }: P) {
       <PageBanner title={p.title} subtitle={p.summary} image={p.image} crumbs={[{ label: "Focus Areas", href: "/focus-areas" }, { label: p.title }]} />
       <section className="container-x py-14 grid lg:grid-cols-[1fr_340px] gap-10">
         <article>
-          {p.image && <img src={p.image} alt="" className="w-full aspect-video object-cover rounded-theme shadow-xl mb-8 reveal" />}
+          {p.image && <div className="rounded-theme overflow-hidden shadow-xl mb-8"><Pic src={p.image} alt={p.title} ratio="aspect-video" hover={false} priority /></div>}
           <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(p.content) }} />
           {p.highlights?.length > 0 && (
             <div className="grid sm:grid-cols-2 gap-3 mt-8">

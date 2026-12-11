@@ -4,6 +4,7 @@ import { UPLOAD_DIR, MIME } from "@/lib/storage";
 
 export async function GET(_: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path;
+  if (parts[0] === "private") return new Response("Not found", { status: 404 });
   const file = path.resolve(UPLOAD_DIR, ...parts);
   if (!file.startsWith(UPLOAD_DIR + path.sep)) return new Response("Not found", { status: 404 });
   try {
