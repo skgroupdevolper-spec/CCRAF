@@ -101,6 +101,8 @@ h3 { font-size: calc(1.22rem * var(--h-scale)); font-weight: 700; line-height: 1
 .glow.flip-face:hover { transform: none; }
 /* sticky: the shorter column of a two-column layout stays in view while the longer one scrolls */
 @media (min-width: 1024px) { .stick { position: sticky; top: 7rem; align-self: start; } }
+.hero-bg { background: radial-gradient(900px 420px at 0% 0%, color-mix(in srgb, var(--c-primary) 10%, transparent), transparent 60%), radial-gradient(800px 420px at 100% 30%, color-mix(in srgb, var(--c-highlight) 8%, transparent), transparent 60%); }
+.hero-title { font-size: calc(clamp(2rem, 4.2vw, 3.4rem) * var(--h-scale)); }
 .sec-left .sec-head { align-items: flex-start; text-align: left; }
 .tilt { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; transform-style: preserve-3d; }
 .tilt:hover { transform: perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(-6px); box-shadow: 0 30px 50px -26px rgb(0 0 0 / .35); }

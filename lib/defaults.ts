@@ -44,7 +44,7 @@ export const DEFAULT_SETTINGS = {
     radius: 20,
     buttonStyle: "pill",
     darkHeader: false,
-    enable3D: true,
+    enable3D: false,
     animations: true,
     customCss: "",
   },

@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 7;
+const VERSION = 8;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -112,6 +112,10 @@ export async function syncContent(db: Client) {
     await ins("jobs", { title: "General Application – All Roles", kind: "Job", location: "Jaipur (Corporate Office) / Field / Remote", summary: "Full-time, part-time, contractual and volunteer engagements across programme, research, field, training, counselling, advocacy, admin and media roles.", description: "<p>No specific opening right now? Send us your profile and preferred role — we'll contact you when a matching position opens.</p>", active: true });
 
   if (current < 3) await v3(q, ins);
+  if (current < 8) {
+    // the scrolling ticker repeated the top-bar message — switch it off unless edited
+    await q(`UPDATE announcements SET active = 0 WHERE display = 'ticker' AND title LIKE '80G tax benefit%' AND createdAt = updatedAt`);
+  }
   if (current < 7) {
     for (const [name, path] of Object.entries(TEAM_PHOTOS))
       await q(`UPDATE team SET photo = ? WHERE lower(name) = lower(?) AND (photo IS NULL OR photo = '')`, [IMG(path), name]);

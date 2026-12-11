@@ -86,7 +86,7 @@ export default function Header({ s }: { s: PublicSettings }) {
             {s.header.showSubscribe && (
               <Link href="/updates" className="hidden md:inline-flex xl:hidden 2xl:inline-flex btn btn-ghost !px-3.5" aria-label="Updates"><BellRing size={18} /></Link>
             )}
-            <Link href={s.header.ctaLink || "/donate"} className="btn btn-primary !py-2.5 !px-4 xl:!px-5 pulse-ring hidden sm:inline-flex"><Heart size={16} fill="currentColor" />{s.header.ctaText}</Link>
+            <Link href={s.header.ctaLink || "/donate"} className="btn btn-primary !py-2.5 !px-4 xl:!px-5 hidden sm:inline-flex"><Heart size={16} fill="currentColor" />{s.header.ctaText}</Link>
             <button onClick={() => setOpen(true)} className="xl:hidden p-2.5 rounded-full bg-primary/10 text-primary" aria-label="Open menu"><Menu size={22} /></button>
           </div>
         </div>

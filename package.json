@@ -4,11 +4,12 @@
   "private": true,
   "description": "CCRAF \u2013 Centre for Community Resilience and Advocacy Foundation: website, donations & admin CMS",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
     "seed": "node scripts/reset-db.mjs",
-    "import-images": "node scripts/import-ccraf-images.mjs"
+    "import-images": "node scripts/import-ccraf-images.mjs",
+    "dev:watch": "next dev"
   },
   "engines": {
     "node": ">=20"

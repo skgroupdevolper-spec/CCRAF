@@ -35,7 +35,7 @@ export const SECTIONS: SectionDef[] = [
     { name: "images", label: "More slideshow images", type: "gallery" },
     { name: "words", label: "Rotating highlighted words", type: "tags" },
     { name: "showStats", label: "Show impact strip under hero", type: "boolean", default: true },
-    { name: "show3D", label: "Show 3D objects", type: "boolean", default: true },
+    { name: "show3D", label: "Show 3D objects (also turn on in Settings → Design)", type: "boolean", default: false },
   ] },
   { type: "parallax", label: "Parallax image band", icon: "Images", description: "Full-width image with a big quote/message and button", fields: [{ name: "eyebrow", label: "Small heading", type: "text" }, { name: "title", label: "Title / quote", type: "textarea" }, { name: "text", label: "Text", type: "textarea" }, { name: "image", label: "Background image", type: "image" }, { name: "buttonLabel", label: "Button text", type: "text" }, { name: "buttonHref", label: "Button link", type: "text" }] },
   { type: "slider", label: "Image slider", icon: "Images", description: "Full-width slides with text", fields: [

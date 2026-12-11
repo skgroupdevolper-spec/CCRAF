@@ -72,44 +72,33 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
   switch (s.type) {
     case "hero": {
       const settings = await getSettings();
-      const show3D = p.show3D !== false && settings.theme.enable3D;
+      const show3D = p.show3D === true && settings.theme.enable3D;
+      const slides = [p.image, ...((Array.isArray(p.images) ? p.images : []) as string[])].filter(Boolean);
       return (
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0 -z-0">
-            <div className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full opacity-30 blur-3xl blob" style={{ background: "var(--c-primary)" }} />
-            <div className="absolute top-20 right-[-120px] w-[460px] h-[460px] rounded-full opacity-25 blur-3xl blob" style={{ background: "var(--c-highlight)" }} />
-            <div className="absolute bottom-[-160px] left-1/3 w-[420px] h-[420px] rounded-full opacity-20 blur-3xl blob" style={{ background: "var(--c-secondary)" }} />
-          </div>
-          <div className="container-x relative grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)] gap-10 items-center pt-10 pb-16 md:pt-16 md:pb-24">
-            <div className="relative z-10">
+        <section className="relative overflow-hidden hero-bg">
+          <div className="container-x relative grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-10 lg:gap-14 items-center pt-10 pb-14 md:pt-14 md:pb-20">
+            <div className="relative z-10 max-w-xl">
               {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
-              <h1 className="mt-5">{p.title} {(p.highlight || (p.words || []).length > 0) && <WordRotator words={[p.highlight, ...((Array.isArray(p.words) ? p.words : []) as string[])].filter(Boolean)} />}</h1>
-              {p.subtitle && <p className="mt-5 text-lg md:text-xl text-muted max-w-xl leading-relaxed">{p.subtitle}</p>}
+              <h1 className="mt-5 hero-title">{p.title} {(p.highlight || (p.words || []).length > 0) && <WordRotator words={[p.highlight, ...((Array.isArray(p.words) ? p.words : []) as string[])].filter(Boolean)} />}</h1>
+              {p.subtitle && <p className="mt-5 text-lg text-muted leading-relaxed">{p.subtitle}</p>}
               <div className="mt-8 flex flex-wrap gap-3">
                 {p.primaryLabel && <Link href={p.primaryHref || "/donate"} className="btn btn-primary !px-7 !py-3.5 text-base"><Heart size={18} fill="currentColor" />{p.primaryLabel}</Link>}
                 {p.secondaryLabel && <Link href={p.secondaryHref || "/about-us"} className="btn btn-ghost !px-7 !py-3.5 text-base">{p.secondaryLabel} <ArrowRight size={18} /></Link>}
               </div>
-              <div className="mt-9 flex items-center gap-4">
-                <div className="flex -space-x-3">
-                  {["var(--c-primary)", "var(--c-accent)", "var(--c-secondary)", "var(--c-highlight)"].map((c, i) => (
-                    <span key={i} className="w-10 h-10 rounded-full border-[3px] border-[var(--c-bg)] grid place-items-center text-white" style={{ background: c }}><Heart size={14} fill="currentColor" /></span>
-                  ))}
-                </div>
-                <p className="text-sm text-muted leading-snug"><b className="text-ink">80G tax benefit</b> on every donation<br />Instant e-receipt · UPI, cards & netbanking</p>
-              </div>
+              <ul className="mt-8 grid sm:grid-cols-3 gap-3 text-sm">
+                {[["80G tax benefit", "on every donation"], ["Instant e-receipt", "by email"], ["UPI & cards", "secure payments"]].map(([t, d]) => (
+                  <li key={t} className="flex items-start gap-2"><span className="mt-1 w-4 h-4 rounded-full bg-secondary/15 text-secondary grid place-items-center text-[10px] font-bold">✓</span><span><b className="block text-ink">{t}</b><span className="text-muted">{d}</span></span></li>
+                ))}
+              </ul>
             </div>
-            <div className="relative py-6 lg:py-10">
-              {show3D && <div className="absolute -inset-4 lg:-inset-6 z-0 pointer-events-none hidden sm:block"><Hero3DLoader /></div>}
-              <div className="relative z-10 rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70">
-                <Slideshow images={[p.image, ...((Array.isArray(p.images) ? p.images : []) as string[])].filter(Boolean)} alt={p.title} />
+            <div className="relative">
+              {show3D && <div className="absolute -inset-4 z-0 pointer-events-none hidden lg:block"><Hero3DLoader /></div>}
+              <div className="relative z-10 rounded-[28px] overflow-hidden shadow-[0_30px_60px_-30px_rgba(0,0,0,.45)]">
+                <Slideshow images={slides} alt={p.title} />
               </div>
-              <div className="absolute -left-3 bottom-0 card px-4 py-3 hidden sm:flex items-center gap-3 floaty z-20">
-                <span className="w-10 h-10 rounded-full bg-secondary/15 text-secondary grid place-items-center"><Icon name="Brain" /></span>
-                <div className="text-sm"><b className="block">Mental health</b><span className="text-muted">in schools & communities</span></div>
-              </div>
-              <div className="absolute -right-3 top-0 card px-4 py-3 hidden sm:flex items-center gap-3 floaty z-20" style={{ animationDelay: "1.5s" }}>
-                <span className="w-10 h-10 rounded-full bg-accent/15 text-accent grid place-items-center"><Icon name="HeartHandshake" /></span>
-                <div className="text-sm"><b className="block">Women first</b><span className="text-muted">skills & justice</span></div>
+              <div className="hidden md:flex absolute z-20 -bottom-5 left-6 right-6 justify-between gap-3">
+                <span className="card px-4 py-2.5 flex items-center gap-2.5 text-sm"><span className="w-8 h-8 rounded-full bg-secondary/12 text-secondary grid place-items-center"><Icon name="Brain" size={16} /></span><span><b className="block leading-tight">Mental health</b><span className="text-muted text-xs">schools & communities</span></span></span>
+                <span className="card px-4 py-2.5 flex items-center gap-2.5 text-sm"><span className="w-8 h-8 rounded-full bg-accent/12 text-accent grid place-items-center"><Icon name="HeartHandshake" size={16} /></span><span><b className="block leading-tight">Women first</b><span className="text-muted text-xs">skills & justice</span></span></span>
               </div>
             </div>
           </div>
@@ -138,30 +127,38 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       );
     }
     case "whatsNew": {
-      const [anns, posts, events] = await Promise.all([activeAnnouncements(), all("posts", { published: true }, "publishedAt DESC", 3), all("events", { published: true }, "date DESC", 2)]);
-      const items = [
-        ...anns.filter((a) => a.display !== "ticker").slice(0, 2).map((a) => ({ icon: <Megaphone size={16} />, label: "Announcement", title: a.title, href: a.ctaUrl || "/updates" })),
-        ...events.map((e) => ({ icon: <CalendarDays size={16} />, label: fmtDate(e.date), title: e.title, href: `/events/${e.slug}` })),
-        ...posts.map((x) => ({ icon: <Newspaper size={16} />, label: fmtDate(x.publishedAt), title: x.title, href: `/blog/${x.slug}` })),
-      ].slice(0, 6);
+      const [anns, posts, events] = await Promise.all([activeAnnouncements(), all("posts", { published: true }, "publishedAt DESC", 2), all("events", { published: true }, "date DESC", 2)]);
+      type It = { kind: string; color: string; icon: React.ReactNode; date: string; title: string; text: string; href: string; cta: string };
+      const items: It[] = [
+        ...anns.filter((a) => a.display !== "ticker").slice(0, 1).map((a) => ({ kind: "Announcement", color: "var(--c-accent)", icon: <Megaphone size={15} />, date: fmtDate(a.createdAt), title: a.title, text: a.message || "", href: a.ctaUrl || "/updates", cta: a.ctaText || "Learn more" })),
+        ...events.map((e) => ({ kind: e.kind === "project" ? "Project" : "Event", color: "var(--c-secondary)", icon: <CalendarDays size={15} />, date: fmtDate(e.date), title: e.title, text: e.summary || "", href: `/events/${e.slug}`, cta: "View details" })),
+        ...posts.map((x) => ({ kind: "Story", color: "var(--c-highlight)", icon: <Newspaper size={15} />, date: fmtDate(x.publishedAt), title: x.title, text: x.excerpt || "", href: `/blog/${x.slug}`, cta: "Read story" })),
+      ].slice(0, 4);
       if (!items.length) return null;
       return (
-        <div className="container-x relative -mt-6 md:-mt-10 z-10">
-          <div className="card p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4 reveal">
-            <div className="flex items-center gap-2 shrink-0 pr-4 md:border-r border-black/10">
-              <span className="w-9 h-9 rounded-full bg-gradient-brand text-white grid place-items-center pulse-ring"><Megaphone size={16} /></span>
-              <b className="font-head">{p.title || "What's New"}</b>
+        <section className="container-x py-12 md:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <div>
+              <span className="eyebrow-pill">Latest from CCRAF</span>
+              <h2 className="mt-3 text-2xl md:text-3xl">{p.title || "What's new"}</h2>
+              <p className="text-muted mt-1">Announcements, upcoming events and new stories from our work.</p>
             </div>
-            <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x">
-              {items.map((it, i) => (
-                <Link key={i} href={it.href} className="snap-start shrink-0 w-[260px] md:w-[280px] p-3 rounded-xl hover:bg-primary/6 transition flex gap-3">
-                  <span className="text-primary mt-0.5">{it.icon}</span>
-                  <span className="min-w-0"><span className="block text-xs text-muted">{it.label}</span><span className="block font-semibold text-[15px] line-clamp-2">{it.title}</span></span>
-                </Link>
-              ))}
-            </div>
+            <Link href="/updates" className="btn btn-ghost !py-2.5 text-sm">See all updates <ArrowRight size={15} /></Link>
           </div>
-        </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {items.map((it, i) => (
+              <Link key={i} href={it.href} className="group card p-5 flex flex-col hover:-translate-y-1 hover:shadow-lg transition border-t-4" style={{ borderTopColor: it.color }}>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider" style={{ color: it.color }}>{it.icon}{it.kind}</span>
+                  {it.date && <span className="text-muted">{it.date}</span>}
+                </div>
+                <h3 className="mt-3 text-[1.02rem] leading-snug">{it.title}</h3>
+                {it.text && <p className="mt-2 text-sm text-muted line-clamp-3 flex-1">{it.text}</p>}
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">{it.cta} <ArrowRight size={14} className="group-hover:translate-x-1 transition" /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
       );
     }
     case "stats": {
@@ -885,7 +882,7 @@ async function HeroStats() {
   if (!stats.length) return null;
   const colors = ["var(--c-primary)", "var(--c-accent)", "var(--c-secondary)", "var(--c-highlight)"];
   return (
-    <div className="container-x relative z-10 -mt-4 pb-10">
+    <div className="container-x relative z-10 pb-4">
       <div className="glow grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-black/5 overflow-hidden">
         {stats.map((st, i) => (
           <div key={st.id} className="p-5 md:p-6 flex items-center gap-4">
