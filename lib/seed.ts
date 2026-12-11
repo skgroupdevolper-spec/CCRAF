@@ -1,6 +1,7 @@
 import type { Client } from "@libsql/client";
 import bcrypt from "bcryptjs";
 import { IMG } from "./defaults";
+import { syncContent } from "./content-sync";
 
 // Content taken from ccraf.com where available; anything marked (sample)/demo is placeholder to edit in Admin.
 const today = new Date().toISOString().slice(0, 10);
@@ -52,52 +53,9 @@ const campaigns = [
   { title: "Animal Help", slug: "animal-help", category: "Animal welfare", image: IMG("2026/05/Screenshot-2026-03-20-155619.png"), goal: 100000, impactNote: "₹500 provides food & first aid for a stray animal", summary: "Food, first-aid and shelter support for injured and stray animals in our communities." },
 ];
 
-const sections = {
-  home: [
-    { type: "hero", props: { eyebrow: "Not-for-profit · Jaipur, Rajasthan", title: "Building Resilient Minds &", highlight: "Empowered Communities", subtitle: "CCRAF works with students, women and vulnerable communities to strengthen mental health, promote gender equality and build resilient communities through psycho-education, advocacy and field programmes.", primaryLabel: "Donate Now", primaryHref: "/donate", secondaryLabel: "Know More", secondaryHref: "/about-us", image: IMG("2026/05/IMG_9031-scaled.jpg"), show3D: true } },
-    { type: "whatsNew", props: { title: "What's New" } },
-    { type: "stats", props: { eyebrow: "Our Impact & Reach", title: "Every number is a life touched", subtitle: "Across villages, schools and slum communities of Rajasthan." } },
-    { type: "focusAreas", props: { eyebrow: "What We Do", title: "Our Focus Areas", subtitle: "Five connected programmes that build resilience from the individual to the community." } },
-    { type: "campaigns", props: { eyebrow: "Support Transformation", title: "Causes that need you today", subtitle: "100% transparent. 80G tax benefit on every gift.", limit: 6 } },
-    { type: "imageText", props: { eyebrow: "We Care", title: "For people, for the planet, for the future", html: "<p>From a counselling session in a government school to a stitching class in a basti, our work starts with listening. We combine psychology, rights-based advocacy and livelihoods so that change lasts.</p><ul><li>Mental-health & career guidance missions across districts</li><li>Naari Samvad dialogues with women</li><li>Green & elderly-care initiatives</li></ul>", image: IMG("2026/05/IMG_8766-400x300.jpg"), imageSide: "left", buttonLabel: "Our Story", buttonHref: "/about-us" } },
-    { type: "events", props: { eyebrow: "On the ground", title: "Events & Projects", limit: 4 } },
-    { type: "testimonials", props: { eyebrow: "Transforming Young Minds", title: "Feedback & Testimonials" } },
-    { type: "posts", props: { eyebrow: "Insights", title: "Stories from the field", limit: 3 } },
-    { type: "cta", props: { title: "Be the reason someone smiles today", text: "Volunteer your time, partner with us, or give a gift that changes a life.", buttonLabel: "Donate Now", buttonHref: "/donate", secondaryLabel: "Become a Volunteer", secondaryHref: "/get-involved?type=volunteer", bg: "gradient" } },
-    { type: "partners", props: { title: "Our Partners" } },
-    { type: "newsletter", props: { title: "Stay in the loop", text: "Get our newsletter, field stories and new campaigns in your inbox." } },
-  ],
-  about: [
-    { type: "imageText", props: { eyebrow: "Who we are", title: "Centre for Community Resilience and Advocacy Foundation", html: "<p>CCRAF is a not-for-profit organisation dedicated to strengthening mental health, women's empowerment and community resilience through psycho-education, advocacy and field programmes.</p><p>We work with students, women and vulnerable communities across Rajasthan — in schools, colleges, villages and slum communities — together with government departments and partner organisations.</p>", image: IMG("2026/01/IMG_0327.JPG-scaled.jpg"), imageSide: "right" } },
-    { type: "cards", props: { title: "What guides us", columns: 3, items: [
-      { title: "Our Mission", text: "To build resilient minds and empowered communities by making mental-health awareness, gender justice and life skills accessible to all.", icon: "Target" },
-      { title: "Our Vision", text: "A society where every student, woman and family can cope, grow and thrive with dignity.", icon: "Eye" },
-      { title: "Our Values", text: "Empathy, inclusion, transparency, evidence-based practice and community ownership.", icon: "Heart" },
-    ] } },
-    { type: "stats", props: { title: "Our Impact & Reach" } },
-    { type: "focusAreas", props: { title: "Our Focus Areas" } },
-    { type: "team", props: { title: "Meet our people", group: "" } },
-    { type: "cta", props: { title: "Join the movement", text: "Partner with us to scale programmes that work.", buttonLabel: "Partner With Us", buttonHref: "/get-involved?type=partner", bg: "secondary" } },
-  ],
-  transparency: [
-    { type: "richText", props: { html: "<h2>Certification & Registration</h2><p>CCRAF is a registered not-for-profit organisation. Donations are eligible for tax benefit under Section 80G of the Income Tax Act. (Update registration numbers in Admin → Settings → Payments.)</p><h2>Financial Transparency</h2><p>We publish our annual reports and audited statements. Every online donation instantly generates a digital receipt.</p><h2>Policies</h2><ul><li>Child Protection Policy</li><li>Prevention of Sexual Harassment (POSH) Policy</li><li>Data Privacy Policy</li><li>Donation & Refund Policy</li></ul>" } },
-    { type: "publications", props: { title: "Reports & Documents", limit: 6 } },
-    { type: "faq", props: { title: "Frequently asked questions" } },
-  ],
-  privacy: [{ type: "richText", props: { html: "<h2>Privacy Policy</h2><p>We respect your privacy. Information you share with us (name, email, phone, PAN, address) is used only to process donations, issue receipts, respond to you and share updates you subscribe to. We never sell your data.</p><h3>Payments</h3><p>Online payments are processed securely by our payment partner (Razorpay). We do not store card or bank details.</p><h3>Contact</h3><p>For any privacy request write to info@ccraf.com.</p>" } }],
-  terms: [{ type: "richText", props: { html: "<h2>Terms of Use</h2><p>By using this website you agree to use it lawfully. Content is © CCRAF unless stated otherwise.</p>" } }],
-  refund: [{ type: "richText", props: { html: "<h2>Donation & Refund Policy</h2><p>Donations are voluntary and generally non-refundable. If you donated by mistake or were charged twice, email info@ccraf.com within 7 days with your receipt number and we will process a refund to the original payment method.</p>" } }],
-  partners: [
-    { type: "richText", props: { html: "<p>We collaborate with government departments, foundations and institutions to take our programmes to scale.</p>" } },
-    { type: "partners", props: { title: "" } },
-    { type: "form", props: { title: "Partner with us", kind: "partner" } },
-  ],
-  testimonials: [{ type: "testimonials", props: { title: "" } }, { type: "video", props: { title: "Watch our work", url: "https://www.youtube.com/@centreforcraf" } }],
-};
-
 export async function seedIfEmpty(db: Client) {
-  const n = await db.execute(`SELECT COUNT(*) as n FROM pages`);
-  if (Number((n.rows[0] as any).n) > 0) return;
+  const n = await db.execute(`SELECT COUNT(*) as n FROM users`);
+  if (Number((n.rows[0] as any).n) > 0) return syncContent(db);
 
   const ins = async (table: string, row: Record<string, any>) => {
     const keys = Object.keys(row);
@@ -115,17 +73,6 @@ export async function seedIfEmpty(db: Client) {
   const email = process.env.ADMIN_EMAIL || "admin@ccraf.com";
   const pass = process.env.ADMIN_PASSWORD || "Admin@12345";
   await ins("users", { name: "Administrator", email, role: "admin", passwordHash: await bcrypt.hash(pass, 10) });
-
-  const page = (title: string, slug: string, subtitle: string, s: any[], bannerImage = "", showBanner = true) =>
-    ins("pages", { title, slug, subtitle, sections: s, published: true, bannerImage, showBanner });
-  await page("Home", "home", "", sections.home, "", false);
-  await page("About Us", "about-us", "Building resilient minds and empowered communities since day one.", sections.about, IMG("2026/05/IMG_9031-scaled.jpg"));
-  await page("Certification, Transparency & Policies", "transparency", "Accountability is at the heart of everything we do.", sections.transparency);
-  await page("Privacy Policy", "privacy-policy", "", sections.privacy);
-  await page("Terms of Use", "terms", "", sections.terms);
-  await page("Refund Policy", "refund-policy", "", sections.refund);
-  await page("Our Partners", "partners", "Together we go further.", sections.partners);
-  await page("Transforming Young Minds: Feedback & Testimonials", "testimonials", "What educators and officials say about our sessions.", sections.testimonials);
 
   for (const [i, p] of programs.entries()) await ins("programs", { ...p, sortOrder: i, published: true });
   for (const [i, c] of campaigns.entries())
@@ -160,22 +107,9 @@ export async function seedIfEmpty(db: Client) {
   for (const [i, [name, logo]] of [["Desire Foundation", ""], ["National Health Mission", ""], ["Rajasthan Education Department", ""], ["WCD, Rajasthan", ""]].entries())
     await ins("partners", { name, logo, url: "", sortOrder: i });
 
-  const t = [
-    ["Headmistress (sample)", "Govt. School, Sanganer", "The mental-health and life-skills workshop helped our students open up about exam stress. Replace this sample with real feedback in Admin → Testimonials."],
-    ["Vice Principal (sample)", "Sr. Sec. School, Dausa", "The career-guidance session was practical and engaging for students. Replace this sample with real feedback."],
-    ["Professor (sample)", "College, Jaipur", "A well-structured youth-health session that students related to. Replace this sample with real feedback."],
-  ];
-  for (const [i, [name, role, quote]] of t.entries()) await ins("testimonials", { name, role, quote, photo: "", sortOrder: i });
-
-  for (const [i, [name, role, groupName]] of [["Founder (sample)", "Founder & Director", "Founder"], ["Advisor (sample)", "Clinical Psychologist", "Advisory Team"], ["Resource Person (sample)", "Life-skills Trainer", "Resource Person"], ["Core Member (sample)", "Programme Coordinator", "Core Team"]].entries())
-    await ins("team", { name, role, groupName, photo: "", bio: "Edit this profile in Admin → Team.", sortOrder: i });
-
   for (const [i, url] of ["2026/05/IMG_9031-scaled.jpg", "2026/05/IMG_8766-400x300.jpg", "2025/12/Naari-sanwad11-400x300.png", "2026/01/IMG_0327.JPG-scaled.jpg", "2025/12/IMG_1619.JPG-scaled.jpeg", "2025/12/Research.png"].entries())
     await ins("gallery", { title: `Field moment ${i + 1}`, kind: "image", url: IMG(url), album: "Field", caption: "", date: today });
   await ins("gallery", { title: "CCRAF on YouTube", kind: "video", url: "https://www.youtube.com/@centreforcraf", album: "Videos", caption: "Watch 400+ videos from our sessions", date: today });
-
-  await ins("publications", { title: "CCRAF Newsletter – Edition 1", kind: "Newsletter", summary: "Highlights from our field programmes. Upload the PDF in Admin → Publications.", cover: IMG("2025/12/Naari-sanwad11-400x300.png"), fileUrl: "", date: today });
-  await ins("publications", { title: "Best Practices: School Mental-Health Sessions", kind: "Best Practices", summary: "What works when running psycho-education in government schools.", cover: IMG("2026/01/IMG_0327.JPG-scaled.jpg"), fileUrl: "", date: today });
 
   for (const [i, [q, a]] of [
     ["Is my donation eligible for tax exemption?", "Yes. Donations to CCRAF are eligible for deduction under Section 80G. Enter your PAN while donating to receive an 80G receipt."],
@@ -184,11 +118,9 @@ export async function seedIfEmpty(db: Client) {
     ["How can I volunteer?", "Fill in the volunteer form on the Get Involved page and our team will contact you."],
   ].entries()) await ins("faqs", { question: q, answer: a, sortOrder: i });
 
-  await ins("jobs", { title: "Internship Program – Psychology & Social Work", kind: "Internship", location: "Jaipur / Field", summary: "Hands-on internship in school mental-health sessions, community work and documentation.", description: "<p>Open to students of psychology, social work and allied fields. Certificate provided on completion.</p>", active: true });
-  await ins("jobs", { title: "Field Coordinator", kind: "Job", location: "Jaipur", summary: "Coordinate school and community programmes across districts.", description: "<p>2+ years experience in community programmes. Hindi fluency required.</p>", active: true });
-
   await ins("announcements", { title: "Mental Health & Career Guidance Mission is live!", message: "Our team is visiting schools across Rajasthan this month. Support a session for ₹2,500.", image: IMG("2026/05/IMG_8766-400x300.jpg"), display: "popup", ctaText: "Support now", ctaUrl: "/donate", color: "#f97316", active: true, pushNow: false, emailSubscribers: false });
   await ins("announcements", { title: "80G tax benefit on all donations · Donate via UPI in seconds", message: "", display: "ticker", ctaText: "Donate", ctaUrl: "/donate", color: "#0d9488", active: true, pushNow: false, emailSubscribers: false });
 
   await ins("notifications", { title: "Welcome to the new CCRAF website", body: "Follow this page for live updates, new campaigns and field stories.", link: "/", audience: "public", kind: "info", isRead: false });
+  await syncContent(db);
 }

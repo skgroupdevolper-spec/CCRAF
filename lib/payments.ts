@@ -54,9 +54,9 @@ export async function markPaid(id: number, extra: Record<string, any> = {}) {
   if (!paid) return null;
   if (paid.campaignId) await sql(`UPDATE campaigns SET raised = COALESCE(raised,0) + ? WHERE id = ?`, [Number(paid.amount), Number(paid.campaignId)]);
 
-  const who = paid.anonymous ? "Someone" : String(paid.name).split(" ")[0];
+  const who = paid.anonymous || !paid.showOnWall ? "Someone" : String(paid.name).split(" ")[0];
   publish("public", "donation", { who, amount: paid.amount, cause: paid.campaignTitle || "General Fund", campaignId: paid.campaignId });
-  await notify({ audience: "admin", kind: "donation", title: `New donation ${inr(paid.amount)}`, body: `${paid.name} · ${paid.campaignTitle || "General Fund"} · ${paid.method}`, link: `/admin/r/donations/${paid.id}` });
+  await notify({ audience: "admin", kind: "donation", title: `New donation ${inr(paid.amount)}${paid.showOnWall && paid.message ? " 💬 awaiting wall approval" : ""}`, body: `${paid.name} · ${paid.campaignTitle || "General Fund"} · ${paid.method}${paid.message ? ` · "${String(paid.message).slice(0, 80)}"` : ""}`, link: `/admin/r/donations/${paid.id}` });
 
   const receiptUrl = `${siteUrl()}/donate/receipt/${paid.token}`;
   if (paid.email) await sendTemplate("donation", paid.email, { name: paid.name, amount: Number(paid.amount).toLocaleString("en-IN"), cause: paid.campaignTitle || "General Fund", receiptNo, receiptUrl });

@@ -1,3 +1,5 @@
+import RenderSections from "@/components/sections/Render";
+import { templateSections } from "@/lib/pages";
 import { getBy } from "@/lib/db";
 import { PageBanner, img } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
@@ -31,6 +33,7 @@ export default async function Page({ params }: P) {
         )}
         <div className="mt-10 text-center"><Link href="/donate" className="btn btn-primary">Support projects like this</Link></div>
       </section>
+      <RenderSections sections={await templateSections("event")} />
     </>
   );
 }

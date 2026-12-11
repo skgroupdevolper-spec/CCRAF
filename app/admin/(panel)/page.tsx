@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { IndianRupee, Users, Mail, ClipboardList, BellRing, TrendingUp, Clock, Plus, FileText, Megaphone, Palette, HandHeart } from "lucide-react";
+import { IndianRupee, Users, Mail, ClipboardList, BellRing, TrendingUp, Clock, Plus, FileText, Megaphone, Palette, HandHeart, Heart } from "lucide-react";
 import { inr, timeAgo, cx } from "@/lib/utils";
 import Status from "@/components/admin/Status";
 
@@ -37,6 +37,11 @@ export default function Dashboard() {
           <Link href="/admin/settings/theme" className="btn btn-primary !py-2 text-sm"><Palette size={15} /> Design</Link>
         </div>
       </div>
+      {d.wall > 0 && (
+        <Link href="/admin/r/donations?showOnWall=true&wallApproved=false" className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-brand text-white shadow">
+          <Heart size={20} fill="currentColor" /><b className="flex-1">{d.wall} donor message{d.wall > 1 ? "s" : ""} waiting for your approval on the Donor Wall</b><span className="text-sm underline">Review →</span>
+        </Link>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map(({ l, v, I, c, h }) => (
           <Link key={l} href={h} className="bg-white rounded-2xl p-5 shadow-sm hover:shadow-md transition">

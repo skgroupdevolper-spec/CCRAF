@@ -34,7 +34,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
     p.bank.enabled && { k: "bank", l: "Bank transfer", I: Landmark },
   ].filter(Boolean) as { k: string; l: string; I: any }[], [p]);
   const [method, setMethod] = useState(methods[0]?.k || "upi");
-  const [f, setF] = useState({ name: "", email: "", phone: "", pan: "", address: "", message: "", anonymous: false, want80G: false });
+  const [f, setF] = useState({ name: "", email: "", phone: "", pan: "", address: "", message: "", anonymous: false, want80G: false, showOnWall: true });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [qr, setQr] = useState("");
@@ -163,7 +163,10 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
               <div><label className="label">Address *</label><input className="input" value={f.address} onChange={(e) => set("address", e.target.value)} /></div>
             </div>
           )}
-          <label className="flex items-center gap-2 mt-3 text-[15px] cursor-pointer"><input type="checkbox" checked={f.anonymous} onChange={(e) => set("anonymous", e.target.checked)} className="w-4 h-4" /> Keep my name anonymous on the website</label>
+          <label className="label mt-4">Leave a message of support (optional)</label>
+          <textarea className="input" rows={2} maxLength={300} value={f.message} onChange={(e) => set("message", e.target.value)} placeholder="e.g. Proud to support the children of Jaipur ❤️" />
+          <label className="flex items-center gap-2 mt-3 text-[15px] cursor-pointer"><input type="checkbox" checked={f.showOnWall} onChange={(e) => set("showOnWall", e.target.checked)} className="w-4 h-4" /> Show my name & message on the Donor Wall (after review)</label>
+          <label className="flex items-center gap-2 mt-2 text-[15px] cursor-pointer"><input type="checkbox" checked={f.anonymous} onChange={(e) => set("anonymous", e.target.checked)} className="w-4 h-4" /> Show me as "Anonymous" instead of my name</label>
 
           <label className="label mt-6">Payment method</label>
           <div className="grid grid-cols-3 gap-2">

@@ -56,9 +56,10 @@ const TABS: Record<string, { title: string; desc: string; groups: { title: strin
     ],
   },
   features: {
-    title: "Features & SEO", desc: "App-like features, live notifications and search engine settings.",
+    title: "Features, Instagram & SEO", desc: "App-like features, live notifications, the Instagram live feed and search engine settings.",
     groups: [
       { title: "Features", fields: [f("features.liveDonationToasts", "Show live 'X just donated' pop-ups to visitors", "boolean"), f("features.whatsappButton", "Floating WhatsApp button", "boolean"), f("features.pwa", "Installable mobile app (PWA) + offline mode", "boolean")] },
+      { title: "Instagram live feed", fields: [f("instagram.handle", "Instagram username (without @)", "text", { half: true }), f("instagram.cacheMinutes", "Refresh every (minutes)", "number", { half: true }), f("instagram.accessToken", "Instagram access token (long-lived)", "password", { help: "Meta for Developers → create app → add 'Instagram API with Instagram Login' → connect @ccraf_india (Business/Creator account) → generate access token → paste here. The token is renewed automatically. Without a token, the feed shows pinned post links you add to the Instagram section, or a Follow card." })] },
       { title: "SEO", fields: [f("seo.title", "Default page title"), f("seo.description", "Meta description", "textarea"), f("seo.ogImage", "Social share image", "image"), f("seo.googleAnalyticsId", "Google Analytics ID (G-XXXX)")] },
     ],
   },
@@ -163,6 +164,14 @@ export default function SettingsEditor({ tab }: { tab: string }) {
             <b className="text-sm mr-2">Send a test email</b>
             <input className="input !w-72" placeholder="you@example.com" value={testTo} onChange={(e) => setTestTo(e.target.value)} />
             <button onClick={testMail} disabled={!testTo} className="btn btn-secondary !py-2 text-sm"><Send size={15} /> Save & test</button>
+          </div>
+        )}
+
+        {tab === "features" && (
+          <div className="bg-white rounded-2xl p-5 shadow-sm flex flex-wrap gap-2 items-center">
+            <b className="text-sm mr-2">Instagram connection</b>
+            <button onClick={async () => { await save(); const r = await fetch("/api/admin/instagram-test", { method: "POST" }); const j = await r.json(); setMsg({ ok: r.ok, t: r.ok ? `Connected ✓ — ${j.count} posts found` : j.error }); }} className="btn btn-secondary !py-2 text-sm"><Send size={15} /> Save & test</button>
+            <span className="text-xs text-gray-500">Add the "Instagram live feed" section to any page from Pages → page builder.</span>
           </div>
         )}
 

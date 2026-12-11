@@ -3,6 +3,20 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@libsql/client", "libsql", "nodemailer", "bcryptjs"],
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
+  // Old ccraf.com (WordPress) URLs → new pages, so existing links & Google results keep working
+  async redirects() {
+    const r = (source: string, destination: string) => ({ source, destination, permanent: true });
+    return [
+      r("/about-ccraf", "/about-us"), r("/team", "/our-team"), r("/certification-2", "/certification"),
+      r("/our-focus-areas", "/focus-areas"), r("/focus-area/:slug", "/focus-areas/:slug"),
+      r("/support-a-cause", "/causes"), r("/product/:slug", "/donate"), r("/events-projects", "/events"), r("/project/:slug", "/events"),
+      r("/our-stories", "/testimonials"), r("/career", "/careers"), r("/contact-us", "/contact"), r("/our-partner", "/partners"),
+      r("/transparency-policies", "/transparency"),
+      r("/advocacy-training-research", "/blog/advocacy-training-research"), r("/community-resilience-livelihoods", "/blog/community-resilience-livelihoods"),
+      r("/youth-life-skills-education", "/blog/youth-life-skills-education"), r("/womens-empowerment-gender-justice", "/blog/womens-empowerment-gender-justice"),
+      r("/mental-health-psychosocial-support", "/blog/mental-health-psychosocial-support"),
+    ];
+  },
   async headers() {
     return [
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }, { key: "Service-Worker-Allowed", value: "/" }] },

@@ -9,7 +9,7 @@ export const img = (u?: string) => u || FALLBACK;
 export function SectionHead({ eyebrow, title, subtitle, center = true, action }: { eyebrow?: string; title?: string; subtitle?: string; center?: boolean; action?: { label: string; href: string } }) {
   if (!title && !eyebrow) return null;
   return (
-    <div className={cx("mb-10 md:mb-12 reveal flex flex-col gap-3", center ? "items-center text-center" : "md:flex-row md:items-end md:justify-between")}>
+    <div className={cx("sec-head mb-10 md:mb-12 reveal flex flex-col gap-3", center ? "items-center text-center" : "md:flex-row md:items-end md:justify-between")}>
       <div className={center ? "max-w-2xl" : "max-w-2xl"}>
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         {title && <h2 className="mt-3">{title}</h2>}

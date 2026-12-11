@@ -14,7 +14,7 @@ const SETTINGS_TABS = [
   { k: "footer", l: "Footer", I: PanelBottom },
   { k: "payments", l: "Payments", I: CreditCard },
   { k: "email", l: "Email / SMTP", I: Mail },
-  { k: "features", l: "Features & SEO", I: Sparkles },
+  { k: "features", l: "Instagram, Features & SEO", I: Sparkles },
 ];
 
 type N = { id: number; title: string; body?: string; link?: string; createdAt?: string; isRead?: boolean | number };

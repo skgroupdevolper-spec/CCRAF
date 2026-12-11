@@ -2,12 +2,13 @@
   "name": "ccraf-web",
   "version": "1.0.0",
   "private": true,
-  "description": "CCRAF – Centre for Community Resilience and Advocacy Foundation: website, donations & admin CMS",
+  "description": "CCRAF \u2013 Centre for Community Resilience and Advocacy Foundation: website, donations & admin CMS",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "seed": "node scripts/reset-db.mjs"
+    "seed": "node scripts/reset-db.mjs",
+    "import-images": "node scripts/import-ccraf-images.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -194,12 +194,12 @@ export function FieldInput({ f, value, onChange, all }: { f: Field; value: any; 
     case "number": return <input type="number" className="input" value={value ?? ""} onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))} />;
     case "boolean":
       return (
-        <button type="button" onClick={() => onChange(!value)} className={cx("relative w-12 h-7 rounded-full transition", value ? "bg-[var(--c-primary)]" : "bg-gray-300")}>
-          <span className={cx("absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all", value ? "left-6" : "left-1")} />
+        <button type="button" onClick={() => onChange(!(value ?? f.default))} className={cx("relative w-12 h-7 rounded-full transition", (value ?? f.default) ? "bg-[var(--c-primary)]" : "bg-gray-300")}>
+          <span className={cx("absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all", (value ?? f.default) ? "left-6" : "left-1")} />
         </button>
       );
     case "select":
-      return <select className="input" value={value ?? ""} onChange={(e) => onChange(e.target.value)}>{!f.required && <option value="">—</option>}{(f.options || []).map((o) => <option key={o} value={o}>{o || "(any)"}</option>)}</select>;
+      return <select className="input" value={value ?? (f.default as any) ?? ""} onChange={(e) => onChange(e.target.value)}>{!f.required && <option value="">—</option>}{(f.options || []).map((o) => <option key={o} value={o}>{o || "(any)"}</option>)}</select>;
     case "date": return <input type="date" className="input" value={(value || "").slice(0, 10)} onChange={(e) => onChange(e.target.value)} />;
     case "datetime": return <input type="datetime-local" className="input" value={(value || "").slice(0, 16)} onChange={(e) => onChange(e.target.value)} />;
     case "color":

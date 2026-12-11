@@ -11,6 +11,20 @@ Full-stack **Next.js 16** web app for the **Centre for Community Resilience and 
 - **Real-time**: live "Priya just donated ₹1,000" toasts. Announcements and adverts can show as a **popup, banner, scrolling ticker or toast**, and can be pushed instantly to everyone currently on the site.
 - WhatsApp button, newsletter signup, SEO metadata and Google Analytics.
 
+**Every page is editable**
+- All 30+ pages are built from sections in *Admin → Pages*: Home, About, Our Team, Advisory/Core/Resource teams, Certification, Focus Areas, Support Transformation (causes), Donate, Newsletter, Best Practices, Publications, Events, Testimonials, Media, Career, Internship, Join as Volunteer/Partner, Get Involved, Partners, Blog, Contact, Live Updates, Transparency, Privacy, Terms and Refund. Even the listings and the donation form are sections.
+- **40 section types.** Each has styling options: background preset or custom colour, background image with overlay, text colour, left/centre headings, content width, spacing, rounded box, hide on mobile/desktop, anchor id and extra CSS classes. Each page also accepts custom CSS.
+- Pages named `template-cause`, `template-post`, `template-event` and `template-focus-area` add their sections under **every** detail page of that type.
+- Old ccraf.com URLs (`/about-ccraf`, `/our-stories`, `/focus-area/...`, `/support-a-cause`, `/product/...`) redirect to the new pages.
+
+**Donor Wall: "Hearts Behind the Change"**
+- Donors can leave a message and choose to appear on the wall. Nothing is shown until you approve it with the *Approved for donor wall* toggle in *Admin → Donations*. The dashboard shows how many are waiting.
+- The wall shows on Home, Causes, Donate and each cause page.
+
+**Instagram live feed**
+- Paste a long-lived token in *Admin → Settings → Instagram, Features & SEO* and press *Save & test*. The latest posts appear and refresh every few minutes, and the token renews itself automatically.
+- Without a token, the feed shows Instagram posts you pin in the section, or a "Follow @ccraf_india" card.
+
 **Payments (India)**
 - **Razorpay** checkout (UPI, GPay, PhonePe, Paytm, cards, netbanking, wallets). Payments are checked with a server-side signature plus a **webhook**.
 - **Direct UPI QR**: the QR code is generated automatically with the amount filled in, and phones get a deep link to open their UPI app. **Bank transfer** is also supported. In both cases the donor submits a UTR and an admin verifies it.
@@ -50,8 +64,15 @@ Production: `npm run build && npm start` (Node 20+). To start over with fresh co
 3. Turn **Demo mode off**.
 4. Fill in your real UPI ID, bank details, PAN and 80G/12A numbers.
 
+## Use your own copies of the ccraf.com images and logo
+Images, PDFs and the logo still load from ccraf.com at first. After deploying, run this once:
+```bash
+npm run import-images
+```
+It downloads every file to `data/uploads/ccraf/`, adds the files to the Media Library and switches the whole site to the local copies.
+
 ## Content to replace
-Impact numbers, team members and testimonials are **sample placeholders** (marked "(sample)"), because ccraf.com does not publish them. Edit them in the admin. Images currently load from ccraf.com; upload your own any time.
+The team (33 people), the 9 testimonials, the certificates, the newsletters and the About/Journey text come from ccraf.com. The testimonials are short summaries: paste the full original text in *Admin → Testimonials*. **Impact numbers are demo figures** (ccraf.com shows 0+), so update them in *Admin → Impact Numbers*. Team photos are empty because ccraf.com has none; upload them in *Admin → Team*. Images currently load from ccraf.com; upload your own any time.
 
 ## Tech
 Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS 4 · libSQL/SQLite · jose (JWT auth) · bcrypt · Nodemailer · Razorpay Orders API · three.js / react-three-fiber · Server-Sent Events.

@@ -11,10 +11,19 @@ const head: Field[] = [
 const limit: Field = { name: "limit", label: "How many to show", type: "number", default: 6 };
 
 export const COMMON_STYLE: Field[] = [
-  { name: "bg", label: "Background", type: "select", options: ["default", "soft", "surface", "primary", "secondary", "accent", "gradient", "dark"], default: "default" },
+  { name: "bg", label: "Background preset", type: "select", options: ["default", "soft", "surface", "primary", "secondary", "accent", "gradient", "dark", "custom"], default: "default" },
+  { name: "bgColor", label: "Custom background colour (when preset = custom)", type: "color" },
+  { name: "bgImage", label: "Background image", type: "image" },
+  { name: "overlay", label: "Image overlay", type: "select", options: ["none", "light", "dark", "brand"], default: "none" },
+  { name: "textColor", label: "Text colour (optional)", type: "color" },
+  { name: "align", label: "Heading alignment", type: "select", options: ["center", "left"], default: "center" },
+  { name: "width", label: "Content width", type: "select", options: ["normal", "narrow", "wide", "full"], default: "normal" },
   { name: "padding", label: "Spacing", type: "select", options: ["normal", "compact", "large", "none"], default: "normal" },
-  { name: "hidden", label: "Hide this section", type: "boolean" },
+  { name: "radius", label: "Rounded box with margin", type: "boolean" },
+  { name: "hideOn", label: "Hide on", type: "select", options: ["none", "mobile", "desktop"], default: "none" },
+  { name: "hidden", label: "Hide this section everywhere", type: "boolean" },
   { name: "anchor", label: "Anchor id (for #links)", type: "text" },
+  { name: "customClass", label: "Extra CSS classes (advanced)", type: "text" },
 ];
 
 export const SECTIONS: SectionDef[] = [
@@ -29,6 +38,20 @@ export const SECTIONS: SectionDef[] = [
     { name: "slides", label: "Slides (title, text, image, href)", type: "json", default: [{ title: "Slide title", text: "", image: "", href: "/donate", button: "Donate" }] },
   ] },
   { type: "whatsNew", label: "What's New strip", icon: "Bell", description: "Latest announcements, posts & events", fields: [{ name: "title", label: "Title", type: "text" }] },
+  { type: "pageBanner", label: "Page banner", icon: "Sparkles", description: "Coloured title banner with breadcrumb", fields: [{ name: "title", label: "Title", type: "text" }, { name: "subtitle", label: "Subtitle", type: "textarea" }, { name: "image", label: "Background image", type: "image" }] },
+  { type: "timeline", label: "Timeline / Journey", icon: "CalendarDays", description: "Year-by-year milestones", fields: [...head, { name: "items", label: "Milestones (year, title, text)", type: "json", default: [{ year: "2025", title: "Milestone", text: "" }] }] },
+  { type: "causesList", label: "All causes (with filters)", icon: "HandHeart", description: "Full list of causes with category filter", dynamic: true, fields: [...head, { name: "showFilters", label: "Show category filter", type: "boolean", default: true }] },
+  { type: "postsList", label: "All blog posts (search + filters)", icon: "Newspaper", description: "Blog listing with search & categories", dynamic: true, fields: [...head, { name: "showSearch", label: "Show search", type: "boolean", default: true }, { name: "showFilters", label: "Show category filter", type: "boolean", default: true }, { name: "category", label: "Only category", type: "text" }] },
+  { type: "eventsList", label: "All events & projects", icon: "CalendarDays", description: "Events listing with type filter", dynamic: true, fields: [...head, { name: "showFilters", label: "Show filter", type: "boolean", default: true }, { name: "kind", label: "Only type", type: "select", options: ["", "event", "project"] }] },
+  { type: "teamGroups", label: "Team by groups", icon: "Users", description: "All team members grouped (Founder, Advisory, Core, Resource)", dynamic: true, fields: [...head, { name: "groups", label: "Groups to show (blank = all)", type: "tags" }] },
+  { type: "mediaGallery", label: "Media centre", icon: "Images", description: "Videos, photo gallery & press", dynamic: true, fields: [...head, { name: "showVideos", label: "Videos", type: "boolean", default: true }, { name: "showPhotos", label: "Photos", type: "boolean", default: true }, { name: "showPress", label: "Press", type: "boolean", default: true }] },
+  { type: "jobsList", label: "Job / internship openings", icon: "Briefcase", description: "Openings with apply form", dynamic: true, fields: [...head, { name: "kind", label: "Only type", type: "select", options: ["", "Job", "Internship", "Fellowship", "Volunteer role"] }, { name: "showForm", label: "Show application form", type: "boolean", default: true }, { name: "formKind", label: "Form type", type: "select", options: ["career", "internship"], default: "career" }] },
+  { type: "getInvolved", label: "Get involved (ways + form)", icon: "HeartHandshake", description: "Volunteer / partner / intern / donate cards with form", fields: [...head] },
+  { type: "contactInfo", label: "Contact details + form", icon: "Phone", description: "Phone, email, address cards, form and map", fields: [...head, { name: "showMap", label: "Show map", type: "boolean", default: true }] },
+  { type: "updatesFeed", label: "Live updates feed", icon: "Bell", description: "Real-time notifications timeline", dynamic: true, fields: [...head, { name: "limit", label: "How many", type: "number", default: 30 }] },
+  { type: "donateForm", label: "Donation form", icon: "Heart", description: "Full donation form with Razorpay / UPI / bank", fields: [{ name: "eyebrow", label: "Small heading", type: "text" }, { name: "title", label: "Title", type: "text" }, { name: "highlight", label: "Highlighted words", type: "text" }, { name: "subtitle", label: "Text", type: "textarea" }, { name: "showTrust", label: "Show trust badges", type: "boolean", default: true }] },
+  { type: "instagram", label: "Instagram live feed", icon: "Images", description: "Latest Instagram posts (auto-updates)", fields: [...head, { name: "limit", label: "How many posts", type: "number", default: 8 }, { name: "postUrls", label: "Pinned post/reel URLs (used if no API token)", type: "tags" }] },
+  { type: "donorWall", label: "Donor wall (approved supporters)", icon: "Heart", description: "Names & messages of donors you approved", dynamic: true, fields: [...head, { name: "limit", label: "How many", type: "number", default: 12 }, { name: "showAmount", label: "Show amounts", type: "boolean", default: true }, { name: "layout", label: "Layout", type: "select", options: ["grid", "marquee"], default: "grid" }] },
   { type: "stats", label: "Impact numbers", icon: "BarChart3", description: "Animated counters from Impact Numbers", dynamic: true, fields: head },
   { type: "focusAreas", label: "Focus areas", icon: "Target", description: "Grid of programmes", dynamic: true, fields: head },
   { type: "campaigns", label: "Causes / donate cards", icon: "HandHeart", description: "Fundraising campaigns with progress", dynamic: true, fields: [...head, limit, { name: "featuredOnly", label: "Featured only", type: "boolean" }] },
@@ -39,7 +62,7 @@ export const SECTIONS: SectionDef[] = [
   { type: "partners", label: "Partners", icon: "Handshake", description: "Partner logos", dynamic: true, fields: head },
   { type: "team", label: "Team", icon: "Users", description: "Team members", dynamic: true, fields: [...head, { name: "group", label: "Only group (blank = all)", type: "select", options: ["", "Founder", "Advisory Team", "Resource Person", "Core Team"] }] },
   { type: "gallery", label: "Photo gallery", icon: "Images", description: "Media gallery grid", dynamic: true, fields: [...head, limit, { name: "album", label: "Album", type: "text" }] },
-  { type: "publications", label: "Publications", icon: "BookOpen", description: "Newsletters & reports", dynamic: true, fields: [...head, limit] },
+  { type: "publications", label: "Publications / documents", icon: "BookOpen", description: "Newsletters, best practices, certificates, reports", dynamic: true, fields: [...head, limit, { name: "kind", label: "Only type", type: "select", options: ["", "Newsletter", "Best Practices", "Annual Report", "Research", "Certificate", "Policy"] }] },
   { type: "faq", label: "FAQ", icon: "HelpCircle", description: "Questions from FAQs", dynamic: true, fields: head },
   { type: "richText", label: "Text block", icon: "FileText", description: "Formatted text", fields: [{ name: "title", label: "Title", type: "text" }, { name: "html", label: "Content", type: "richtext" }, { name: "narrow", label: "Narrow column", type: "boolean", default: true }] },
   { type: "imageText", label: "Image + text", icon: "Images", description: "Two-column feature", fields: [

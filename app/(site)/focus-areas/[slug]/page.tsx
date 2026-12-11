@@ -1,5 +1,7 @@
+import RenderSections from "@/components/sections/Render";
+import { templateSections } from "@/lib/pages";
 import { all, getBy } from "@/lib/db";
-import { PageBanner, CampaignCard, PostCard } from "@/components/site/Cards";
+import { PageBanner, PostCard } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Icon from "@/components/Icon";
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params }: P) {
   const p = await getBy("programs", "slug", (await params).slug);
   if (!p) notFound();
-  const [others, posts, causes] = await Promise.all([all("programs", { published: true }), all("posts", { category: p.title, published: true }, "publishedAt DESC", 3), all("campaigns", { active: true }, undefined, 3)]);
+  const [others, posts] = await Promise.all([all("programs", { published: true }), all("posts", { category: p.title, published: true }, "publishedAt DESC", 3)]);
   return (
     <>
       <PageBanner title={p.title} subtitle={p.summary} image={p.image} crumbs={[{ label: "Focus Areas", href: "/focus-areas" }, { label: p.title }]} />
@@ -46,7 +48,7 @@ export default async function Page({ params }: P) {
         </aside>
       </section>
       {posts.length > 0 && <section className="container-x pb-10"><h2 className="mb-6">Related stories</h2><div className="grid md:grid-cols-3 gap-6">{posts.map((x) => <PostCard key={x.id} p={x} />)}</div></section>}
-      <section className="bg-soft py-16"><div className="container-x"><h2 className="mb-8 text-center">Causes you can support</h2><div className="grid md:grid-cols-3 gap-6">{causes.map((c) => <CampaignCard key={c.id} c={c} />)}</div></div></section>
+      <RenderSections sections={await templateSections("focus-area")} />
     </>
   );
 }

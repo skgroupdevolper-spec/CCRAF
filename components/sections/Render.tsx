@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { ArrowRight, Heart, Play, Quote as QuoteIcon, Download, ChevronDown, Phone, Mail, MapPin, Megaphone, CalendarDays, Newspaper } from "lucide-react";
-import { all } from "@/lib/db";
+import { publicSettings } from "@/lib/settings";
+import DonateForm from "../site/DonateForm";
+import InstagramFeed from "../site/InstagramFeed";
+import { SocialIcon } from "../Social";
+import { all, sql } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { activeAnnouncements } from "@/lib/queries";
-import { safeHtml, youtubeEmbed, fmtDate, cx } from "@/lib/utils";
-import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, img } from "../site/Cards";
+import { safeHtml, youtubeEmbed, fmtDate, cx, timeAgo } from "@/lib/utils";
+import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, img } from "../site/Cards";
 import Icon from "../Icon";
 import Counter from "./Counter";
 import Hero3DLoader from "./Hero3DLoader";
@@ -12,20 +16,24 @@ import NewsletterForm from "../site/NewsletterForm";
 import SmartForm from "../site/Forms";
 
 type Sec = { type: string; props: Record<string, any> };
+export type Query = Record<string, string | undefined>;
 
 const BG: Record<string, string> = {
   default: "", soft: "bg-soft", surface: "bg-surface", primary: "bg-primary text-white", secondary: "bg-secondary text-white",
-  accent: "bg-accent text-white", gradient: "bg-gradient-brand text-white", dark: "bg-[#141024] text-white",
+  accent: "bg-accent text-white", gradient: "bg-gradient-brand text-white", dark: "bg-[#141024] text-white", custom: "",
 };
 const PAD: Record<string, string> = { normal: "py-16 md:py-24", compact: "py-10 md:py-14", large: "py-24 md:py-32", none: "" };
+const WIDTH: Record<string, string> = { normal: "container-x", narrow: "container-x !max-w-3xl", wide: "container-x !max-w-[1440px]", full: "px-4 md:px-8" };
+const OVERLAY: Record<string, string> = { light: "bg-white/70", dark: "bg-black/55", brand: "bg-gradient-brand opacity-80" };
+const FULL_BLEED = ["hero", "slider", "whatsNew", "spacer", "cta", "pageBanner"];
 
-export default async function RenderSections({ sections }: { sections: Sec[] }) {
+export default async function RenderSections({ sections, query = {} }: { sections: Sec[]; query?: Query }) {
   const list = (sections || []).filter((s) => s && !s.props?.hidden);
   return (
     <>
       {list.map((s, i) => (
         <SectionShell key={i} s={s}>
-          <Section s={s} />
+          <Section s={s} q={query} />
         </SectionShell>
       ))}
     </>
@@ -34,17 +42,32 @@ export default async function RenderSections({ sections }: { sections: Sec[] }) 
 
 function SectionShell({ s, children }: { s: Sec; children: React.ReactNode }) {
   const p = s.props || {};
-  if (["hero", "slider", "whatsNew", "spacer", "cta"].includes(s.type)) return <div id={p.anchor || undefined}>{children}</div>;
-  return (
-    <section id={p.anchor || undefined} className={cx("relative overflow-hidden", BG[p.bg || "default"], PAD[p.padding || "normal"])}>
-      <div className="container-x relative">{children}</div>
+  const hide = p.hideOn === "mobile" ? "hidden md:block" : p.hideOn === "desktop" ? "md:hidden" : "";
+  const style: React.CSSProperties = {};
+  if (p.bg === "custom" && p.bgColor) style.background = p.bgColor;
+  if (p.textColor) style.color = p.textColor;
+  const bgImg = p.bgImage ? (
+    <>
+      <img src={p.bgImage} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+      {p.overlay && p.overlay !== "none" && <div className={cx("absolute inset-0", OVERLAY[p.overlay])} />}
+    </>
+  ) : null;
+  const alignLeft = p.align === "left" ? "sec-left" : "";
+  if (FULL_BLEED.includes(s.type))
+    return <div id={p.anchor || undefined} className={cx("relative", hide, alignLeft, p.customClass)} style={style}>{bgImg}<div className="relative">{children}</div></div>;
+  const boxed = !!p.radius;
+  const inner = (
+    <section id={p.anchor || undefined} className={cx("relative overflow-hidden", BG[p.bg || "default"], PAD[p.padding || "normal"], boxed && "rounded-[32px]", alignLeft, p.customClass)} style={style}>
+      {bgImg}
+      <div className={cx("relative", WIDTH[p.width || "normal"])}>{children}</div>
     </section>
   );
+  return boxed ? <div className={cx("container-x py-4", hide)}>{inner}</div> : <div className={hide}>{inner}</div>;
 }
 
-async function Section({ s }: { s: Sec }) {
+async function Section({ s, q }: { s: Sec; q: Query }) {
   const p = s.props || {};
-  const light = ["primary", "secondary", "accent", "gradient", "dark"].includes(p.bg);
+  const light = ["primary", "secondary", "accent", "gradient", "dark"].includes(p.bg) || !!p.bgImage;
   switch (s.type) {
     case "hero": {
       const settings = await getSettings();
@@ -229,7 +252,7 @@ async function Section({ s }: { s: Sec }) {
             {rows.map((t, i) => (
               <figure key={t.id} className="snap-center shrink-0 w-[85%] sm:w-[48%] lg:w-[32%] card p-7 relative text-ink reveal" style={{ transitionDelay: `${i * 60}ms` }}>
                 <QuoteIcon className="absolute top-5 right-5 text-primary/15" size={56} />
-                <blockquote className="text-[1.05rem] leading-relaxed">“{t.quote}”</blockquote>
+                <blockquote className="text-[1.05rem] leading-relaxed">{t.quote}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
                   {t.photo ? <img src={t.photo} alt="" className="w-12 h-12 rounded-full object-cover" /> : <span className="w-12 h-12 rounded-full bg-gradient-brand text-white grid place-items-center font-bold">{String(t.name).charAt(0)}</span>}
                   <span><b className="block">{t.name}</b><span className="text-sm text-muted">{t.role}</span></span>
@@ -278,7 +301,7 @@ async function Section({ s }: { s: Sec }) {
       );
     }
     case "publications": {
-      const rows = await all("publications", undefined, undefined, Number(p.limit) || 6);
+      const rows = await all("publications", p.kind ? { kind: p.kind } : undefined, undefined, Number(p.limit) || 50);
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
@@ -300,6 +323,296 @@ async function Section({ s }: { s: Sec }) {
             ))}
           </div>
         </div>
+      );
+    }
+    case "pageBanner":
+      return <PageBanner title={p.title || ""} subtitle={p.subtitle} image={p.image} crumbs={p.title ? [{ label: p.title }] : undefined} />;
+    case "timeline": {
+      const items = (Array.isArray(p.items) ? p.items : []) as any[];
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <ol className="relative max-w-3xl mx-auto">
+            <span className="absolute left-[22px] md:left-1/2 top-0 bottom-0 w-1 rounded bg-gradient-to-b from-primary via-accent to-highlight md:-translate-x-1/2" />
+            {items.map((it, i) => (
+              <li key={i} className={cx("relative pl-16 md:pl-0 pb-10 md:w-1/2 reveal", i % 2 ? "md:ml-auto md:pl-12" : "md:pr-12 md:text-right")}>
+                <span className={cx("absolute left-0 top-0 w-12 h-12 rounded-full bg-gradient-brand text-white grid place-items-center font-head font-bold text-xs shadow-lg", i % 2 ? "md:-left-6" : "md:left-auto md:-right-6")}>{String(it.year).slice(-4)}</span>
+                <div className="card p-5 text-ink">
+                  <div className="text-xs font-bold text-primary">{it.year}</div>
+                  <h3 className="mt-1">{it.title}</h3>
+                  {it.text && <p className="text-muted mt-1 text-[15px]">{it.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      );
+    }
+    case "causesList": {
+      const rows = await all("campaigns", { active: true });
+      const cats = Array.from(new Set(rows.map((r) => r.category).filter(Boolean))) as string[];
+      const shown = q.category ? rows.filter((r) => r.category === q.category) : rows;
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {p.showFilters !== false && <Filters base="" param="category" current={q.category} options={cats.map((c) => [c, c])} />}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">{shown.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+        </>
+      );
+    }
+    case "postsList": {
+      const cats = await all("categories", { type: "post" });
+      let rows = await all("posts", { published: true }, "publishedAt DESC");
+      const cat = p.category || q.category;
+      if (cat) rows = rows.filter((r) => r.category === cat);
+      if (q.q) rows = rows.filter((r) => (r.title + " " + r.excerpt).toLowerCase().includes(String(q.q).toLowerCase()));
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {p.showSearch !== false && <form className="mb-6 max-w-md"><input name="q" defaultValue={q.q} placeholder="Search stories…" className="input" /></form>}
+          {p.showFilters !== false && !p.category && <Filters base="" param="category" current={q.category} options={cats.map((c) => [c.name, c.name])} />}
+          {rows.length ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">{rows.map((r) => <PostCard key={r.id} p={r} />)}</div> : <p className="text-muted">No stories found.</p>}
+        </>
+      );
+    }
+    case "eventsList": {
+      const kind = p.kind || q.kind;
+      const rows = await all("events", kind ? { published: true, kind } : { published: true }, "date DESC");
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {p.showFilters !== false && !p.kind && <Filters base="" param="kind" current={q.kind} options={[["event", "Events"], ["project", "Projects"]]} />}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">{rows.map((e) => <EventCard key={e.id} e={e} />)}</div>
+        </>
+      );
+    }
+    case "teamGroups": {
+      const rows = await all("team");
+      const ORDER = ["Founder", "Advisory Team", "Core Team", "Resource Person"];
+      const wanted = (Array.isArray(p.groups) ? p.groups : []).filter(Boolean) as string[];
+      const groups = (wanted.length ? wanted : Array.from(new Set([...ORDER, ...rows.map((r) => r.groupName)]))).filter((g) => rows.some((r) => r.groupName === g));
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <div className="space-y-14">
+            {groups.map((g) => (
+              <div key={g}><h2 className="mb-8 text-center"><span className="text-gradient">{g === "Resource Person" ? "Resource Persons" : g}</span></h2><TeamGrid rows={rows.filter((r) => r.groupName === g)} /></div>
+            ))}
+          </div>
+        </>
+      );
+    }
+    case "mediaGallery": {
+      const rows = await all("gallery");
+      const images = rows.filter((r) => r.kind === "image"), videos = rows.filter((r) => r.kind === "video"), press = rows.filter((r) => r.kind === "press");
+      return (
+        <div className="space-y-16">
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {p.showVideos !== false && videos.length > 0 && (
+            <div><h2 className="mb-6">Videos</h2>
+              <div className="grid md:grid-cols-2 gap-6">
+                {videos.map((v) => {
+                  const e = youtubeEmbed(v.url);
+                  return e ? <div key={v.id} className="aspect-video rounded-theme overflow-hidden shadow-lg"><iframe src={e} className="w-full h-full" allowFullScreen loading="lazy" title={v.title} /></div>
+                    : <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="aspect-video rounded-theme bg-gradient-brand text-white grid place-items-center text-center p-6"><span><Play size={44} className="mx-auto" fill="currentColor" /><b className="block mt-3 text-xl">{v.title}</b><span className="text-white/80">{v.caption}</span></span></a>;
+                })}
+              </div>
+            </div>
+          )}
+          {p.showPhotos !== false && images.length > 0 && (
+            <div><h2 className="mb-6">Photo gallery</h2>
+              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [&>*]:mb-4">
+                {images.map((r) => <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="block rounded-theme overflow-hidden group relative reveal"><img src={r.url} alt={r.title} loading="lazy" className="w-full group-hover:scale-105 transition duration-700" /><span className="absolute inset-x-0 bottom-0 p-3 text-white text-sm bg-gradient-to-t from-black/60 opacity-0 group-hover:opacity-100 transition">{r.title}</span></a>)}
+              </div>
+            </div>
+          )}
+          {p.showPress !== false && press.length > 0 && (
+            <div><h2 className="mb-6">In the news</h2>
+              <div className="grid md:grid-cols-2 gap-4 text-ink">{press.map((x) => <a key={x.id} href={x.url} target="_blank" rel="noreferrer" className="card p-5 flex justify-between gap-4 hover:text-primary"><span><b>{x.title}</b><span className="block text-sm text-muted">{x.caption}</span></span><ArrowRight size={18} /></a>)}</div>
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "jobsList": {
+      const kind = p.kind || q.type;
+      const rows = await all("jobs", kind ? { active: true, kind } : { active: true });
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <div className={cx("grid gap-10 text-ink", p.showForm !== false && "lg:grid-cols-[1fr_420px]")}>
+            <div className="space-y-4">
+              {rows.length === 0 && <p className="text-muted">No open positions right now — send us a general application.</p>}
+              {rows.map((j) => (
+                <details key={j.id} className="card p-6 group reveal">
+                  <summary className="list-none cursor-pointer flex items-start justify-between gap-4">
+                    <span>
+                      <span className="text-xs font-bold uppercase tracking-wider text-secondary">{j.kind}</span>
+                      <h3 className="mt-1">{j.title}</h3>
+                      <span className="flex gap-4 text-sm text-muted mt-1"><span className="flex items-center gap-1"><MapPin size={14} />{j.location}</span></span>
+                      <p className="text-muted mt-2">{j.summary}</p>
+                    </span>
+                    <ChevronDown className="shrink-0 group-open:rotate-180 transition text-primary" />
+                  </summary>
+                  <div className="prose-c mt-4 pt-4 border-t border-black/5" dangerouslySetInnerHTML={{ __html: safeHtml(j.description) }} />
+                  {p.showForm !== false && <a href="#apply" className="btn btn-primary mt-2">Apply now</a>}
+                </details>
+              ))}
+            </div>
+            {p.showForm !== false && (
+              <div id="apply" className="card p-6 md:p-8 self-start lg:sticky lg:top-28 scroll-mt-28">
+                <h2 className="text-2xl mb-1">Apply now</h2>
+                <p className="text-muted mb-5 text-[15px]">Tell us about yourself and we&apos;ll be in touch.</p>
+                <SmartForm kind={(q.type === "Internship" ? "internship" : p.formKind || "career") as any} compact />
+              </div>
+            )}
+          </div>
+        </>
+      );
+    }
+    case "getInvolved": {
+      const kind = (["volunteer", "partner", "internship"].includes(String(q.type)) ? q.type : "volunteer") as any;
+      const WAYS = [
+        { k: "volunteer", t: "Volunteer", d: "Give your time and skills at sessions, drives and events.", i: "Users" },
+        { k: "partner", t: "Partner With Us", d: "CSR, institutions and NGOs — scale what works together.", i: "Handshake" },
+        { k: "internship", t: "Internship", d: "Hands-on learning for students of any discipline.", i: "GraduationCap" },
+      ];
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <div className="grid md:grid-cols-4 gap-5 text-ink">
+            {WAYS.map((w) => (
+              <Link key={w.k} href={`?type=${w.k}#form`} scroll={false} className={cx("card p-6 tilt", kind === w.k && "ring-2 ring-primary")}>
+                <span className="w-12 h-12 rounded-2xl bg-primary/10 text-primary grid place-items-center"><Icon name={w.i} /></span>
+                <h3 className="mt-4">{w.t}</h3><p className="text-muted text-[15px] mt-1">{w.d}</p>
+              </Link>
+            ))}
+            <Link href="/donate" className="rounded-theme p-6 bg-gradient-brand text-white tilt">
+              <span className="w-12 h-12 rounded-2xl bg-white/20 grid place-items-center"><Heart fill="currentColor" /></span>
+              <h3 className="mt-4">Donate</h3><p className="text-white/85 text-[15px] mt-1">Fund sessions, skills and care.</p>
+            </Link>
+          </div>
+          <div id="form" className="card p-6 md:p-10 mt-10 max-w-3xl mx-auto scroll-mt-28 text-ink">
+            <h2 className="mb-6">{kind === "partner" ? "Partner with us" : `Join as ${kind === "internship" ? "an intern" : "a volunteer"}`}</h2>
+            <SmartForm kind={kind} />
+          </div>
+        </>
+      );
+    }
+    case "contactInfo": {
+      const st = await getSettings();
+      const items = [
+        { i: "Phone", l: "Call us", v: st.contact.phone, h: `tel:${st.contact.phone}` },
+        { i: "Mail", l: "Email", v: st.contact.email, h: `mailto:${st.contact.email}` },
+        { i: "MapPin", l: "Corporate office", v: st.contact.address },
+        { i: "CalendarDays", l: "Hours", v: st.contact.hours },
+      ];
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <div className="grid lg:grid-cols-[400px_1fr] gap-8 text-ink">
+            <div className="space-y-4">
+              {items.map((it) => (
+                <a key={it.l} href={it.h} className="card p-5 flex gap-4 items-start tilt">
+                  <span className="w-12 h-12 rounded-2xl bg-gradient-brand text-white grid place-items-center shrink-0"><Icon name={it.i} size={20} /></span>
+                  <span><span className="text-sm text-muted">{it.l}</span><b className="block">{it.v}</b></span>
+                </a>
+              ))}
+              <a href={`https://wa.me/${st.contact.whatsapp}`} target="_blank" rel="noreferrer" className="btn w-full text-white" style={{ background: "#25D366" }}><SocialIcon name="whatsapp" /> Chat on WhatsApp</a>
+            </div>
+            <div className="card p-6 md:p-10"><h2 className="mb-6">Send us a message</h2><SmartForm kind="contact" /></div>
+          </div>
+          {p.showMap !== false && st.contact.mapEmbed && <iframe src={st.contact.mapEmbed} className="w-full h-[380px] rounded-theme border-0 mt-8" loading="lazy" title="map" />}
+        </>
+      );
+    }
+    case "updatesFeed": {
+      const [notifs, anns] = await Promise.all([all("notifications", { audience: "public" }, "id DESC", Number(p.limit) || 30), activeAnnouncements()]);
+      return (
+        <div className="max-w-3xl mx-auto text-ink">
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <div className="card p-5 mb-8 flex flex-col sm:flex-row items-center gap-4 justify-between"><b>Get updates by email</b><NewsletterForm /></div>
+          {anns.filter((a) => a.display !== "ticker").map((a) => (
+            <Link key={"a" + a.id} href={a.ctaUrl || "#"} className="card overflow-hidden flex mb-4 tilt">
+              {a.image && <img src={a.image} alt="" className="w-28 md:w-40 object-cover" />}
+              <div className="p-5"><span className="text-xs font-bold uppercase text-accent flex items-center gap-1"><Megaphone size={13} /> Announcement</span><h3 className="mt-1">{a.title}</h3>{a.message && <p className="text-muted text-[15px] mt-1">{a.message}</p>}</div>
+            </Link>
+          ))}
+          <ol className="relative border-l-2 border-primary/20 ml-3 mt-8 space-y-6">
+            {notifs.map((n) => (
+              <li key={n.id} className="pl-6 relative">
+                <span className="absolute -left-[13px] top-1 w-6 h-6 rounded-full bg-gradient-brand text-white grid place-items-center"><Icon name={n.kind === "donation" ? "Heart" : "Bell"} size={12} /></span>
+                <div className="text-xs text-muted">{timeAgo(n.createdAt)}</div>
+                <h3 className="text-lg">{n.link ? <Link href={n.link} className="hover:text-primary">{n.title}</Link> : n.title}</h3>
+                {n.body && <p className="text-muted">{n.body}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    }
+    case "donateForm": {
+      const st = publicSettings(await getSettings());
+      const causes = (await all("campaigns", { active: true })).map((c) => ({ id: c.id, slug: c.slug, title: c.title, image: c.image, impactNote: c.impactNote, suggestedAmounts: c.suggestedAmounts }));
+      const TRUST = [["ShieldCheck", "Secure payments", "PCI-DSS via Razorpay"], ["FileText", "80G receipt", "Instant e-receipt by email"], ["Sparkles", "UPI in seconds", "GPay, PhonePe, Paytm, BHIM"], ["Eye", "Privacy first", "We never share your data"]];
+      return (
+        <div className="grid lg:grid-cols-[1fr_1.15fr] gap-10 items-start">
+          <div className="lg:sticky lg:top-28">
+            {p.eyebrow && <span className="eyebrow">{p.eyebrow}</span>}
+            <h1 className="mt-3">{p.title} {p.highlight && <span className="text-gradient">{p.highlight}</span>}</h1>
+            {p.subtitle && <p className="text-lg text-muted mt-4 max-w-lg">{p.subtitle}</p>}
+            {p.showTrust !== false && (
+              <div className="grid grid-cols-2 gap-3 mt-8 max-w-lg text-ink">
+                {TRUST.map(([i, t, d]) => <div key={t} className="card p-4"><Icon name={i} className="text-primary" /><b className="block mt-2 text-[15px]">{t}</b><span className="text-sm text-muted">{d}</span></div>)}
+              </div>
+            )}
+          </div>
+          <div className="text-ink"><DonateForm s={st} causes={causes} initialCause={q.cause} initialAmount={q.amount ? Number(q.amount) : undefined} /></div>
+        </div>
+      );
+    }
+    case "instagram": {
+      const st = await getSettings();
+      const handle = (st.instagram?.handle || "").replace(/^@/, "");
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          <InstagramFeed handle={handle} profileUrl={st.social.instagram || (handle ? `https://www.instagram.com/${handle}/` : "")} limit={Number(p.limit) || 8} pinned={(Array.isArray(p.postUrls) ? p.postUrls : []) as string[]} />
+        </>
+      );
+    }
+    case "donorWall": {
+      const rows = await sql(`SELECT name, amount, anonymous, message, campaignTitle, paidAt FROM donations WHERE status = 'paid' AND wallApproved = 1 ORDER BY COALESCE(paidAt, createdAt) DESC LIMIT ${Math.min(Number(p.limit) || 12, 60)}`);
+      const colors = ["var(--c-primary)", "var(--c-accent)", "var(--c-secondary)", "var(--c-highlight)"];
+      const Card = ({ d, i }: { d: any; i: number }) => (
+        <figure className="card p-5 relative text-ink w-[290px] shrink-0 md:w-auto">
+          <div className="flex items-center gap-3">
+            <span className="w-11 h-11 rounded-full text-white grid place-items-center font-bold font-head shrink-0" style={{ background: colors[i % 4] }}>{d.anonymous ? <Heart size={16} fill="currentColor" /> : String(d.name).trim().charAt(0).toUpperCase()}</span>
+            <div className="min-w-0 flex-1">
+              <b className="block truncate">{d.anonymous ? "Anonymous supporter" : d.name}</b>
+              <span className="text-xs text-muted truncate block">{d.campaignTitle || "General Fund"} · {timeAgo(d.paidAt)}</span>
+            </div>
+            {p.showAmount !== false && <span className="text-sm font-bold text-primary shrink-0">₹{Number(d.amount).toLocaleString("en-IN")}</span>}
+          </div>
+          {d.message && <blockquote className="mt-3 text-[15px] text-muted leading-relaxed line-clamp-4">“{d.message}”</blockquote>}
+        </figure>
+      );
+      return (
+        <>
+          <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
+          {rows.length === 0 ? (
+            <div className="text-center card p-8 max-w-xl mx-auto text-ink"><Heart className="mx-auto text-accent" size={36} fill="currentColor" /><p className="mt-3 text-muted">Be the first name on our wall of kindness.</p><Link href="/donate" className="btn btn-primary mt-4">Donate & leave a message</Link></div>
+          ) : p.layout === "marquee" && rows.length > 3 ? (
+            <div className="overflow-hidden -mx-4 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+              <div className="flex gap-4 w-max marquee hover:[animation-play-state:paused] py-2" style={{ animationDuration: `${rows.length * 6}s` }}>
+                {[...rows, ...rows].map((d, i) => <Card key={i} d={d} i={i} />)}
+              </div>
+            </div>
+          ) : (
+            <div className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-x-auto no-scrollbar snap-x pb-2">{rows.map((d, i) => <Card key={i} d={d} i={i} />)}</div>
+          )}
+          <div className="text-center mt-8"><Link href="/donate" className="btn btn-ghost"><Heart size={16} /> Add your name to the wall</Link></div>
+        </>
       );
     }
     case "richText":
@@ -474,6 +787,15 @@ export function PublicationGrid({ rows }: { rows: any[] }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+function Filters({ param, current, options }: { base: string; param: string; current?: string; options: string[][] }) {
+  return (
+    <div className="flex gap-2 overflow-x-auto no-scrollbar mb-8 pb-1">
+      <Link href="?" scroll={false} className={cx("btn !py-2 text-sm", !current ? "btn-primary" : "btn-ghost")}>All</Link>
+      {options.map(([v, l]) => <Link key={v} href={`?${param}=${encodeURIComponent(v)}`} scroll={false} className={cx("btn !py-2 text-sm", current === v ? "btn-primary" : "btn-ghost")}>{l}</Link>)}
     </div>
   );
 }

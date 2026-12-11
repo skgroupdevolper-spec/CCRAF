@@ -1,3 +1,5 @@
+import RenderSections from "@/components/sections/Render";
+import { templateSections } from "@/lib/pages";
 import { getBy, sql } from "@/lib/db";
 import { PageBanner, Progress, img } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
@@ -13,7 +15,7 @@ export async function generateMetadata({ params }: P) {
 export default async function Page({ params }: P) {
   const c = await getBy("campaigns", "slug", (await params).slug);
   if (!c) notFound();
-  const donors = await sql(`SELECT name, amount, anonymous, paidAt FROM donations WHERE campaignId = ? AND status = 'paid' ORDER BY id DESC LIMIT 8`, [c.id]);
+  const donors = await sql(`SELECT name, amount, anonymous, paidAt, message FROM donations WHERE campaignId = ? AND status = 'paid' AND wallApproved = 1 ORDER BY id DESC LIMIT 8`, [c.id]);
   const count = await sql(`SELECT COUNT(*) n FROM donations WHERE campaignId = ? AND status = 'paid'`, [c.id]);
   const raised = Number(c.raised || 0) + Number(c.offlineRaised || 0);
   const amounts = (c.suggestedAmounts?.length ? c.suggestedAmounts : ["500", "1000", "2500", "5000"]) as string[];
@@ -46,7 +48,7 @@ export default async function Page({ params }: P) {
               {donors.map((d, i) => (
                 <div key={i} className="flex items-center gap-3 py-2 border-b border-black/5 last:border-0">
                   <span className="w-9 h-9 rounded-full bg-gradient-brand text-white grid place-items-center text-sm font-bold">{d.anonymous ? "♥" : String(d.name).charAt(0)}</span>
-                  <span className="flex-1 text-[15px]">{d.anonymous ? "Anonymous" : d.name}<span className="block text-xs text-muted">{timeAgo(d.paidAt)}</span></span>
+                  <span className="flex-1 text-[15px]">{d.anonymous ? "Anonymous" : d.name}<span className="block text-xs text-muted">{timeAgo(d.paidAt)}</span>{d.message && <span className="block text-sm text-muted italic line-clamp-2">“{d.message}”</span>}</span>
                   <b>{inr(d.amount)}</b>
                 </div>
               ))}
@@ -54,6 +56,7 @@ export default async function Page({ params }: P) {
           )}
         </aside>
       </section>
+      <RenderSections sections={await templateSections("cause")} />
     </>
   );
 }

@@ -1,3 +1,5 @@
+import RenderSections from "@/components/sections/Render";
+import { templateSections } from "@/lib/pages";
 import { all, getBy } from "@/lib/db";
 import { PageBanner, PostCard, img } from "@/components/site/Cards";
 import { notFound } from "next/navigation";
@@ -35,6 +37,7 @@ export default async function Page({ params }: P) {
         </div>
       </article>
       {related.length > 0 && <section className="container-x pb-16"><h2 className="mb-6">More stories</h2><div className="grid md:grid-cols-3 gap-6">{related.map((r) => <PostCard key={r.id} p={r} />)}</div></section>}
+      <RenderSections sections={await templateSections("post")} />
     </>
   );
 }
