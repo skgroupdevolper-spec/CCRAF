@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, LogOut, Menu, X, ExternalLink, Settings, Palette, Navigation, PanelBottom, CreditCard, Mail, Send, LayoutDashboard, UserCircle, Sparkles, Search, CornerDownLeft, Volume2, VolumeX } from "lucide-react";
+import { Bell, LogOut, Menu, X, ExternalLink, Settings, Palette, Navigation, PanelBottom, CreditCard, Mail, Send, LayoutDashboard, UserCircle, Sparkles, Search, CornerDownLeft, Volume2, VolumeX, FileBarChart } from "lucide-react";
 import Icon from "../Icon";
 import { RESOURCES } from "@/lib/resources";
 import { cx, timeAgo } from "@/lib/utils";
@@ -98,7 +98,8 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
   const [cq, setCq] = useState("");
   const [ci, setCi] = useState(0);
   const targets = [
-    { l: "Dashboard", h: "/admin", g: "Go to" },
+    { l: "Dashboard", h: "/admin", g: "Go to" }, { l: "Reports & PDF downloads", h: "/admin/reports", g: "Go to" },
+    { l: "Volunteer report (PDF)", h: "/admin/reports/volunteers", g: "Reports" }, { l: "Partner report (PDF)", h: "/admin/reports/partners", g: "Reports" }, { l: "Donations report (PDF)", h: "/admin/reports/donations", g: "Reports" }, { l: "80G register (PDF)", h: "/admin/reports/tax80g", g: "Reports" },
     ...RESOURCES.filter((r) => user.role === "admin" || r.key !== "users").flatMap((r) => [{ l: r.label, h: `/admin/r/${r.key}`, g: r.group }, { l: `New ${r.label.replace(/s$/, "").toLowerCase()}`, h: `/admin/r/${r.key}/new`, g: "Create" }]),
     ...(user.role === "admin" ? SETTINGS_TABS.map((t) => ({ l: t.l, h: `/admin/settings/${t.k}`, g: "Settings" })) : []),
     { l: "Email broadcast", h: "/admin/broadcast", g: "Engagement" }, { l: "My profile & password", h: "/admin/profile", g: "Account" },
@@ -123,7 +124,10 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
           <Search size={15} /> <span className="flex-1 text-left">Search or jump…</span><kbd className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100">Ctrl K</kbd>
         </button>
         <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-4 no-scrollbar">
-          <Item href="/admin" icon={<LayoutDashboard size={16} />} label="Dashboard" active={path === "/admin"} />
+          <div className="space-y-0.5">
+            <Item href="/admin" icon={<LayoutDashboard size={16} />} label="Dashboard" active={path === "/admin"} />
+            <Item href="/admin/reports" icon={<FileBarChart size={16} />} label="Reports & PDF" active={path.startsWith("/admin/reports")} />
+          </div>
           {groups.map((g) => (
             <div key={g}>
               <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">{g}</div>

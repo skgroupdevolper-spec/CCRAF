@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Save, Loader2, Trash2, ExternalLink, CheckCircle2, Receipt } from "lucide-react";
+import { ArrowLeft, Save, Loader2, Trash2, ExternalLink, CheckCircle2, Receipt, FileDown } from "lucide-react";
 import { RESOURCE_MAP } from "@/lib/resources";
 import { FieldInput } from "./Fields";
 import PageBuilder from "./PageBuilder";
@@ -72,6 +72,7 @@ export default function ResourceForm({ resource, id }: { resource: string; id: s
         <div className="flex-1 min-w-0"><div className="text-xs text-gray-500">{r.label}</div><h1 className="text-xl md:text-2xl truncate">{isNew ? `New ${r.singular}` : data.title || data.name || data.question || data.label || data.email || `#${id}`}</h1></div>
         {msg && <span className={cx("text-sm font-medium", msg.ok ? "text-green-600" : "text-red-600")}>{msg.t}</span>}
         {pub && <a href={pub} target="_blank" className="btn btn-ghost !py-2 text-sm"><ExternalLink size={15} /> View</a>}
+        {resource === "applications" && data?.id && <a href={`/admin/print/${({ volunteer: "volunteers", partner: "partners", internship: "interns", career: "careers" } as any)[data.kind] || "volunteers"}?id=${data.id}&view=profiles`} target="_blank" className="btn btn-ghost !py-2 text-sm"><FileDown size={15} /> Profile PDF</a>}
         {!isNew && <button onClick={del} className="btn !py-2 text-sm text-red-600 bg-red-50"><Trash2 size={15} /></button>}
         <button onClick={() => save()} disabled={saving} className="btn btn-primary !py-2 text-sm">{saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save</button>
       </div>

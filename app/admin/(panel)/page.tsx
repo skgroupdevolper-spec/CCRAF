@@ -34,6 +34,7 @@ export default function Dashboard() {
           <Link href="/admin/r/posts/new" className="btn btn-ghost !py-2 text-sm"><FileText size={15} /> New post</Link>
           <Link href="/admin/r/campaigns/new" className="btn btn-ghost !py-2 text-sm"><Plus size={15} /> New cause</Link>
           <Link href="/admin/r/announcements/new" className="btn btn-ghost !py-2 text-sm"><Megaphone size={15} /> Announcement</Link>
+          <Link href="/admin/reports" className="btn btn-ghost !py-2 text-sm"><FileText size={15} /> Reports & PDF</Link>
           <Link href="/admin/settings/theme" className="btn btn-primary !py-2 text-sm"><Palette size={15} /> Design</Link>
         </div>
       </div>
