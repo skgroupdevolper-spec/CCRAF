@@ -80,6 +80,21 @@ h3 { font-size: calc(1.22rem * var(--h-scale)); font-weight: 700; line-height: 1
 .marquee { animation: marquee 30s linear infinite; }
 .page-enter { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
 .pulse-ring { animation: pulseRing 1.8s infinite; }
+/* gradient border that lights up on hover */
+.glow { position: relative; border-radius: calc(var(--radius) + 8px); background: var(--c-surface); box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 18px 40px -24px rgb(0 0 0 / .25); transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s; }
+.glow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: linear-gradient(135deg, rgb(0 0 0 / .06), rgb(0 0 0 / .06)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; transition: background .4s; }
+.glow:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -28px color-mix(in srgb, var(--c-primary) 55%, transparent); }
+.glow:hover::before { background: linear-gradient(135deg, var(--c-primary), var(--c-accent), var(--c-highlight)); }
+.chip-glass { background: rgb(255 255 255 / .82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.bar { position: relative; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--c-primary) 10%, #f1f1f1); overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, var(--c-primary), var(--c-accent), var(--c-highlight)); }
+.bar > i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation: shine 2.4s infinite; }
+.bg-soft { background-color: color-mix(in srgb, var(--c-primary) 5%, var(--c-bg)); background-image: radial-gradient(color-mix(in srgb, var(--c-primary) 14%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+.eyebrow-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem; border-radius: 999px; font-family: var(--font-head); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 10%, transparent); }
+.eyebrow-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, var(--c-primary), var(--c-accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-primary) 18%, transparent); }
+.title-line { display: block; width: 64px; height: 4px; border-radius: 4px; margin-top: .9rem; background: linear-gradient(90deg, var(--c-primary), var(--c-accent), var(--c-highlight)); }
+/* sticky: the shorter column of a two-column layout stays in view while the longer one scrolls */
+@media (min-width: 1024px) { .stick { position: sticky; top: 7rem; align-self: start; } }
 .sec-left .sec-head { align-items: flex-start; text-align: left; }
 .tilt { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; transform-style: preserve-3d; }
 .tilt:hover { transform: perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(-6px); box-shadow: 0 30px 50px -26px rgb(0 0 0 / .35); }
@@ -89,6 +104,7 @@ h3 { font-size: calc(1.22rem * var(--h-scale)); font-weight: 700; line-height: 1
 @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 @keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
 @keyframes blob { 0%,100% { border-radius: 42% 58% 62% 38% / 45% 40% 60% 55%; } 50% { border-radius: 60% 40% 35% 65% / 55% 60% 40% 45%; } }
+@keyframes shine { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
 @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
 @keyframes slideUp { from { transform: translateY(100%); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes pop { from { transform: scale(.92); opacity: 0 } to { transform: none; opacity: 1 } }

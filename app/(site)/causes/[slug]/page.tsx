@@ -22,13 +22,13 @@ export default async function Page({ params }: P) {
   return (
     <>
       <PageBanner title={c.title} subtitle={c.summary} image={c.image} crumbs={[{ label: "Causes", href: "/causes" }, { label: c.title }]} />
-      <section className="container-x py-12 grid lg:grid-cols-[1fr_380px] gap-10">
-        <article>
+      <section className="container-x py-12 grid lg:grid-cols-[1fr_380px] gap-10 items-start">
+        <article className="stick">
           <div className="rounded-theme overflow-hidden shadow-xl"><Pic src={c.image} alt={c.title} ratio="aspect-video" hover={false} priority /></div>
           <div className="prose-c mt-8" dangerouslySetInnerHTML={{ __html: safeHtml(c.content) }} />
           {c.impactNote && <div className="card p-5 mt-6 border-l-4 border-primary font-semibold">💡 {c.impactNote}</div>}
         </article>
-        <aside className="lg:sticky lg:top-28 self-start space-y-5">
+        <aside className="stick space-y-5">
           <div className="card p-6">
             <Progress raised={raised} goal={Number(c.goal || 0)} />
             <div className="flex gap-4 text-sm text-muted mt-3"><span className="flex items-center gap-1"><Users size={15} />{Number(count[0]?.n || 0)} donors</span>{c.endDate && <span>Ends {fmtDate(c.endDate)}</span>}</div>

@@ -21,8 +21,9 @@ export function SectionHead({ eyebrow, title, subtitle, center = true, action }:
   return (
     <div className={cx("sec-head mb-10 md:mb-12 reveal flex flex-col gap-3", center ? "items-center text-center" : "md:flex-row md:items-end md:justify-between")}>
       <div className={center ? "max-w-2xl" : "max-w-2xl"}>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-        {title && <h2 className="mt-3">{title}</h2>}
+        {eyebrow && <span className="eyebrow-pill">{eyebrow}</span>}
+        {title && <h2 className="mt-4">{title}</h2>}
+        {title && <span className={cx("title-line", center && "mx-auto")} />}
         {subtitle && <p className="text-muted mt-3 text-[1.05rem]">{subtitle}</p>}
       </div>
       {action && <Link href={action.href} className="btn btn-ghost shrink-0">{action.label} <ArrowRight size={16} /></Link>}
@@ -59,16 +60,14 @@ export function PageBanner({ title, subtitle, image, crumbs }: { title: string; 
   );
 }
 
-export function Progress({ raised, goal, color }: { raised: number; goal: number; color?: string }) {
+export function Progress({ raised, goal }: { raised: number; goal: number; color?: string }) {
   const pct = Math.min(100, Math.round((raised / Math.max(goal, 1)) * 100));
   return (
     <div>
-      <div className="h-2.5 rounded-full bg-black/5 overflow-hidden">
-        <div className="h-full rounded-full transition-all duration-1000" style={{ width: `${Math.max(pct, 3)}%`, background: color || "linear-gradient(90deg, var(--c-primary), var(--c-accent))" }} />
-      </div>
-      <div className="flex justify-between text-sm mt-2">
-        <span><b className="text-ink">{inr(raised)}</b> <span className="text-muted">raised</span></span>
-        <span className="text-muted">{pct}% of {inr(goal)}</span>
+      <div className="bar"><i style={{ width: `${Math.max(pct, 4)}%` }} /></div>
+      <div className="grid grid-cols-2 gap-2 mt-3">
+        <div className="rounded-xl px-3 py-2 bg-primary/6"><div className="text-[11px] uppercase tracking-wider text-muted">Raised</div><b className="text-ink">{inr(raised)}</b></div>
+        <div className="rounded-xl px-3 py-2 bg-highlight/6 text-right"><div className="text-[11px] uppercase tracking-wider text-muted">Goal</div><b className="text-ink">{inr(goal)}</b></div>
       </div>
     </div>
   );
@@ -76,58 +75,69 @@ export function Progress({ raised, goal, color }: { raised: number; goal: number
 
 export function CampaignCard({ c }: { c: any }) {
   const raised = Number(c.raised || 0) + Number(c.offlineRaised || 0);
+  const goal = Number(c.goal || 0);
+  const pct = Math.min(100, Math.round((raised / Math.max(goal, 1)) * 100));
   return (
-    <div className="card overflow-hidden flex flex-col tilt reveal group">
-      <Link href={`/causes/${c.slug}`} className="relative block">
+    <div className="glow group flex flex-col reveal">
+      <Link href={`/causes/${c.slug}`} className="relative block m-3 mb-0 rounded-[22px] overflow-hidden">
         <Pic src={c.image} alt={c.title} ratio="aspect-[16/10]" />
-        {c.category && <span className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-primary">{c.category}</span>}
+        {c.category && <span className="absolute top-3 left-3 chip-glass px-3 py-1 rounded-full text-xs font-bold text-primary shadow-sm">{c.category}</span>}
+        <span className="absolute top-3 right-3 w-12 h-12 rounded-full grid place-items-center shadow-md" style={{ background: `conic-gradient(var(--c-primary) ${pct * 3.6}deg, rgb(255 255 255 / .85) 0)` }}>
+          <span className="w-9 h-9 rounded-full bg-white grid place-items-center text-[11px] font-extrabold text-ink">{pct}%</span>
+        </span>
       </Link>
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="line-clamp-2"><Link href={`/causes/${c.slug}`} className="hover:text-primary">{c.title}</Link></h3>
+      <div className="p-5 pt-4 flex flex-col flex-1">
+        <h3 className="line-clamp-2 text-[1.15rem]"><Link href={`/causes/${c.slug}`} className="hover:text-primary transition">{c.title}</Link></h3>
         <p className="text-muted text-[15px] mt-2 line-clamp-2 flex-1">{c.summary}</p>
-        <div className="mt-4"><Progress raised={raised} goal={Number(c.goal || 0)} /></div>
-        <Link href={`/donate?cause=${c.slug}`} className="btn btn-primary mt-5 w-full"><Heart size={16} fill="currentColor" /> Donate</Link>
+        <div className="mt-4"><Progress raised={raised} goal={goal} /></div>
+        <div className="flex gap-2 mt-5">
+          <Link href={`/donate?cause=${c.slug}`} className="btn btn-primary flex-1"><Heart size={16} fill="currentColor" /> Donate now</Link>
+          <Link href={`/causes/${c.slug}`} aria-label="Read more" className="btn btn-ghost !px-4"><ArrowRight size={18} /></Link>
+        </div>
       </div>
     </div>
   );
 }
 
 export function PostCard({ p }: { p: any }) {
+  const mins = Math.max(2, Math.round(String(p.content || p.excerpt || "").replace(/<[^>]+>/g, " ").split(/\s+/).length / 200));
   return (
-    <Link href={`/blog/${p.slug}`} className="card overflow-hidden flex flex-col tilt reveal group">
-      <Pic src={p.cover} alt={p.title} ratio="aspect-[16/10]" />
-      <div className="p-5 flex-1 flex flex-col">
-        <div className="text-xs font-bold uppercase tracking-wider text-primary">{p.category}</div>
+    <Link href={`/blog/${p.slug}`} className="glow group flex flex-col reveal">
+      <div className="relative m-3 mb-0 rounded-[22px] overflow-hidden">
+        <Pic src={p.cover} alt={p.title} ratio="aspect-[16/10]" />
+        <span className="absolute bottom-3 left-3 chip-glass px-3 py-1 rounded-full text-[11px] font-bold">{fmtDate(p.publishedAt)} · {mins} min read</span>
+      </div>
+      <div className="p-5 pt-4 flex-1 flex flex-col">
+        <div className="text-xs font-bold uppercase tracking-wider text-gradient">{p.category}</div>
         <h3 className="mt-2 line-clamp-2 group-hover:text-primary transition">{p.title}</h3>
         <p className="text-muted text-[15px] mt-2 line-clamp-3 flex-1">{p.excerpt}</p>
-        <div className="mt-4 flex items-center justify-between text-sm text-muted">
-          <span>{fmtDate(p.publishedAt)}</span>
-          <span className="font-semibold text-primary flex items-center gap-1">Read more <ArrowRight size={14} /></span>
-        </div>
+        <span className="mt-4 inline-flex items-center gap-1.5 font-semibold text-primary text-sm">Read story <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
       </div>
     </Link>
   );
 }
 
 export function EventCard({ e }: { e: any }) {
+  const d = e.date ? new Date(e.date) : null;
   return (
-    <Link href={`/events/${e.slug}`} className="card overflow-hidden tilt reveal group flex flex-col">
-      <div className="relative">
+    <Link href={`/events/${e.slug}`} className="glow group flex flex-col reveal">
+      <div className="relative m-3 mb-0 rounded-[22px] overflow-hidden">
         <Pic src={e.image} alt={e.title} ratio="aspect-[4/3]" />
-        {e.date && (
-          <div className="absolute top-3 left-3 bg-white rounded-xl px-3 py-1.5 text-center shadow">
-            <div className="text-xl font-extrabold font-head text-primary leading-none">{new Date(e.date).getDate()}</div>
-            <div className="text-[11px] uppercase font-bold">{new Date(e.date).toLocaleString("en", { month: "short" })}</div>
+        {d && (
+          <div className="absolute top-3 left-3 chip-glass rounded-2xl px-3 py-1.5 text-center shadow">
+            <div className="text-xl font-extrabold font-head text-gradient leading-none">{d.getDate()}</div>
+            <div className="text-[10px] uppercase font-bold tracking-wider">{d.toLocaleString("en", { month: "short" })}</div>
           </div>
         )}
-        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase bg-secondary text-white">{e.kind}</span>
+        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-brand text-white shadow">{e.kind}</span>
       </div>
-      <div className="p-5">
-        <h3 className="line-clamp-2 group-hover:text-primary transition">{e.title}</h3>
+      <div className="p-5 pt-4 flex-1 flex flex-col">
+        <h3 className="line-clamp-2 group-hover:text-primary transition text-[1.08rem]">{e.title}</h3>
         <div className="flex flex-wrap gap-3 text-sm text-muted mt-2">
           {e.date && <span className="flex items-center gap-1"><CalendarDays size={14} />{fmtDate(e.date)}</span>}
           {e.location && <span className="flex items-center gap-1"><MapPin size={14} />{e.location}</span>}
         </div>
+        <span className="mt-auto pt-4 inline-flex items-center gap-1.5 font-semibold text-primary text-sm">View details <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
       </div>
     </Link>
   );
@@ -135,7 +145,8 @@ export function EventCard({ e }: { e: any }) {
 
 export function ProgramCard({ p, i = 0 }: { p: any; i?: number }) {
   return (
-    <Link href={`/focus-areas/${p.slug}`} className="group relative card p-6 md:p-7 overflow-hidden tilt reveal flex flex-col" style={{ transitionDelay: `${i * 60}ms` }}>
+    <Link href={`/focus-areas/${p.slug}`} className="glow group relative p-6 md:p-7 overflow-hidden reveal flex flex-col" style={{ transitionDelay: `${i * 60}ms` }}>
+      <span className="absolute right-5 bottom-3 font-head font-extrabold text-7xl opacity-[.07] select-none" style={{ color: p.color }}>{String(i + 1).padStart(2, "0")}</span>
       <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full opacity-15 group-hover:scale-150 transition duration-700" style={{ background: p.color }} />
       <span className="w-14 h-14 rounded-2xl grid place-items-center text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color} 60%, #000))` }}>
         <Icon name={p.icon} size={26} />

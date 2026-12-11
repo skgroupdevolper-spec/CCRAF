@@ -81,8 +81,8 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           </div>
           <div className="container-x relative grid lg:grid-cols-[1.05fr_.95fr] gap-10 items-center pt-10 pb-16 md:pt-16 md:pb-24">
             <div className="relative z-10">
-              {p.eyebrow && <span className="eyebrow">{p.eyebrow}</span>}
-              <h1 className="mt-4">{p.title} {p.highlight && <span className="text-gradient">{p.highlight}</span>}</h1>
+              {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
+              <h1 className="mt-5">{p.title} {p.highlight && <span className="text-gradient">{p.highlight}</span>}</h1>
               {p.subtitle && <p className="mt-5 text-lg md:text-xl text-muted max-w-xl leading-relaxed">{p.subtitle}</p>}
               <div className="mt-8 flex flex-wrap gap-3">
                 {p.primaryLabel && <Link href={p.primaryHref || "/donate"} className="btn btn-primary !px-7 !py-3.5 text-base"><Heart size={18} fill="currentColor" />{p.primaryLabel}</Link>}
@@ -170,7 +170,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {stats.map((st, i) => (
-              <details key={st.id} className="card p-5 md:p-7 reveal tilt group cursor-pointer" style={{ transitionDelay: `${i * 80}ms` }}>
+              <details key={st.id} className="glow p-5 md:p-7 reveal group cursor-pointer overflow-hidden" style={{ transitionDelay: `${i * 80}ms` }}>
                 <summary className="list-none">
                   <span className="w-12 h-12 rounded-2xl grid place-items-center text-white mb-4" style={{ background: colors[i % 4] }}><Icon name={st.icon} size={22} /></span>
                   <div className="text-3xl md:text-5xl font-extrabold font-head" style={{ color: colors[i % 4] }}><Counter value={Number(st.value)} suffix={st.suffix} /></div>
@@ -249,7 +249,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4 -mx-4 px-4">
             {rows.map((t, i) => (
-              <figure key={t.id} className="snap-center shrink-0 w-[85%] sm:w-[48%] lg:w-[32%] card p-7 relative text-ink reveal" style={{ transitionDelay: `${i * 60}ms` }}>
+              <figure key={t.id} className="snap-center shrink-0 w-[85%] sm:w-[48%] lg:w-[32%] glow p-7 relative text-ink reveal" style={{ transitionDelay: `${i * 60}ms` }}>
                 <QuoteIcon className="absolute top-5 right-5 text-primary/15" size={56} />
                 <blockquote className="text-[1.05rem] leading-relaxed">{t.quote}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
@@ -273,7 +273,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {rows.map((r) => (
-              <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="card min-h-36 flex flex-col items-center justify-center gap-2 p-5 text-center reveal tilt text-ink">
+              <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="glow min-h-36 flex flex-col items-center justify-center gap-2 p-5 text-center reveal tilt text-ink">
                 {r.logo ? <img src={r.logo} alt={r.name} className="max-h-20 max-w-full object-contain" /> : <span className="w-14 h-14 rounded-2xl bg-gradient-brand text-white grid place-items-center font-head font-bold text-xl">{String(r.name).charAt(0)}</span>}
                 <span className="text-sm font-semibold">{r.name}</span>
               </a>
@@ -445,7 +445,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className={cx("grid gap-10 text-ink", p.showForm !== false && "lg:grid-cols-[1fr_420px]")}>
-            <div className="space-y-4">
+            <div className="space-y-4 stick">
               {rows.length === 0 && <p className="text-muted">No open positions right now — send us a general application.</p>}
               {rows.map((j) => (
                 <details key={j.id} className="card p-6 group reveal">
@@ -464,7 +464,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
               ))}
             </div>
             {p.showForm !== false && (
-              <div id="apply" className="card p-6 md:p-8 self-start lg:sticky lg:top-28 scroll-mt-28">
+              <div id="apply" className="card p-6 md:p-8 stick scroll-mt-28">
                 <h2 className="text-2xl mb-1">Apply now</h2>
                 <p className="text-muted mb-5 text-[15px]">Tell us about yourself and we&apos;ll be in touch.</p>
                 <SmartForm kind={(q.type === "Internship" ? "internship" : p.formKind || "career") as any} compact />
@@ -515,8 +515,8 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="grid lg:grid-cols-[400px_1fr] gap-8 text-ink">
-            <div className="space-y-4">
+          <div className="grid lg:grid-cols-[400px_1fr] gap-8 text-ink items-start">
+            <div className="space-y-4 stick">
               {items.map((it) => (
                 <a key={it.l} href={it.h} className="card p-5 flex gap-4 items-start tilt">
                   <span className="w-12 h-12 rounded-2xl bg-gradient-brand text-white grid place-items-center shrink-0"><Icon name={it.i} size={20} /></span>
@@ -562,8 +562,8 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       const TRUST = [["ShieldCheck", "Secure payments", "PCI-DSS via Razorpay"], ["FileText", "80G receipt", "Instant e-receipt by email"], ["Sparkles", "UPI in seconds", "GPay, PhonePe, Paytm, BHIM"], ["Eye", "Privacy first", "We never share your data"]];
       return (
         <div className="grid lg:grid-cols-[1fr_1.15fr] gap-10 items-start">
-          <div className="lg:sticky lg:top-28">
-            {p.eyebrow && <span className="eyebrow">{p.eyebrow}</span>}
+          <div className="stick">
+            {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
             <h1 className="mt-3">{p.title} {p.highlight && <span className="text-gradient">{p.highlight}</span>}</h1>
             {p.subtitle && <p className="text-lg text-muted mt-4 max-w-lg">{p.subtitle}</p>}
             {p.showTrust !== false && (
@@ -572,7 +572,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
               </div>
             )}
           </div>
-          <div className="text-ink"><DonateForm s={st} causes={causes} initialCause={q.cause} initialAmount={q.amount ? Number(q.amount) : undefined} /></div>
+          <div className="text-ink stick"><DonateForm s={st} causes={causes} initialCause={q.cause} initialAmount={q.amount ? Number(q.amount) : undefined} /></div>
         </div>
       );
     }
@@ -632,7 +632,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 text-ink">
               {rows.map((m: any, i: number) => (
-                <div key={i} className="card p-4 text-center tilt reveal">
+                <div key={i} className="glow p-4 text-center reveal">
                   <div className="relative w-20 h-20 mx-auto">
                     <div className="absolute inset-0 rounded-full" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }} />
                     {m.photo ? <img src={m.photo} alt={m.name} className="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full object-cover bg-white" loading="lazy" />
@@ -676,15 +676,16 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       );
     case "imageText":
       return (
-        <div className={cx("grid lg:grid-cols-2 gap-10 lg:gap-16 items-center")}>
-          <div className={cx("relative reveal", p.imageSide === "right" && "lg:order-2")}>
+        <div className={cx("grid lg:grid-cols-2 gap-10 lg:gap-16 items-start")}>
+          <div className={cx("relative reveal stick", p.imageSide === "right" && "lg:order-2")}>
             <div className="absolute -inset-4 rounded-[40px] bg-gradient-brand opacity-20 blur-2xl" />
             <div className="relative rounded-[32px] overflow-hidden shadow-2xl"><Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" hover={false} /></div>
             <div className="absolute -bottom-5 -right-3 md:-right-6 w-24 h-24 rounded-3xl bg-gradient-brand opacity-90 -z-0 floaty" />
           </div>
-          <div className="reveal">
-            {p.eyebrow && <span className="eyebrow">{p.eyebrow}</span>}
-            {p.title && <h2 className="mt-3 mb-5">{p.title}</h2>}
+          <div className="reveal stick lg:pt-6">
+            {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
+            {p.title && <h2 className="mt-4 mb-2">{p.title}</h2>}
+            {p.title && <span className="title-line mb-5" />}
             <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(p.html) }} />
             {p.buttonLabel && <Link href={p.buttonHref || "#"} className="btn btn-primary mt-4">{p.buttonLabel} <ArrowRight size={16} /></Link>}
           </div>
@@ -708,7 +709,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
                   <p className="text-muted mt-2">{it.text}</p>
                 </>
               );
-              return it.href ? <Link key={i} href={it.href} className="card p-7 tilt reveal text-ink">{inner}</Link> : <div key={i} className="card p-7 tilt reveal text-ink">{inner}</div>;
+              return it.href ? <Link key={i} href={it.href} className="glow p-6 reveal text-ink group">{inner}</Link> : <div key={i} className="glow p-6 reveal text-ink">{inner}</div>;
             })}
           </div>
         </>
@@ -803,7 +804,7 @@ export function TeamGrid({ rows }: { rows: any[] }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 text-ink">
       {rows.map((m, i) => (
-        <div key={m.id} className="card p-5 text-center tilt reveal group" style={{ transitionDelay: `${i * 50}ms` }}>
+        <div key={m.id} className="glow p-5 text-center reveal group" style={{ transitionDelay: `${i * 50}ms` }}>
           <div className="relative w-28 h-28 md:w-32 md:h-32 mx-auto">
             <div className="absolute inset-0 rounded-full bg-gradient-brand group-hover:rotate-180 transition duration-1000" />
             {m.photo ? <img src={m.photo} alt={m.name} className="absolute inset-1 w-[calc(100%-8px)] h-[calc(100%-8px)] rounded-full object-cover border-4 border-white" />
@@ -824,7 +825,7 @@ export function PublicationGrid({ rows }: { rows: any[] }) {
   return (
     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">
       {rows.map((r) => (
-        <div key={r.id} className="card overflow-hidden tilt reveal flex flex-col">
+        <div key={r.id} className="glow overflow-hidden reveal flex flex-col">
           {r.cover ? <Pic src={r.cover} alt={r.title} ratio="aspect-[4/3]" hover={false} /> : <div className="aspect-[4/3] bg-gradient-brand grid place-items-center text-white"><span className="text-center"><Download size={40} className="mx-auto" /><b className="block mt-2 font-head">{r.kind}</b></span></div>}
           <div className="p-5 flex flex-col flex-1">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">{r.kind} · {fmtDate(r.date)}</span>

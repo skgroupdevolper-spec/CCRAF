@@ -107,7 +107,12 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
     );
 
   return (
-    <div className="card p-5 md:p-8 relative">
+    <div className="glow relative overflow-hidden">
+      <div className="px-5 md:px-8 py-4 text-white flex items-center justify-between gap-3 bg-gradient-brand">
+        <span className="flex items-center gap-2 font-head font-bold"><Heart size={18} fill="currentColor" /> Make a donation</span>
+        <span className="text-[11px] uppercase tracking-wider bg-white/20 rounded-full px-3 py-1 font-bold">🔒 Secure · 80G</span>
+      </div>
+      <div className="p-5 md:p-8">
       {/* steps */}
       <div className="flex items-center gap-3 mb-6">
         {[1, 2].map((n) => (
@@ -132,11 +137,12 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
           <div className="grid grid-cols-3 gap-2.5">
             {presets.map((a) => (
               <button key={a} type="button" onClick={() => { setAmount(a); setCustom(""); }}
-                className={cx("rounded-2xl py-3.5 font-head font-bold text-lg border-2 transition active:scale-95", !custom && amount === a ? "border-primary bg-primary text-white shadow-lg" : "border-black/10 hover:border-primary/50")}>
+                className={cx("relative rounded-2xl py-4 font-head font-bold text-lg transition active:scale-95", !custom && amount === a ? "text-white shadow-[0_12px_24px_-10px_var(--c-primary)] bg-gradient-brand" : "bg-primary/6 hover:bg-primary/12 text-ink")}>
+                {!custom && amount === a && <Check size={14} className="absolute top-2 right-2" />}
                 ₹{a.toLocaleString("en-IN")}
               </button>
             ))}
-            <div className={cx("col-span-3 sm:col-span-3 flex items-center rounded-2xl border-2 px-4 transition", custom ? "border-primary" : "border-black/10")}>
+            <div className={cx("col-span-3 sm:col-span-3 flex items-center rounded-2xl border-2 border-dashed px-4 transition", custom ? "border-primary bg-primary/5" : "border-black/15")}>
               <span className="font-bold text-lg text-muted">₹</span>
               <input inputMode="numeric" placeholder="Enter other amount" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))} className="flex-1 bg-transparent outline-none py-3.5 px-2 text-lg font-semibold" />
             </div>
@@ -171,7 +177,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
           <label className="label mt-6">Payment method</label>
           <div className="grid grid-cols-3 gap-2">
             {methods.map(({ k, l, I }) => (
-              <button key={k} type="button" onClick={() => setMethod(k)} className={cx("rounded-2xl p-3 border-2 text-center text-[13px] font-semibold transition", method === k ? "border-primary bg-primary/8 text-primary" : "border-black/10")}>
+              <button key={k} type="button" onClick={() => setMethod(k)} className={cx("rounded-2xl p-3 border-2 text-center text-[13px] font-semibold transition", method === k ? "border-primary bg-primary/8 text-primary shadow-sm" : "border-transparent bg-black/[.03] hover:bg-black/[.05]")}>
                 <I className="mx-auto mb-1" size={22} />{l}
               </button>
             ))}
@@ -215,6 +221,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
           {err && <p className="text-sm text-red-600 mt-3">{err}</p>}
         </div>
       )}
+      </div>
       {busy && method === "razorpay" && <div className="absolute inset-0 rounded-theme bg-white/50 backdrop-blur-[1px]" />}
     </div>
   );

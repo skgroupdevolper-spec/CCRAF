@@ -20,8 +20,8 @@ export default async function Page({ params }: P) {
   return (
     <>
       <PageBanner title={p.title} subtitle={p.summary} image={p.image} crumbs={[{ label: "Focus Areas", href: "/focus-areas" }, { label: p.title }]} />
-      <section className="container-x py-14 grid lg:grid-cols-[1fr_340px] gap-10">
-        <article>
+      <section className="container-x py-14 grid lg:grid-cols-[1fr_340px] gap-10 items-start">
+        <article className="stick">
           {p.image && <div className="rounded-theme overflow-hidden shadow-xl mb-8"><Pic src={p.image} alt={p.title} ratio="aspect-video" hover={false} priority /></div>}
           <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(p.content) }} />
           {p.highlights?.length > 0 && (
@@ -32,7 +32,7 @@ export default async function Page({ params }: P) {
             </div>
           )}
         </article>
-        <aside className="space-y-5 lg:sticky lg:top-28 self-start">
+        <aside className="stick space-y-5">
           <div className="rounded-theme p-6 text-white" style={{ background: `linear-gradient(135deg, ${p.color}, var(--c-highlight))` }}>
             <Icon name={p.icon} size={34} />
             <h3 className="mt-3 text-2xl">Support this work</h3>
