@@ -73,7 +73,7 @@ h3 { font-size: calc(1.22rem * var(--h-scale)); font-weight: 700; line-height: 1
 .prose-c blockquote { border-left: 4px solid var(--c-primary); padding: .4em 1.2em; margin: 1.2em 0; font-style: italic; background: color-mix(in srgb, var(--c-primary) 6%, transparent); border-radius: 0 12px 12px 0; }
 .prose-c > *:first-child { margin-top: 0; }
 
-.anim-on .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+.anim-on .reveal { opacity: 0; transform: translateY(18px) scale(.985); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
 .anim-on .reveal.in { opacity: 1; transform: none; }
 .floaty { animation: floaty 6s ease-in-out infinite; }
 .blob { animation: blob 14s ease-in-out infinite; }
@@ -93,6 +93,12 @@ h3 { font-size: calc(1.22rem * var(--h-scale)); font-weight: 700; line-height: 1
 .eyebrow-pill { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem; border-radius: 999px; font-family: var(--font-head); font-weight: 700; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--c-primary); background: color-mix(in srgb, var(--c-primary) 10%, transparent); }
 .eyebrow-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, var(--c-primary), var(--c-accent)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-primary) 18%, transparent); }
 .title-line { display: block; width: 64px; height: 4px; border-radius: 4px; margin-top: .9rem; background: linear-gradient(90deg, var(--c-primary), var(--c-accent), var(--c-highlight)); }
+.flip { perspective: 1200px; }
+.flip-inner { position: relative; width: 100%; height: 100%; transition: transform .8s cubic-bezier(.2,.7,.2,1); transform-style: preserve-3d; }
+.flip:hover .flip-inner, .flip:focus-within .flip-inner { transform: rotateY(180deg); }
+.flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+.glow.flip-face:hover { transform: none; }
 /* sticky: the shorter column of a two-column layout stays in view while the longer one scrolls */
 @media (min-width: 1024px) { .stick { position: sticky; top: 7rem; align-self: start; } }
 .sec-left .sec-head { align-items: flex-start; text-align: left; }

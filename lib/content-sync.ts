@@ -6,7 +6,7 @@ import { v3 } from "./content-v3";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 4;
+const VERSION = 5;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [

@@ -89,11 +89,15 @@ export default function LiveLayer({ announcements, whatsapp, liveToasts, pwa }: 
 
   // scroll reveal
   useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0, rootMargin: "0px 0px 20% 0px" });
     const scan = () => document.querySelectorAll(".reveal:not(.in)").forEach((el) => io.observe(el));
     scan();
     const t = setTimeout(scan, 400);
-    return () => { io.disconnect(); clearTimeout(t); };
+    // safety net: never leave content hidden
+    const safety = setTimeout(() => document.querySelectorAll(".reveal:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight * 1.5) el.classList.add("in"); }), 1500);
+    const onScroll = () => document.querySelectorAll(".reveal:not(.in)").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight * 1.1) el.classList.add("in"); });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { io.disconnect(); clearTimeout(t); clearTimeout(safety); window.removeEventListener("scroll", onScroll); };
   }, [path]);
 
   return (

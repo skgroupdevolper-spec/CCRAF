@@ -2,7 +2,7 @@
   "name": "CCRAF website",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
   "postCreateCommand": "npm install && cp -n .env.example .env || true",
-  "postAttachCommand": "npm run dev",
+  "postAttachCommand": "pgrep -f next-server >/dev/null || (npm run build && npm start)",
   "forwardPorts": [3000],
   "portsAttributes": { "3000": { "label": "CCRAF website", "onAutoForward": "openBrowser" } }
 }

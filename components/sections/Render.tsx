@@ -11,6 +11,7 @@ import { safeHtml, youtubeEmbed, fmtDate, cx, timeAgo } from "@/lib/utils";
 import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, Pic, img } from "../site/Cards";
 import Icon from "../Icon";
 import Counter from "./Counter";
+import { WordRotator, Slideshow, Carousel, Ring, GroupTabs } from "../site/Fx";
 import Hero3DLoader from "./Hero3DLoader";
 import NewsletterForm from "../site/NewsletterForm";
 import SmartForm from "../site/Forms";
@@ -25,7 +26,7 @@ const BG: Record<string, string> = {
 const PAD: Record<string, string> = { normal: "py-16 md:py-24", compact: "py-10 md:py-14", large: "py-24 md:py-32", none: "" };
 const WIDTH: Record<string, string> = { normal: "container-x", narrow: "container-x !max-w-3xl", wide: "container-x !max-w-[1440px]", full: "px-4 md:px-8" };
 const OVERLAY: Record<string, string> = { light: "bg-white/70", dark: "bg-black/55", brand: "bg-gradient-brand opacity-80" };
-const FULL_BLEED = ["hero", "slider", "whatsNew", "spacer", "cta", "pageBanner"];
+const FULL_BLEED = ["hero", "slider", "whatsNew", "spacer", "cta", "pageBanner", "parallax"];
 
 export default async function RenderSections({ sections, query = {} }: { sections: Sec[]; query?: Query }) {
   const list = (sections || []).filter((s) => s && !s.props?.hidden);
@@ -82,7 +83,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="container-x relative grid lg:grid-cols-[1.05fr_.95fr] gap-10 items-center pt-10 pb-16 md:pt-16 md:pb-24">
             <div className="relative z-10">
               {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
-              <h1 className="mt-5">{p.title} {p.highlight && <span className="text-gradient">{p.highlight}</span>}</h1>
+              <h1 className="mt-5">{p.title} {(p.highlight || (p.words || []).length > 0) && <WordRotator words={[p.highlight, ...((Array.isArray(p.words) ? p.words : []) as string[])].filter(Boolean)} />}</h1>
               {p.subtitle && <p className="mt-5 text-lg md:text-xl text-muted max-w-xl leading-relaxed">{p.subtitle}</p>}
               <div className="mt-8 flex flex-wrap gap-3">
                 {p.primaryLabel && <Link href={p.primaryHref || "/donate"} className="btn btn-primary !px-7 !py-3.5 text-base"><Heart size={18} fill="currentColor" />{p.primaryLabel}</Link>}
@@ -100,7 +101,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             <div className="relative py-6 lg:py-10">
               {show3D && <div className="absolute -inset-6 lg:-inset-10 z-0 pointer-events-none"><Hero3DLoader /></div>}
               <div className="relative z-10 rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70">
-                <Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" hover={false} priority />
+                <Slideshow images={[p.image, ...((Array.isArray(p.images) ? p.images : []) as string[])].filter(Boolean)} alt={p.title} />
               </div>
               <div className="absolute -left-3 bottom-0 card px-4 py-3 hidden sm:flex items-center gap-3 floaty z-20">
                 <span className="w-10 h-10 rounded-full bg-secondary/15 text-secondary grid place-items-center"><Icon name="Brain" /></span>
@@ -112,6 +113,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
               </div>
             </div>
           </div>
+          {p.showStats !== false && <HeroStats />}
         </section>
       );
     }
@@ -172,9 +174,9 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             {stats.map((st, i) => (
               <details key={st.id} className="glow p-5 md:p-7 reveal group cursor-pointer overflow-hidden" style={{ transitionDelay: `${i * 80}ms` }}>
                 <summary className="list-none">
-                  <span className="w-12 h-12 rounded-2xl grid place-items-center text-white mb-4" style={{ background: colors[i % 4] }}><Icon name={st.icon} size={22} /></span>
-                  <div className="text-3xl md:text-5xl font-extrabold font-head" style={{ color: colors[i % 4] }}><Counter value={Number(st.value)} suffix={st.suffix} /></div>
-                  <div className={cx("mt-2 text-[14px] md:text-[15px] font-medium", light ? "text-ink/80" : "text-muted")}>{st.label}</div>
+                  <span className="w-12 h-12 rounded-2xl grid place-items-center text-white mb-4 mx-auto" style={{ background: colors[i % 4] }}><Icon name={st.icon} size={22} /></span>
+                  <Ring value={Number(st.value)} suffix={st.suffix} color={colors[i % 4]} size={130} />
+                  <div className={cx("mt-3 text-center text-[14px] md:text-[15px] font-medium", light ? "text-ink/80" : "text-muted")}>{st.label}</div>
                 </summary>
                 {st.detail && <p className="mt-3 text-sm text-muted border-t border-black/5 pt-3">{st.detail}</p>}
               </details>
@@ -190,7 +192,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 text-ink">
             {rows.map((r, i) => <ProgramCard key={r.id} p={r} i={i} />)}
-            <Link href="/donate" className="relative rounded-theme p-7 overflow-hidden bg-gradient-brand text-white flex flex-col justify-between reveal tilt min-h-[240px]">
+            <Link href="/donate" className="relative rounded-[28px] p-7 overflow-hidden bg-gradient-brand text-white flex flex-col justify-between reveal min-h-[340px] hover:-translate-y-1 transition">
               <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/15 blob" />
               <Heart size={34} fill="currentColor" />
               <div><h3 className="text-2xl">Fuel all five programmes</h3><p className="text-white/85 mt-2">A general gift goes where it is needed most.</p><span className="btn btn-white mt-5">Donate now</span></div>
@@ -205,8 +207,9 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">{rows.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
-          <div className="text-center mt-10"><Link href="/causes" className="btn btn-ghost">View all causes <ArrowRight size={16} /></Link></div>
+          {p.layout === "grid" ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-ink">{rows.map((c) => <CampaignCard key={c.id} c={c} />)}</div>
+            : <div className="text-ink"><Carousel>{rows.map((c) => <CampaignCard key={c.id} c={c} />)}</Carousel></div>}
+          <div className="text-center mt-8"><Link href="/causes" className="btn btn-ghost">View all causes <ArrowRight size={16} /></Link></div>
         </>
       );
     }
@@ -247,9 +250,9 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4 -mx-4 px-4">
+          <div className="text-ink"><Carousel>
             {rows.map((t, i) => (
-              <figure key={t.id} className="snap-center shrink-0 w-[85%] sm:w-[48%] lg:w-[32%] glow p-7 relative text-ink reveal" style={{ transitionDelay: `${i * 60}ms` }}>
+              <figure key={t.id} className="glow p-7 relative text-ink h-full" >
                 <QuoteIcon className="absolute top-5 right-5 text-primary/15" size={56} />
                 <blockquote className="text-[1.05rem] leading-relaxed">{t.quote}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
@@ -258,7 +261,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
                 </figcaption>
               </figure>
             ))}
-          </div>
+          </Carousel></div>
         </>
       );
     }
@@ -398,11 +401,13 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="space-y-14">
-            {groups.map((g) => (
-              <div key={g}><h2 className="mb-8 text-center"><span className="text-gradient">{g === "Resource Person" ? "Resource Persons" : g}</span></h2><TeamGrid rows={rows.filter((r) => r.groupName === g)} /></div>
-            ))}
-          </div>
+          <GroupTabs groups={groups}>
+            <div className="space-y-14">
+              {groups.map((g) => (
+                <div key={g} data-group={g}><h2 className="mb-8 text-center"><span className="text-gradient">{g === "Resource Person" ? "Resource Persons" : g}</span></h2><TeamGrid rows={rows.filter((r) => r.groupName === g)} /></div>
+              ))}
+            </div>
+          </GroupTabs>
         </>
       );
     }
@@ -667,6 +672,19 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
         </>
       );
     }
+    case "parallax":
+      return (
+        <section className="relative min-h-[420px] md:min-h-[520px] grid place-items-center text-center text-white overflow-hidden">
+          <div className="absolute inset-0 bg-fixed bg-cover bg-center scale-105" style={{ backgroundImage: `url("${p.image || ""}")` }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(120deg, color-mix(in srgb, var(--c-highlight) 80%, transparent), color-mix(in srgb, var(--c-primary) 70%, transparent))" }} />
+          <div className="relative container-x max-w-3xl py-20 reveal">
+            {p.eyebrow && <span className="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur text-xs font-bold uppercase tracking-[.2em]">{p.eyebrow}</span>}
+            <h2 className="text-white mt-5 text-3xl md:text-5xl">{p.title}</h2>
+            {p.text && <p className="mt-5 text-lg text-white/90">{p.text}</p>}
+            {p.buttonLabel && <Link href={p.buttonHref || "/donate"} className="btn btn-white mt-8 !px-8 !py-3.5">{p.buttonLabel} <ArrowRight size={16} /></Link>}
+          </div>
+        </section>
+      );
     case "richText":
       return (
         <div className={cx(p.narrow !== false && "max-w-3xl mx-auto")}>
@@ -679,8 +697,8 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
         <div className={cx("grid lg:grid-cols-2 gap-10 lg:gap-16 items-start")}>
           <div className={cx("relative reveal stick", p.imageSide === "right" && "lg:order-2")}>
             <div className="absolute -inset-4 rounded-[40px] bg-gradient-brand opacity-20 blur-2xl" />
-            <div className="relative rounded-[32px] overflow-hidden shadow-2xl"><Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" hover={false} /></div>
-            <div className="absolute -bottom-5 -right-3 md:-right-6 w-24 h-24 rounded-3xl bg-gradient-brand opacity-90 -z-0 floaty" />
+            <div className="relative rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70 bg-white"><Pic src={p.image} alt={p.title} ratio="auto" hover={false} /></div>
+            <div className="absolute -bottom-6 -right-4 md:-right-6 w-24 h-24 rounded-3xl bg-gradient-brand opacity-90 -z-10 floaty" />
           </div>
           <div className="reveal stick lg:pt-6">
             {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
@@ -801,20 +819,29 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
 }
 
 export function TeamGrid({ rows }: { rows: any[] }) {
+  const grads = ["linear-gradient(135deg,#f97316,#db2777)", "linear-gradient(135deg,#0d9488,#2563eb)", "linear-gradient(135deg,#7c3aed,#db2777)", "linear-gradient(135deg,#16a34a,#0d9488)", "linear-gradient(135deg,#eab308,#f97316)"];
+  const initials = (n: string) => n.replace(/^(Dr\.|Prof\.|Sh\.|Smt\.|Shri|Ms\.|Mrs\.|Mr\.)\s*/i, "").split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 text-ink">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 text-ink">
       {rows.map((m, i) => (
-        <div key={m.id} className="glow p-5 text-center reveal group" style={{ transitionDelay: `${i * 50}ms` }}>
-          <div className="relative w-28 h-28 md:w-32 md:h-32 mx-auto">
-            <div className="absolute inset-0 rounded-full bg-gradient-brand group-hover:rotate-180 transition duration-1000" />
-            {m.photo ? <img src={m.photo} alt={m.name} className="absolute inset-1 w-[calc(100%-8px)] h-[calc(100%-8px)] rounded-full object-cover border-4 border-white" />
-              : <span className="absolute inset-1 rounded-full bg-surface border-4 border-white grid place-items-center text-3xl font-head font-bold text-primary">{String(m.name).charAt(0)}</span>}
+        <div key={m.id} className="flip h-[330px] reveal" style={{ transitionDelay: `${(i % 8) * 50}ms` }}>
+          <div className="flip-inner">
+            <div className="flip-face glow p-6 flex flex-col items-center justify-center text-center overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-24 opacity-90" style={{ background: grads[i % 5] }} />
+              <div className="relative w-28 h-28 rounded-full p-1 shadow-xl" style={{ background: grads[i % 5] }}>
+                {m.photo ? <img src={m.photo} alt={m.name} className="w-full h-full rounded-full object-cover border-4 border-white" />
+                  : <span className="w-full h-full rounded-full bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
+              </div>
+              <h3 className="mt-4 text-lg leading-tight">{m.name}</h3>
+              <p className="text-sm text-primary font-semibold mt-1 line-clamp-2">{m.role}</p>
+              <span className="mt-3 text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">{m.groupName}</span>
+            </div>
+            <div className="flip-face flip-back rounded-[28px] p-6 text-white flex flex-col justify-center text-center" style={{ background: grads[i % 5] }}>
+              <h3 className="text-white text-lg">{m.name}</h3>
+              <p className="text-white/90 text-sm mt-3 leading-relaxed line-clamp-[8]">{m.bio || m.role}</p>
+              {m.linkedin && <a href={m.linkedin} target="_blank" rel="noreferrer" className="btn btn-white !py-2 mt-4 mx-auto text-sm">LinkedIn</a>}
+            </div>
           </div>
-          <h3 className="mt-4 text-lg">{m.name}</h3>
-          <p className="text-sm text-primary font-semibold">{m.role}</p>
-          <p className="text-xs text-muted mt-1">{m.groupName}</p>
-          {m.bio && <p className="text-sm text-muted mt-2 line-clamp-3">{m.bio}</p>}
-          {m.linkedin && <a href={m.linkedin} target="_blank" rel="noreferrer" className="text-sm font-semibold text-secondary mt-2 inline-block">LinkedIn →</a>}
         </div>
       ))}
     </div>
@@ -849,6 +876,24 @@ function Filters({ param, current, options }: { base: string; param: string; cur
     <div className="flex gap-2 overflow-x-auto no-scrollbar mb-8 pb-1">
       <Link href="?" scroll={false} className={cx("btn !py-2 text-sm", !current ? "btn-primary" : "btn-ghost")}>All</Link>
       {options.map(([v, l]) => <Link key={v} href={`?${param}=${encodeURIComponent(v)}`} scroll={false} className={cx("btn !py-2 text-sm", current === v ? "btn-primary" : "btn-ghost")}>{l}</Link>)}
+    </div>
+  );
+}
+
+async function HeroStats() {
+  const stats = (await all("stats")).slice(0, 4);
+  if (!stats.length) return null;
+  const colors = ["var(--c-primary)", "var(--c-accent)", "var(--c-secondary)", "var(--c-highlight)"];
+  return (
+    <div className="container-x relative z-10 -mt-4 pb-10">
+      <div className="glow grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-black/5 overflow-hidden">
+        {stats.map((st, i) => (
+          <div key={st.id} className="p-5 md:p-6 flex items-center gap-4">
+            <span className="w-12 h-12 rounded-2xl grid place-items-center text-white shrink-0" style={{ background: colors[i % 4] }}><Icon name={st.icon} size={22} /></span>
+            <div><div className="text-2xl md:text-3xl font-head font-extrabold" style={{ color: colors[i % 4] }}><Counter value={Number(st.value)} suffix={st.suffix} /></div><div className="text-xs md:text-sm text-muted leading-snug">{st.label}</div></div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

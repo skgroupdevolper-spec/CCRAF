@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   serverExternalPackages: ["@libsql/client", "libsql", "nodemailer", "bcryptjs"],
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }] },
   // Old ccraf.com (WordPress) URLs → new pages, so existing links & Google results keep working

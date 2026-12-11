@@ -9,6 +9,7 @@ export const img = (u?: string) => u || FALLBACK;
 /** Shows the WHOLE image (never cropped). Empty space is filled with a soft blurred copy of the same picture. */
 export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hover = true, priority = false }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean }) {
   const u = img(src);
+  if (ratio === "auto") return <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("block w-full h-auto", hover && "group-hover:scale-[1.03] transition duration-700", className)} />;
   return (
     <div className={cx("relative overflow-hidden", ratio, className)} style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 8%, #fff), color-mix(in srgb, var(--c-highlight) 8%, #fff))" }}>
       <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("relative w-full h-full object-contain", hover && "group-hover:scale-[1.03] transition duration-700")} />
@@ -145,15 +146,17 @@ export function EventCard({ e }: { e: any }) {
 
 export function ProgramCard({ p, i = 0 }: { p: any; i?: number }) {
   return (
-    <Link href={`/focus-areas/${p.slug}`} className="glow group relative p-6 md:p-7 overflow-hidden reveal flex flex-col" style={{ transitionDelay: `${i * 60}ms` }}>
-      <span className="absolute right-5 bottom-3 font-head font-extrabold text-7xl opacity-[.07] select-none" style={{ color: p.color }}>{String(i + 1).padStart(2, "0")}</span>
-      <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full opacity-15 group-hover:scale-150 transition duration-700" style={{ background: p.color }} />
-      <span className="w-14 h-14 rounded-2xl grid place-items-center text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${p.color}, color-mix(in srgb, ${p.color} 60%, #000))` }}>
-        <Icon name={p.icon} size={26} />
-      </span>
-      <h3 className="mt-5">{p.title}</h3>
-      <p className="text-muted mt-2 text-[15px] flex-1">{p.summary}</p>
-      <span className="mt-5 inline-flex items-center gap-1.5 font-semibold text-sm uppercase tracking-wider" style={{ color: p.color }}>Know more <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
+    <Link href={`/focus-areas/${p.slug}`} className="group relative block rounded-[28px] overflow-hidden min-h-[340px] reveal shadow-[0_20px_45px_-25px_rgba(0,0,0,.45)]" style={{ transitionDelay: `${i * 70}ms` }}>
+      {p.image ? <img src={p.image} alt={p.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-[1200ms]" /> : <div className="absolute inset-0 bg-gradient-brand" />}
+      <div className="absolute inset-0 transition duration-500" style={{ background: `linear-gradient(180deg, transparent 20%, color-mix(in srgb, ${p.color} 55%, #000) 100%)` }} />
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${p.color} 35%, transparent), color-mix(in srgb, ${p.color} 85%, #000))` }} />
+      <span className="absolute top-5 left-5 w-12 h-12 rounded-2xl chip-glass grid place-items-center shadow" style={{ color: p.color }}><Icon name={p.icon} size={22} /></span>
+      <span className="absolute top-4 right-5 font-head font-extrabold text-5xl text-white/25">{String(i + 1).padStart(2, "0")}</span>
+      <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+        <h3 className="text-white text-xl md:text-2xl">{p.title}</h3>
+        <p className="text-white/85 text-[15px] mt-2 line-clamp-2 max-h-0 opacity-0 group-hover:max-h-24 group-hover:opacity-100 transition-all duration-500">{p.summary}</p>
+        <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider">Know more <span className="w-8 h-8 rounded-full bg-white/20 grid place-items-center group-hover:bg-white group-hover:text-ink transition"><ArrowRight size={15} /></span></span>
+      </div>
     </Link>
   );
 }

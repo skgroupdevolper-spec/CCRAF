@@ -3,6 +3,7 @@ import Footer from "@/components/site/Footer";
 import MobileNav from "@/components/site/MobileNav";
 import LiveLayer from "@/components/site/LiveLayer";
 import Link from "next/link";
+import { ScrollProgress, BackToTop } from "@/components/site/Fx";
 import { getSettings, publicSettings } from "@/lib/settings";
 import { activeAnnouncements } from "@/lib/queries";
 
@@ -32,9 +33,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       )}
+      <ScrollProgress />
       <Header s={s} />
       <main className="flex-1 page-enter">{children}</main>
       <Footer s={s} />
+      <BackToTop />
       <MobileNav items={s.mobileNav as any} />
       <LiveLayer
         announcements={anns.filter((a) => a.display === "popup" || a.display === "toast") as any}
