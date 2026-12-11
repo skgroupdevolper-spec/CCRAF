@@ -69,8 +69,12 @@ export async function POST(req: Request) {
   if (!d.name || !isEmail(d.email)) return bad("Name and a valid email are required");
   const row = await insert("applications", d);
   await notify({ audience: "admin", kind: "application", title: `New ${kind} application`, body: `${d.name} · ${d.email}`, link: `/admin/r/applications/${row?.id}` });
-  sendTemplate("application", d.email, { name: d.name, kind });
-  const rows = Object.entries(d.details as Record<string, any>).map(([k, v]) => `<tr><td style="padding:4px 8px;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:4px 8px">${String(v).startsWith("/api/") ? `<a href="${siteUrl()}${v}">Open file</a>` : esc(Array.isArray(v) ? v.join(", ") : String(v))}</td></tr>`).join("");
-  notifyAdminByEmail("application", `New ${kind} application – ${d.name}`, `<p><b>${esc(d.name)}</b> applied (${kind}).</p><table>${rows}</table>`);
+  const entries = Object.entries(d.details as Record<string, any>).filter(([, v]) => v !== "" && v != null);
+  const val = (v: any) => (String(v).startsWith("/api/") || String(v).startsWith("/uploads/") ? `<a href="${siteUrl()}${v}">Open file</a>` : esc(Array.isArray(v) ? v.join(", ") : String(v)).replace(/\n/g, "<br>"));
+  const summary = entries.filter(([, v]) => !String(v).startsWith("/api/") && !String(v).startsWith("/uploads/") && String(v).length < 160).slice(0, 8).map(([k, v]) => [esc(k), val(v)] as [string, string]);
+  sendTemplate("application", d.email, { name: d.name, kind, summary });
+  notifyAdminByEmail("application", `New ${kind} application – ${d.name}`, `<p>Review the full application in the admin panel. Approve it to show this person on the website.</p>`, {
+    emoji: "🤝", link: `/admin/r/applications/${row?.id}`, rows: entries.map(([k, v]) => [esc(k), val(v)] as [string, string]),
+  });
   return ok();
 }

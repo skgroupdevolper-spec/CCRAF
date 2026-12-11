@@ -16,6 +16,6 @@ export async function POST(req: Request) {
   await sql(`INSERT INTO subscribers (email, name, active) VALUES (?, ?, 1)`, [email, str(b.name, 100)]);
   await notify({ audience: "admin", kind: "subscriber", title: "New subscriber", body: email, link: "/admin/r/subscribers" });
   sendTemplate("subscribe", email, { email });
-  notifyAdminByEmail("subscriber", "New newsletter subscriber", `<p>${esc(email)} subscribed.</p>`);
+  notifyAdminByEmail("subscriber", "New newsletter subscriber", `<p><b>${esc(email)}</b> joined your newsletter list.</p>`, { emoji: "🌱", link: "/admin/r/subscribers" });
   return ok({ message: "Subscribed! Welcome to the community." });
 }

@@ -10,7 +10,10 @@ export async function POST(req: Request) {
   if (!d.name || !isEmail(d.email) || !d.message) return bad("Name, a valid email and message are required");
   const row = await insert("messages", d);
   await notify({ audience: "admin", kind: "message", title: `New message from ${d.name}`, body: d.subject || d.message.slice(0, 120), link: `/admin/r/messages/${row?.id}` });
-  sendTemplate("contact", d.email, { name: d.name });
-  notifyAdminByEmail("message", `Contact: ${d.subject || d.name}`, `<p><b>${esc(d.name)}</b> (${esc(d.email)}, ${esc(d.phone)})</p><p>${esc(d.message).replace(/\n/g, "<br>")}</p>`);
+  sendTemplate("contact", d.email, { name: d.name, subject: d.subject, message: d.message });
+  notifyAdminByEmail("message", `New message from ${d.name}`, `<p>Someone wrote to you through the website contact form. Reply directly to <a href="mailto:${esc(d.email)}">${esc(d.email)}</a>.</p>`, {
+    emoji: "✉️", link: `/admin/r/messages/${row?.id}`,
+    rows: [["Name", esc(d.name)], ["Email", esc(d.email)], ["Phone", esc(d.phone || "-")], ["Subject", esc(d.subject || "-")], ["Message", esc(d.message).replace(/\n/g, "<br>")]],
+  });
   return ok();
 }

@@ -52,7 +52,7 @@ const TABS: Record<string, { title: string; desc: string; groups: { title: strin
     groups: [
       { title: "SMTP server", fields: [f("email.smtp.host", "SMTP host (e.g. smtp.gmail.com)", "text", { half: true }), f("email.smtp.port", "Port (587 or 465)", "number", { half: true }), f("email.smtp.user", "Username", "text", { half: true }), f("email.smtp.pass", "Password / App password", "password", { half: true }), f("email.smtp.secure", "Use SSL (port 465)", "boolean"), f("email.smtp.fromName", "From name", "text", { half: true }), f("email.smtp.fromEmail", "From email", "email", { half: true })] },
       { title: "Admin alerts", fields: [f("email.adminEmail", "Send admin alerts to"), f("email.notify.donation", "New donations", "boolean", { half: true }), f("email.notify.message", "Contact messages", "boolean", { half: true }), f("email.notify.application", "Applications", "boolean", { half: true }), f("email.notify.subscriber", "New subscribers", "boolean", { half: true })] },
-      { title: "Email templates — variables: {{name}} {{amount}} {{cause}} {{receiptNo}} {{receiptUrl}} {{kind}}", fields: [f("email.templates.donationSubject", "Donation receipt subject"), f("email.templates.donationBody", "Donation receipt body", "richtext"), f("email.templates.contactSubject", "Contact auto-reply subject"), f("email.templates.contactBody", "Contact auto-reply body", "richtext"), f("email.templates.applicationSubject", "Application auto-reply subject"), f("email.templates.applicationBody", "Application auto-reply body", "richtext"), f("email.templates.subscribeSubject", "Welcome email subject"), f("email.templates.subscribeBody", "Welcome email body", "richtext")] },
+      { title: "Email templates — variables: {{name}} {{amount}} {{cause}} {{receiptNo}} {{receiptUrl}} {{kind}}", fields: [f("email.templates.donationSubject", "Donation receipt subject"), f("email.templates.donationBody", "Donation receipt body", "richtext"), f("email.templates.donationPendingSubject", "UPI / bank pending email subject"), f("email.templates.donationPendingBody", "UPI / bank pending email body", "richtext"), f("email.templates.contactSubject", "Contact auto-reply subject"), f("email.templates.contactBody", "Contact auto-reply body", "richtext"), f("email.templates.applicationSubject", "Application auto-reply subject"), f("email.templates.applicationBody", "Application auto-reply body", "richtext"), f("email.templates.subscribeSubject", "Welcome email subject"), f("email.templates.subscribeBody", "Welcome email body", "richtext")] },
     ],
   },
   features: {
@@ -111,11 +111,13 @@ export default function SettingsEditor({ tab }: { tab: string }) {
 
   return (
     <div className="max-w-5xl">
-      <div className="flex flex-wrap items-center gap-3 mb-5 sticky top-14 z-20 bg-[#f6f5fb]/90 backdrop-blur py-3 -mx-4 px-4 md:-mx-8 md:px-8">
+      <div className="flex flex-wrap items-center gap-3 mb-5 sticky top-14 z-20 bg-white/70 backdrop-blur-md border-b border-black/5 py-3 -mx-4 px-4 md:-mx-8 md:px-8">
         <div className="flex-1"><h1 className="text-2xl md:text-3xl">{def.title}</h1><p className="text-sm text-gray-500">{def.desc}</p></div>
         {msg && <span className={cx("text-sm font-medium", msg.ok ? "text-green-600" : "text-red-600")}>{msg.t}</span>}
         <button onClick={save} disabled={saving} className="btn btn-primary !py-2 text-sm">{saving ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save</button>
       </div>
+
+      {tab === "email" && <EmailPreview />}
 
       {tab === "theme" && (
         <div className="bg-white rounded-2xl p-5 shadow-sm mb-5">
@@ -253,6 +255,28 @@ function MenuEditor({ value, onChange }: { value: any[]; onChange: (v: any[]) =>
         </div>
       ))}
       <button onClick={() => onChange([...v, { label: "New item", href: "/" }])} className="btn btn-ghost !py-2 text-sm"><Plus size={15} /> Add menu item</button>
+    </div>
+  );
+}
+
+
+const PREVIEWS: [string, string][] = [["donation", "Donation thank-you + receipt"], ["donationPending", "UPI / bank pending"], ["contact", "Contact auto-reply"], ["application", "Application received"], ["subscribe", "Newsletter welcome"], ["admin", "Admin alert"]];
+function EmailPreview() {
+  const [k, setK] = useState("donation");
+  const [n, setN] = useState(0);
+  return (
+    <div className="bg-white rounded-2xl p-5 shadow-sm mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div><b>Email designs</b><p className="text-sm text-gray-500">Every email uses your logo, colours and fonts automatically. Edit the wording below, save, then refresh the preview.</p></div>
+        <button onClick={() => setN((x) => x + 1)} className="btn btn-ghost !py-1.5 text-sm"><RotateCcw size={14} /> Refresh</button>
+      </div>
+      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2">
+        {PREVIEWS.map(([key, label]) => <button key={key} onClick={() => setK(key)} className={cx("btn !py-1.5 text-sm whitespace-nowrap", k === key ? "btn-primary" : "btn-ghost")}>{label}</button>)}
+      </div>
+      <div className="mt-3 rounded-2xl overflow-hidden border border-black/10 bg-[#f5f1ee]">
+        <iframe key={k + n} src={`/api/admin/email-preview?key=${k}&n=${n}`} title="Email preview" className="w-full h-[620px] bg-[#f5f1ee]" />
+      </div>
+      <a href={`/api/admin/email-preview?key=${k}`} target="_blank" className="text-sm text-[var(--c-primary)] mt-2 inline-block">Open full size ↗</a>
     </div>
   );
 }

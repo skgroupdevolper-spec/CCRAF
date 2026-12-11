@@ -179,3 +179,10 @@ img { image-rendering: auto; }
 .a-nav.on .a-ico { background: linear-gradient(135deg, var(--c-primary), var(--c-accent)); color: #fff; box-shadow: 0 6px 14px -6px var(--c-primary); }
 .a-skel { background: linear-gradient(90deg, rgb(17 12 34 / .05), rgb(17 12 34 / .09), rgb(17 12 34 / .05)); background-size: 200% 100%; animation: aShim 1.2s infinite linear; }
 @keyframes aShim { to { background-position: -200% 0; } }
+/* admin live alerts */
+@keyframes bellRing { 0%,100% { transform: rotate(0) } 10%,30%,50% { transform: rotate(16deg) } 20%,40%,60% { transform: rotate(-16deg) } 70% { transform: rotate(6deg) } 80% { transform: rotate(-4deg) } }
+.bell-ring { animation: bellRing 1.2s ease-in-out; transform-origin: 50% 10%; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
+.toast-in { animation: toastIn .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast-bar { transform-origin: left; animation: toastBar 7s linear forwards; }

@@ -60,7 +60,10 @@ export async function markPaid(id: number, extra: Record<string, any> = {}) {
 
   const receiptUrl = `${siteUrl()}/donate/receipt/${paid.token}`;
   if (paid.email) await sendTemplate("donation", paid.email, { name: paid.name, amount: Number(paid.amount).toLocaleString("en-IN"), cause: paid.campaignTitle || "General Fund", receiptNo, receiptUrl });
-  await notifyAdminByEmail("donation", `New donation ${inr(paid.amount)} from ${paid.name}`, `<p><b>${paid.name}</b> (${paid.email || "-"}, ${paid.phone || "-"}) donated <b>${inr(paid.amount)}</b> to <b>${paid.campaignTitle || "General Fund"}</b> via ${paid.method}.</p><p>Receipt: ${receiptNo}</p>`);
+  await notifyAdminByEmail("donation", `New donation ${inr(paid.amount)} from ${paid.name}`, `<p>A new donation has been received${paid.showOnWall && paid.message ? " — the donor left a message for the Donor Wall that needs your approval" : ""}.</p>`, {
+    emoji: "💛", link: `/admin/r/donations/${paid.id}`,
+    rows: [["Donor", String(paid.name)], ["Email", String(paid.email || "-")], ["Phone", String(paid.phone || "-")], ["Amount", inr(paid.amount)], ["Cause", String(paid.campaignTitle || "General Fund")], ["Method", String(paid.method)], ["Receipt", String(receiptNo)], ...(paid.message ? [["Message", String(paid.message)] as [string, string]] : [])],
+  });
   // also add donor to subscribers (ignore duplicates)
   if (paid.email) await sql(`INSERT OR IGNORE INTO subscribers (email, name, active) VALUES (?, ?, 1)`, [paid.email, paid.name]);
   return paid;

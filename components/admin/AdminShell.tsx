@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, LogOut, Menu, X, ExternalLink, Settings, Palette, Navigation, PanelBottom, CreditCard, Mail, Send, LayoutDashboard, UserCircle, Sparkles, Search, CornerDownLeft } from "lucide-react";
+import { Bell, LogOut, Menu, X, ExternalLink, Settings, Palette, Navigation, PanelBottom, CreditCard, Mail, Send, LayoutDashboard, UserCircle, Sparkles, Search, CornerDownLeft, Volume2, VolumeX } from "lucide-react";
 import Icon from "../Icon";
 import { RESOURCES } from "@/lib/resources";
 import { cx, timeAgo } from "@/lib/utils";
@@ -30,18 +30,55 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
   const unread = notes.filter((n) => !n.isRead).length;
 
   useEffect(() => { setSide(false); }, [path]);
+  // ---- real-time alerts: chime + ringing bell + desktop notification + tab badge ----
+  const [muted, setMuted] = useState(false);
+  const [ring, setRing] = useState(false);
+  const mutedRef = useRef(false);
+  useEffect(() => { try { const m = localStorage.getItem("ccraf-admin-muted") === "1"; setMuted(m); mutedRef.current = m; } catch {} }, []);
+  const toggleMute = () => { const m = !muted; setMuted(m); mutedRef.current = m; try { localStorage.setItem("ccraf-admin-muted", m ? "1" : "0"); } catch {} if (!m) chime(); };
+  function chime() {
+    try {
+      const AC = window.AudioContext || (window as any).webkitAudioContext;
+      audio.current ||= new AC();
+      const ctx = audio.current!; if (ctx.state === "suspended") ctx.resume();
+      const now = ctx.currentTime;
+      [[880, 0], [1318.5, 0.13], [1760, 0.26]].forEach(([f, t]) => {   // soft three-note "ding"
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0, now + t); g.gain.linearRampToValueAtTime(0.12, now + t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.55);
+        o.connect(g); g.connect(ctx.destination); o.start(now + t); o.stop(now + t + 0.6);
+      });
+    } catch {}
+  }
+  // browsers only allow sound after the first click — unlock audio + ask for desktop notifications then
+  useEffect(() => {
+    const unlock = () => {
+      try { const AC = window.AudioContext || (window as any).webkitAudioContext; audio.current ||= new AC(); audio.current!.resume(); } catch {}
+      try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch {}
+      window.removeEventListener("pointerdown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock);
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\)\s*/, "");
+    document.title = unread ? `(${unread}) ${base}` : base;
+  }, [unread, path]);
   useEffect(() => {
     fetch("/api/admin/notifications?audience=admin&limit=20").then((r) => r.json()).then((j) => setNotes(j.rows || []));
     const es = new EventSource("/api/realtime?channel=admin");
     es.addEventListener("notification", (e: MessageEvent) => {
       const n = JSON.parse(e.data);
       setNotes((x) => [n, ...x].slice(0, 30));
-      setToast(n);
-      setTimeout(() => setToast(null), 6000);
+      setToast(n); setRing(true);
+      setTimeout(() => setRing(false), 1600);
+      setTimeout(() => setToast(null), 7000);
+      if (!mutedRef.current) chime();
       try {
-        audio.current ||= new AudioContext();
-        const o = audio.current.createOscillator(), g = audio.current.createGain();
-        o.frequency.value = 880; g.gain.value = 0.05; o.connect(g); g.connect(audio.current.destination); o.start(); o.stop(audio.current.currentTime + 0.15);
+        if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
+          const dn = new Notification(n.title, { body: n.body || "", icon: logo || "/icons/icon-192.png", tag: String(n.id) });
+          dn.onclick = () => { window.focus(); if (n.link) router.push(n.link); dn.close(); };
+        }
       } catch {}
       window.dispatchEvent(new CustomEvent("admin-live", { detail: n }));
     });
@@ -116,7 +153,8 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
           <div className="flex-1" />
           <a href="/" target="_blank" className="btn btn-ghost !py-1.5 !px-3 text-sm hidden sm:inline-flex"><ExternalLink size={15} /> View site</a>
           <div className="relative">
-            <button onClick={() => setBell(!bell)} className="relative p-2 rounded-full hover:bg-black/5 transition" aria-label="Notifications"><Bell size={19} className={unread ? "text-[var(--c-primary)]" : ""} />{unread > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-[var(--c-accent)] text-white text-[10px] grid place-items-center animate-pulse">{unread}</span>}</button>
+            <button onClick={toggleMute} className="p-2 rounded-full hover:bg-black/5 transition text-gray-500" title={muted ? "Sound off — click to turn on" : "Sound on — click to mute"} aria-label="Toggle alert sound">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
+          <button onClick={() => setBell(!bell)} className="relative p-2 rounded-full hover:bg-black/5 transition" aria-label="Notifications"><Bell size={19} className={cx(unread ? "text-[var(--c-primary)]" : "", ring && "bell-ring")} />{unread > 0 && <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-[var(--c-accent)] text-white text-[10px] grid place-items-center animate-pulse">{unread}</span>}</button>
             {bell && (
               <div className="absolute right-0 top-11 w-80 max-w-[90vw] bg-white rounded-2xl shadow-2xl border border-black/5 overflow-hidden page-enter">
                 <div className="flex justify-between items-center p-3 border-b"><b>Live notifications</b><button onClick={markRead} className="text-xs text-[var(--c-primary)]">Mark all read</button></div>
@@ -161,9 +199,12 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
       )}
 
       {toast && (
-        <Link href={toast.link || "#"} className="fixed bottom-5 right-5 z-[90] bg-white rounded-2xl shadow-2xl border border-black/5 p-4 w-80 page-enter flex gap-3">
-          <span className="w-10 h-10 rounded-full bg-gradient-brand text-white grid place-items-center shrink-0"><Bell size={18} /></span>
-          <span><b className="block text-sm">{toast.title}</b><span className="text-xs text-gray-500">{toast.body}</span></span>
+        <Link href={toast.link || "#"} onClick={() => setToast(null)} className="toast-in fixed top-16 right-4 z-[90] bg-white rounded-2xl shadow-2xl border border-black/5 w-[340px] max-w-[calc(100vw-2rem)] overflow-hidden">
+          <span className="flex gap-3 p-4">
+            <span className="w-11 h-11 rounded-2xl bg-gradient-brand text-white grid place-items-center shrink-0 shadow"><Bell size={19} className="bell-ring" /></span>
+            <span className="min-w-0"><span className="text-[10px] font-bold uppercase tracking-widest text-[var(--c-primary)]">Just now</span><b className="block text-sm leading-snug">{toast.title}</b><span className="text-xs text-gray-500 line-clamp-2">{toast.body}</span></span>
+          </span>
+          <span className="block h-1 bg-gradient-brand toast-bar" />
         </Link>
       )}
     </div>

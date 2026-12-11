@@ -1,6 +1,6 @@
 import { draftDonation } from "@/lib/donations";
 import { notify } from "@/lib/notify";
-import { notifyAdminByEmail } from "@/lib/mail";
+import { notifyAdminByEmail, sendTemplate } from "@/lib/mail";
 import { limited, bad, ok, str } from "@/lib/http";
 import { inr } from "@/lib/utils";
 
@@ -14,6 +14,10 @@ export async function POST(req: Request) {
   try { d = await draftDonation(b, method, "pending"); } catch (e: any) { return bad(e.message); }
   if (!d) return bad("Could not save", 500);
   await notify({ audience: "admin", kind: "donation", title: `Verify ${method.toUpperCase()} donation ${inr(d.amount)}`, body: `${d.name} · UTR ${d.utr}`, link: `/admin/r/donations/${d.id}` });
-  notifyAdminByEmail("donation", `Pending ${method} donation ${inr(d.amount)} – please verify`, `<p>${d.name} reports a ${method} transfer of ${inr(d.amount)} (UTR ${d.utr}). Mark it as paid in the admin panel to send the receipt.</p>`);
+  if (d.email) sendTemplate("donationPending", d.email, { name: d.name, amount: Number(d.amount).toLocaleString("en-IN"), method, utr: d.utr });
+  notifyAdminByEmail("donation", `Verify ${method.toUpperCase()} donation ${inr(d.amount)}`, `<p>Please match this reference with your bank statement, then mark the donation as <b>paid</b> — the donor's 80G receipt is sent automatically.</p>`, {
+    emoji: "⏳", link: `/admin/r/donations/${d.id}`,
+    rows: [["Donor", String(d.name)], ["Email", String(d.email || "-")], ["Phone", String(d.phone || "-")], ["Amount", inr(d.amount)], ["Method", method.toUpperCase()], ["UTR / reference", String(d.utr)]],
+  });
   return ok({ token: d.token });
 }
