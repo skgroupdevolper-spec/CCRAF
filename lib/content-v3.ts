@@ -90,7 +90,7 @@ export async function v3(q: Q, ins: Ins) {
     if (id) await q(`UPDATE events SET image=?, gallery=?, summary=?, content=? WHERE id=?`, [e.image, JSON.stringify(e.gallery), e.summary, e.content, id]);
   }
   for (const [name, logo] of Object.entries(PARTNER_LOGOS)) await q(`UPDATE partners SET logo = ? WHERE name = ? AND (logo IS NULL OR logo = '')`, [logo, name]);
-  for (const [title, path] of EXTRA_GALLERY) if (!(await q(`SELECT id FROM gallery WHERE url = ?`, [IMG(path)])).length) await ins("gallery", { title, kind: "image", url: IMG(path), album: "Field", caption: "", date: "2026-01-10" });
+  for (const [title, path] of EXTRA_GALLERY) if (!(await q(`SELECT id FROM gallery WHERE url LIKE ?`, ["%" + path])).length) await ins("gallery", { title, kind: "image", url: IMG(path), album: "Field", caption: "", date: "2026-01-10" });
   await q(`DELETE FROM gallery WHERE title LIKE 'Field moment %' AND createdAt = updatedAt`);
   if (!(await q(`SELECT id FROM gallery WHERE kind = 'video' AND url LIKE '%centreforcraf%'`)).length)
     await ins("gallery", { title: "Stories in Motion — CCRAF on YouTube", kind: "video", url: "https://www.youtube.com/@centreforcraf", album: "Videos", caption: "400+ videos from our sessions", date: "2026-01-10" });

@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 9;
+const VERSION = 10;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -81,7 +81,8 @@ export async function syncContent(db: Client) {
 
 /** Remove rows that were inserted twice (keeps the oldest copy). */
 async function dedupe(q: (sql: string, args?: InValue[]) => Promise<any[]>) {
-  const keys: [string, string][] = [["publications", "COALESCE(fileUrl,'') || '|' || title"], ["team", "name"], ["testimonials", "name || '|' || COALESCE(quote,'')"], ["gallery", "url"], ["events", "slug"], ["causes", "slug"], ["posts", "slug"], ["programs", "slug"], ["partners", "name"], ["jobs", "title"], ["faqs", "question"], ["announcements", "title"]];
+  const file = (c: string) => `replace(replace(COALESCE(${c},''), 'https://ccraf.com/wp-content/uploads/', ''), '/uploads/ccraf/', '')`;
+  const keys: [string, string][] = [["publications", "title"], ["team", "name"], ["testimonials", "name"], ["gallery", file("url")], ["events", "slug"], ["causes", "slug"], ["posts", "slug"], ["programs", "slug"], ["partners", "name"], ["jobs", "title"], ["faqs", "question"], ["announcements", "title"]];
   for (const [t, k] of keys) {
     try { await q(`DELETE FROM ${t} WHERE id NOT IN (SELECT MIN(id) FROM ${t} GROUP BY ${k})`); } catch { /* table/column may not exist */ }
   }
@@ -117,10 +118,10 @@ async function syncContentInner(db: Client) {
 
   // documents
   await q(`DELETE FROM publications WHERE title IN ('CCRAF Newsletter – Edition 1', 'Best Practices: School Mental-Health Sessions') AND createdAt = updatedAt`);
-  for (const d of DOCS) if (!(await q(`SELECT id FROM publications WHERE fileUrl = ?`, [d.fileUrl])).length) await ins("publications", d);
+  for (const d of DOCS) if (!(await q(`SELECT id FROM publications WHERE title = ? OR fileUrl LIKE ?`, [d.title, "%" + d.fileUrl.split("/uploads/").pop()])).length) await ins("publications", d);
 
   // media
-  for (const [i, path] of MEDIA.entries()) if (!(await q(`SELECT id FROM gallery WHERE url = ?`, [IMG(path)])).length) await ins("gallery", { title: `CCRAF in action ${i + 1}`, kind: "image", url: IMG(path), album: "Media", caption: "", date: "2026-01-10" });
+  for (const [i, path] of MEDIA.entries()) if (!(await q(`SELECT id FROM gallery WHERE url LIKE ?`, ["%" + path])).length) await ins("gallery", { title: `CCRAF in action ${i + 1}`, kind: "image", url: IMG(path), album: "Media", caption: "", date: "2026-01-10" });
 
   // careers / internship
   await q(`DELETE FROM jobs WHERE title = 'Field Coordinator' AND createdAt = updatedAt`);
@@ -130,7 +131,7 @@ async function syncContentInner(db: Client) {
     await ins("jobs", { title: "General Application – All Roles", kind: "Job", location: "Jaipur (Corporate Office) / Field / Remote", summary: "Full-time, part-time, contractual and volunteer engagements across programme, research, field, training, counselling, advocacy, admin and media roles.", description: "<p>No specific opening right now? Send us your profile and preferred role — we'll contact you when a matching position opens.</p>", active: true });
 
   if (current < 3) await v3(q, ins);
-  if (current < 9) await dedupe(q);
+  if (current < 10) await dedupe(q);
   if (current < 8) {
     // the scrolling ticker repeated the top-bar message — switch it off unless edited
     await q(`UPDATE announcements SET active = 0 WHERE display = 'ticker' AND title LIKE '80G tax benefit%' AND createdAt = updatedAt`);
