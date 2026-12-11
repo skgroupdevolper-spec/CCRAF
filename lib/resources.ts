@@ -168,7 +168,7 @@ export const RESOURCES: Resource[] = [
       { name: "name", label: "Name", type: "text", required: true, list: true },
       { name: "role", label: "Role / designation", type: "text", list: true },
       { name: "groupName", label: "Group", type: "select", options: ["Advisory Team", "Resource Person", "Core Team", "Founder"], default: "Core Team", list: true },
-      { name: "photo", label: "Photo", type: "image" },
+      { name: "photo", label: "Photo", type: "image", list: true },
       { name: "bio", label: "Bio", type: "textarea" },
       { name: "linkedin", label: "LinkedIn URL", type: "url" },
       { name: "email", label: "Email", type: "email" },

@@ -56,7 +56,16 @@ export default function ResourceList({ resource }: { resource: string }) {
     const v = row[f.name];
     if (f.type === "boolean") return <button onClick={() => toggle(row, f.name)} className={cx("w-6 h-6 rounded-full grid place-items-center", v ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-400")}>{v ? <Check size={13} /> : <X size={13} />}</button>;
     if (f.name === "status") return <Status s={v} />;
-    if (f.type === "image") return v ? <img src={v} alt="" className="w-12 h-12 rounded-lg object-cover" /> : null;
+    if (f.type === "image") return (
+      <label className="relative block w-14 h-14 rounded-xl overflow-hidden border-2 border-dashed border-gray-300 hover:border-[var(--c-primary)] cursor-pointer group" title="Click to upload / change photo">
+        {v ? <img src={v} alt="" className="w-full h-full object-cover" /> : <span className="w-full h-full grid place-items-center text-gray-400 text-[10px] text-center leading-tight"><Upload size={16} className="mx-auto" />Photo</span>}
+        <span className="absolute inset-0 bg-black/50 text-white text-[10px] grid place-items-center opacity-0 group-hover:opacity-100 transition">Change</span>
+        <input type="file" accept="image/*" hidden onChange={async (e) => {
+          const file = e.target.files?.[0]; if (!file) return;
+          try { const [up] = await uploadFiles([file]); await fetch(`/api/admin/${resource}/${row.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...row, [f.name]: up.url }) }); load(); } catch (er: any) { alert(er.message); }
+        }} />
+      </label>
+    );
     if (f.type === "color") return <span className="inline-flex items-center gap-2"><span className="w-5 h-5 rounded-full border" style={{ background: v }} />{v}</span>;
     if (f.name === "amount" || f.name === "goal" || f.name === "raised") return <b>{inr(v)}</b>;
     if (f.type === "date" || f.type === "datetime") return fmtDate(v);
