@@ -1,6 +1,7 @@
 "use client";
 // Publications library: filter by type, search, read the PDF right on the page, or download.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Search, FileText, Download, Eye, X, ExternalLink, BadgeCheck, Newspaper, BookOpen } from "lucide-react";
 import Img from "../Img";
 import { cx } from "@/lib/utils";
@@ -14,6 +15,13 @@ export default function Publications({ rows, showFilters = true }: { rows: Row[]
   const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Row | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", k);
+    const o = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", k); document.body.style.overflow = o; };
+  }, [open]);
   const list = rows.filter((r) => (!kind || r.kind === kind) && (!q || `${r.title} ${r.summary} ${r.kind}`.toLowerCase().includes(q.toLowerCase())));
 
   return (
@@ -74,8 +82,8 @@ export default function Publications({ rows, showFilters = true }: { rows: Row[]
         </div>
       )}
 
-      {open && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[200] bg-black/80 flex flex-col p-2 md:p-6 page-enter" onClick={() => setOpen(null)}>
+      {open && typeof document !== "undefined" && createPortal(
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-[300] bg-black/80 flex flex-col p-2 md:p-6 page-enter" onClick={() => setOpen(null)}>
           <div className="bg-white rounded-2xl overflow-hidden flex flex-col flex-1 max-w-5xl w-full mx-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3 px-4 py-3 border-b">
               <FileText size={18} className="text-secondary shrink-0" />
@@ -88,7 +96,7 @@ export default function Publications({ rows, showFilters = true }: { rows: Row[]
               ? <div className="flex-1 min-h-0 grid place-items-center bg-gray-50 p-4"><Img src={open.fileUrl} alt={open.title} className="max-w-full max-h-full object-contain" /></div>
               : <iframe src={`${open.fileUrl}#view=FitH`} title={open.title} className="flex-1 w-full bg-gray-100" />}
           </div>
-        </div>
+        </div>, document.body
       )}
     </div>
   );
