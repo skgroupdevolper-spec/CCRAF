@@ -10,7 +10,8 @@ const g = globalThis as unknown as { __db?: Client; __dbReady?: Promise<void> };
 
 function client(): Client {
   if (!g.__db) {
-    const url = process.env.DATABASE_URL || "file:./data/ccraf.db";
+    // On Vercel the project folder is read-only, so a demo database lives in /tmp (resets on cold start).
+    const url = process.env.DATABASE_URL || (process.env.VERCEL ? "file:/tmp/ccraf.db" : "file:./data/ccraf.db");
     if (url.startsWith("file:")) {
       const p = url.replace("file:", "");
       fs.mkdirSync(path.dirname(path.resolve(p)), { recursive: true });

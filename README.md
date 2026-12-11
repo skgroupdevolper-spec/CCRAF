@@ -41,6 +41,16 @@ Full-stack **Next.js 16** web app for the **Centre for Community Resilience and 
 - **Email / SMTP**: any SMTP provider (Gmail, Zoho, Hostinger, SES, Brevo…), a test button, editable templates (receipt, auto-replies, welcome) and admin alerts.
 - **Email broadcast** newsletter to all subscribers. Uploads and media library, rich-text editor.
 
+## Run it live in one click
+
+| Option | Link | Notes |
+|---|---|---|
+| **GitHub Codespaces** (fastest demo) | [![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/skgroupdevolper-spec/ccraf) | Opens in the browser, installs and starts by itself (~2 min), then shows a link to the running site. |
+| **Render** (permanent free URL) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/skgroupdevolper-spec/ccraf) | Every feature works. On the free plan the data resets when the service restarts, so add a disk for real use. |
+| **Vercel** | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/skgroupdevolper-spec/ccraf&env=AUTH_SECRET,ADMIN_EMAIL,ADMIN_PASSWORD) | Good for a demo. For real use, set `DATABASE_URL` to a free Turso database so data persists. |
+
+Admin login after deploy: `/admin` with `admin@ccraf.com` / `Admin@12345` (or the values you set).
+
 ## Quick start
 
 ```bash

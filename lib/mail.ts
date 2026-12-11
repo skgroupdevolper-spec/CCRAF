@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { getSettings } from "./settings";
 import { fill } from "./utils";
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")).replace(/\/$/, "");
 
 function layout(html: string, s: Awaited<ReturnType<typeof getSettings>>) {
   const p = s.theme.primary;
