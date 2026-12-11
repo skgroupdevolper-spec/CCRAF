@@ -51,7 +51,7 @@ function SectionShell({ s, children }: { s: Sec; children: React.ReactNode }) {
   if (p.textColor) style.color = p.textColor;
   const bgImg = p.bgImage ? (
     <>
-      <img src={p.bgImage} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+      <Img src={p.bgImage} alt="" sizes="100vw" className="absolute inset-0 w-full h-full object-cover" />
       {p.overlay && p.overlay !== "none" && <div className={cx("absolute inset-0", OVERLAY[p.overlay])} />}
     </>
   ) : null;
@@ -255,7 +255,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
                 <QuoteIcon className="absolute top-5 right-5 text-primary/15" size={56} />
                 <blockquote className="text-[1.05rem] leading-relaxed">{t.quote}</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3">
-                  {t.photo ? <img src={t.photo} alt="" className="w-12 h-12 rounded-full object-cover" /> : <span className="w-12 h-12 rounded-full bg-gradient-brand text-white grid place-items-center font-bold">{String(t.name).charAt(0)}</span>}
+                  {t.photo ? <Img src={t.photo} alt="" sizes="96px" maxW={640} className="w-12 h-12 rounded-full object-cover" /> : <span className="w-12 h-12 rounded-full bg-gradient-brand text-white grid place-items-center font-bold">{String(t.name).charAt(0)}</span>}
                   <span><b className="block">{t.name}</b><span className="text-sm text-muted">{t.role}</span></span>
                 </figcaption>
               </figure>
@@ -276,7 +276,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {rows.map((r) => (
               <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="glow min-h-36 flex flex-col items-center justify-center gap-2 p-5 text-center reveal tilt text-ink">
-                {r.logo ? <img src={r.logo} alt={r.name} className="max-h-20 max-w-full object-contain" /> : <span className="w-14 h-14 rounded-2xl bg-gradient-brand text-white grid place-items-center font-head font-bold text-xl">{String(r.name).charAt(0)}</span>}
+                {r.logo ? <Img src={r.logo} alt={r.name} sizes="256px" maxW={828} className="max-h-20 max-w-full object-contain" /> : <span className="w-14 h-14 rounded-2xl bg-gradient-brand text-white grid place-items-center font-head font-bold text-xl">{String(r.name).charAt(0)}</span>}
                 <span className="text-sm font-semibold">{r.name}</span>
               </a>
             ))}
@@ -639,7 +639,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
                 <div key={i} className="glow p-4 text-center reveal">
                   <div className="relative w-20 h-20 mx-auto">
                     <div className="absolute inset-0 rounded-full" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }} />
-                    {m.photo ? <img src={m.photo} alt={m.name} className="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full object-cover bg-white" loading="lazy" />
+                    {m.photo ? <Img src={m.photo} alt={m.name} sizes="128px" maxW={640} className="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full object-cover bg-white" loading="lazy" />
                       : <span className="absolute inset-[3px] rounded-full bg-surface grid place-items-center text-2xl font-head font-bold" style={{ color: colors[i % 4] }}>{String(m.name).trim().charAt(0).toUpperCase()}</span>}
                   </div>
                   <b className="block mt-3 text-[15px] leading-tight">{m.name}</b>
@@ -657,7 +657,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       const items = (Array.isArray(p.items) ? p.items : []).filter((x: any) => x?.image) as any[];
       if (!items.length) return null;
       const Logo = ({ it }: { it: any }) => {
-        const inner = <img src={it.image} alt={it.name || ""} title={it.name} className="max-h-16 max-w-[160px] object-contain" loading="lazy" />;
+        const inner = <Img src={it.image} alt={it.name || ""} title={it.name} sizes="160px" maxW={640} className="max-h-16 max-w-[160px] object-contain" />;
         return <span className="shrink-0 h-24 px-6 card grid place-items-center">{it.href ? <a href={it.href} target="_blank" rel="noreferrer">{inner}</a> : inner}</span>;
       };
       return (
@@ -753,7 +753,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
     case "quote":
       return (
         <div className="grid md:grid-cols-[auto_minmax(0,1fr)] gap-8 items-center max-w-5xl mx-auto reveal">
-          {p.image && <img src={p.image} alt="" className="w-40 h-40 md:w-56 md:h-56 rounded-full object-cover mx-auto shadow-xl ring-8 ring-primary/15" />}
+          {p.image && <Img src={p.image} alt="" sizes="224px" maxW={640} className="w-40 h-40 md:w-56 md:h-56 rounded-full object-cover mx-auto shadow-xl ring-8 ring-primary/15" />}
           <div>
             <QuoteIcon size={44} className="text-primary" />
             <blockquote className="text-xl md:text-3xl font-head font-semibold leading-snug mt-3">{p.quote}</blockquote>
@@ -828,7 +828,7 @@ export function TeamGrid({ rows }: { rows: any[] }) {
             <div className="flip-face glow p-6 flex flex-col items-center justify-center text-center overflow-hidden">
               <div className="absolute inset-x-0 top-0 h-24 opacity-90" style={{ background: grads[i % 5] }} />
               <div className="relative w-28 h-28 rounded-full p-1 shadow-xl" style={{ background: grads[i % 5] }}>
-                {m.photo ? <img src={m.photo} alt={m.name} loading="lazy" className="w-full h-full rounded-full object-cover object-top border-4 border-white bg-white" />
+                {m.photo ? <Img src={m.photo} alt={m.name} sizes="256px" maxW={640} className="w-full h-full rounded-full object-cover object-top border-4 border-white bg-white" />
                   : <span className="w-full h-full rounded-full bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
               </div>
               <h3 className="mt-4 text-lg leading-tight">{m.name}</h3>
