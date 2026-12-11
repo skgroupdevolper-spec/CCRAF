@@ -829,7 +829,7 @@ export function TeamGrid({ rows }: { rows: any[] }) {
             <div className="flip-face glow p-6 flex flex-col items-center justify-center text-center overflow-hidden">
               <div className="absolute inset-x-0 top-0 h-24 opacity-90" style={{ background: grads[i % 5] }} />
               <div className="relative w-28 h-28 rounded-full p-1 shadow-xl" style={{ background: grads[i % 5] }}>
-                {m.photo ? <img src={m.photo} alt={m.name} className="w-full h-full rounded-full object-cover border-4 border-white" />
+                {m.photo ? <img src={m.photo} alt={m.name} loading="lazy" className="w-full h-full rounded-full object-cover object-top border-4 border-white bg-white" />
                   : <span className="w-full h-full rounded-full bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
               </div>
               <h3 className="mt-4 text-lg leading-tight">{m.name}</h3>

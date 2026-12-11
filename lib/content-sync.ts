@@ -2,11 +2,12 @@ import type { Client, InValue } from "@libsql/client";
 import { IMG } from "./defaults";
 import { SYSTEM_PAGES } from "./system-pages";
 import { v3 } from "./content-v3";
+import { TEAM_PHOTOS } from "./team-photos";
 
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 6;
+const VERSION = 7;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -92,7 +93,7 @@ export async function syncContent(db: Client) {
 
   // team & testimonials: replace placeholders
   await q(`DELETE FROM team WHERE name LIKE '%(sample)%'`);
-  if (!(await q(`SELECT id FROM team LIMIT 1`)).length) for (const [i, m] of TEAM.entries()) await ins("team", { ...m, photo: "", sortOrder: i });
+  if (!(await q(`SELECT id FROM team LIMIT 1`)).length) for (const [i, m] of TEAM.entries()) await ins("team", { ...m, photo: TEAM_PHOTOS[m.name] ? IMG(TEAM_PHOTOS[m.name]) : "", sortOrder: i });
   await q(`DELETE FROM testimonials WHERE name LIKE '%(sample)%'`);
   if (!(await q(`SELECT id FROM testimonials LIMIT 1`)).length) for (const [i, [name, role, quote]] of TESTIMONIALS.entries()) await ins("testimonials", { name, role, quote, photo: "", sortOrder: i });
 
@@ -111,6 +112,10 @@ export async function syncContent(db: Client) {
     await ins("jobs", { title: "General Application – All Roles", kind: "Job", location: "Jaipur (Corporate Office) / Field / Remote", summary: "Full-time, part-time, contractual and volunteer engagements across programme, research, field, training, counselling, advocacy, admin and media roles.", description: "<p>No specific opening right now? Send us your profile and preferred role — we'll contact you when a matching position opens.</p>", active: true });
 
   if (current < 3) await v3(q, ins);
+  if (current < 7) {
+    for (const [name, path] of Object.entries(TEAM_PHOTOS))
+      await q(`UPDATE team SET photo = ? WHERE lower(name) = lower(?) AND (photo IS NULL OR photo = '')`, [IMG(path), name]);
+  }
   if (current < 6) {
     // an image that no longer exists on ccraf.com
     for (const [t, c] of [["programs", "image"], ["posts", "cover"]] as const)
