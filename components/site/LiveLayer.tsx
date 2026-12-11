@@ -149,8 +149,8 @@ export default function LiveLayer({ announcements, whatsapp, liveToasts, pwa }: 
 
       {whatsapp && (
         <a href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" aria-label="WhatsApp"
-          className="fixed z-40 right-4 bottom-[100px] lg:bottom-6 w-13 h-13 w-[52px] h-[52px] rounded-full grid place-items-center text-white shadow-xl hover:scale-110 transition no-print" style={{ background: "#25D366" }}>
-          <SocialIcon name="whatsapp" size={26} />
+          className="fixed z-40 right-3 bottom-[96px] lg:right-4 lg:bottom-6 w-11 h-11 lg:w-[52px] lg:h-[52px] rounded-full grid place-items-center text-white shadow-lg hover:scale-110 transition no-print opacity-90 hover:opacity-100" style={{ background: "#25D366" }}>
+          <SocialIcon name="whatsapp" size={22} />
         </a>
       )}
     </>

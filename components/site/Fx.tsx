@@ -25,7 +25,7 @@ export function BackToTop() {
   if (p < 0.08) return null;
   return (
     <button aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed z-40 right-4 bottom-[164px] lg:bottom-[92px] w-[52px] h-[52px] rounded-full grid place-items-center shadow-xl no-print transition hover:scale-110 page-enter"
+      className="fixed z-40 right-4 bottom-[92px] w-[52px] h-[52px] rounded-full hidden lg:grid place-items-center shadow-xl no-print transition hover:scale-110 page-enter"
       style={{ background: `conic-gradient(var(--c-primary) ${p * 360}deg, rgb(255 255 255) 0)` }}>
       <span className="w-[44px] h-[44px] rounded-full bg-white grid place-items-center text-primary"><ArrowUp size={20} /></span>
     </button>

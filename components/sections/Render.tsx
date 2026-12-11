@@ -828,23 +828,23 @@ export function TeamGrid({ rows }: { rows: any[] }) {
   const grads = ["linear-gradient(135deg,#f97316,#db2777)", "linear-gradient(135deg,#0d9488,#2563eb)", "linear-gradient(135deg,#7c3aed,#db2777)", "linear-gradient(135deg,#16a34a,#0d9488)", "linear-gradient(135deg,#eab308,#f97316)"];
   const initials = (n: string) => n.replace(/^(Dr\.|Prof\.|Sh\.|Smt\.|Shri|Ms\.|Mrs\.|Mr\.)\s*/i, "").split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 text-ink">
+    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 text-ink">
       {rows.map((m, i) => (
-        <div key={m.id} className="flip h-[330px] reveal" style={{ transitionDelay: `${(i % 8) * 50}ms` }}>
+        <div key={m.id} className="flip h-[250px] sm:h-[330px] reveal" style={{ transitionDelay: `${(i % 8) * 50}ms` }}>
           <div className="flip-inner">
-            <div className="flip-face glow p-6 flex flex-col items-center justify-center text-center overflow-hidden">
-              <div className="absolute inset-x-0 top-0 h-24 opacity-90" style={{ background: grads[i % 5] }} />
-              <div className="relative w-28 h-28 rounded-full p-1 shadow-xl" style={{ background: grads[i % 5] }}>
+            <div className="flip-face glow p-3 sm:p-6 flex flex-col items-center justify-center text-center overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-16 sm:h-24 opacity-90" style={{ background: grads[i % 5] }} />
+              <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-full p-1 shadow-xl" style={{ background: grads[i % 5] }}>
                 {m.photo ? <Img src={m.photo} alt={m.name} sizes="256px" maxW={640} className="w-full h-full rounded-full object-cover object-top border-4 border-white bg-white" />
                   : <span className="w-full h-full rounded-full bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
               </div>
-              <h3 className="mt-4 text-lg leading-tight">{m.name}</h3>
-              <p className="text-sm text-primary font-semibold mt-1 line-clamp-2">{m.role}</p>
-              <span className="mt-3 text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">{m.groupName}</span>
+              <h3 className="mt-3 sm:mt-4 text-[15px] sm:text-lg leading-tight">{m.name}</h3>
+              <p className="text-xs sm:text-sm text-primary font-semibold mt-1 line-clamp-2">{m.role}</p>
+              <span className="mt-2 sm:mt-3 text-[10px] sm:text-[11px] uppercase tracking-wider font-bold px-2.5 sm:px-3 py-1 rounded-full bg-primary/10 text-primary">{m.groupName}</span>
             </div>
-            <div className="flip-face flip-back rounded-[28px] p-6 text-white flex flex-col justify-center text-center" style={{ background: grads[i % 5] }}>
-              <h3 className="text-white text-lg">{m.name}</h3>
-              <p className="text-white/90 text-sm mt-3 leading-relaxed line-clamp-[8]">{m.bio || m.role}</p>
+            <div className="flip-face flip-back rounded-[28px] p-4 sm:p-6 text-white flex flex-col justify-center text-center overflow-y-auto" style={{ background: grads[i % 5] }}>
+              <h3 className="text-white text-[15px] sm:text-lg">{m.name}</h3>
+              <p className="text-white/90 text-xs sm:text-sm mt-2 sm:mt-3 leading-relaxed line-clamp-[7] sm:line-clamp-[8]">{m.bio || m.role}</p>
               {m.linkedin && <a href={m.linkedin} target="_blank" rel="noreferrer" className="btn btn-white !py-2 mt-4 mx-auto text-sm">LinkedIn</a>}
             </div>
           </div>
@@ -875,9 +875,9 @@ async function HeroStats() {
     <div className="container-x relative z-10 pb-4">
       <div className="glow grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-black/5 overflow-hidden">
         {stats.map((st, i) => (
-          <div key={st.id} className="p-5 md:p-6 flex items-center gap-4">
-            <span className="w-12 h-12 rounded-2xl grid place-items-center text-white shrink-0" style={{ background: colors[i % 4] }}><Icon name={st.icon} size={22} /></span>
-            <div><div className="text-2xl md:text-3xl font-head font-extrabold" style={{ color: colors[i % 4] }}><Counter value={Number(st.value)} suffix={st.suffix} /></div><div className="text-xs md:text-sm text-muted leading-snug">{st.label}</div></div>
+          <div key={st.id} className="p-4 md:p-6 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 min-w-0">
+            <span className="w-10 h-10 md:w-12 md:h-12 rounded-2xl grid place-items-center text-white shrink-0" style={{ background: colors[i % 4] }}><Icon name={st.icon} size={20} /></span>
+            <div className="min-w-0"><div className="text-[1.6rem] leading-tight md:text-3xl font-head font-extrabold" style={{ color: colors[i % 4] }}><Counter value={Number(st.value)} suffix={st.suffix} /></div><div className="text-xs md:text-sm text-muted leading-snug">{st.label}</div></div>
           </div>
         ))}
       </div>
