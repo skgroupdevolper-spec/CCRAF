@@ -35,13 +35,13 @@ export default function PageBuilder({ value, onChange }: { value: Sec[]; onChang
         return (
           <div key={i}>
             <div className={cx("border rounded-2xl overflow-hidden transition", open === i ? "border-[var(--c-primary)] shadow-md" : "", hidden && "opacity-60")}>
-              <div className="flex items-center gap-3 p-3 bg-gray-50/80">
+              <div className="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3 bg-gray-50/80">
                 <span className="w-9 h-9 rounded-xl bg-gradient-brand text-white grid place-items-center shrink-0"><Icon name={def?.icon} size={17} /></span>
                 <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex-1 text-left min-w-0">
                   <b className="block text-sm">{def?.label || s.type}</b>
                   <span className="text-xs text-gray-500 truncate block">{s.props?.title || s.props?.eyebrow || def?.description}</span>
                 </button>
-                <div className="flex items-center gap-0.5">
+                <div className="flex items-center gap-0.5 flex-wrap justify-end">
                   <button type="button" title="Move up" disabled={i === 0} onClick={() => move(i, -1)} className="p-1.5 rounded hover:bg-white disabled:opacity-30"><ChevronUp size={16} /></button>
                   <button type="button" title="Move down" disabled={i === list.length - 1} onClick={() => move(i, 1)} className="p-1.5 rounded hover:bg-white disabled:opacity-30"><ChevronDown size={16} /></button>
                   <button type="button" title={hidden ? "Show" : "Hide"} onClick={() => update(i, { ...s.props, hidden: !hidden })} className="p-1.5 rounded hover:bg-white">{hidden ? <EyeOff size={16} /> : <Eye size={16} />}</button>

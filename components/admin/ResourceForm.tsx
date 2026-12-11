@@ -95,7 +95,7 @@ export default function ResourceForm({ resource, id }: { resource: string; id: s
           </tbody></table>
         </div>
       )}
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_320px] gap-5">
         <div className="space-y-5">
           <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm space-y-5">{main.map(F)}</div>
           {resource === "pages" && (

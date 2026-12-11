@@ -73,10 +73,10 @@ export default function Dashboard() {
           </Link>
         ))}
       </div>
-      <div className="grid lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-3 gap-6">
         <div className="bg-white rounded-2xl p-5 shadow-sm lg:col-span-2">
           <b>Donations by month</b>
-          <div className="flex items-end gap-2 h-56 mt-6">
+          <div className="flex items-end gap-1 sm:gap-2 h-56 mt-6 overflow-x-auto no-scrollbar">
             {d.monthly.length === 0 && <p className="text-sm text-gray-500 m-auto">No paid donations yet.</p>}
             {d.monthly.map((m: any) => (
               <div key={m.m} className="flex-1 flex flex-col items-center gap-1 group">
@@ -98,7 +98,7 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-2xl p-5 shadow-sm">
           <div className="flex justify-between"><b>Recent donations</b><Link href="/admin/r/donations" className="text-sm text-[var(--c-primary)]">All →</Link></div>
           <table className="w-full text-sm mt-3">
