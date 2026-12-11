@@ -9,7 +9,7 @@ const today = new Date().toISOString().slice(0, 10);
 const programs = [
   {
     title: "Mental Health & Psychosocial Support", slug: "mental-health-psychosocial-support", icon: "Brain", color: "#7c3aed",
-    image: IMG("2025/12/Gemini_Generated_Image_zcsd0wzcsd0wzcsd.png"),
+    image: IMG("2025/12/Mental-Health-Mission-683x1024.png"),
     summary: "Counselling, psycho-education, awareness campaigns, life skills and community interventions to reduce stigma around mental health.",
     highlights: ["Psycho-education sessions in schools & colleges", "Life-skills workshops on stress, anxiety & self-esteem", "Orientation for teachers and parents", "Referral links to mental-health professionals"],
     content: "<h2>Why it matters</h2><p>Mental health is the foundation of learning, relationships and livelihoods. Yet in many schools and communities it is still surrounded by silence and stigma. CCRAF brings simple, practical psycho-education to students, teachers, parents and young people so that asking for help becomes normal.</p><h3>What we do</h3><ul><li>Psycho-education sessions for students in schools and colleges</li><li>Life-skills workshops on managing stress and anxiety, building self-esteem and decision making</li><li>Orientation sessions for teachers and parents</li><li>Referral linkages with mental-health professionals and clinics</li></ul><h3>Who we work with</h3><p>Students, teachers, parents and young people in the community.</p>",

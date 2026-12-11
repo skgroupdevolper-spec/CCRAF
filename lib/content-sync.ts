@@ -6,7 +6,7 @@ import { v3 } from "./content-v3";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 5;
+const VERSION = 6;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -111,6 +111,11 @@ export async function syncContent(db: Client) {
     await ins("jobs", { title: "General Application – All Roles", kind: "Job", location: "Jaipur (Corporate Office) / Field / Remote", summary: "Full-time, part-time, contractual and volunteer engagements across programme, research, field, training, counselling, advocacy, admin and media roles.", description: "<p>No specific opening right now? Send us your profile and preferred role — we'll contact you when a matching position opens.</p>", active: true });
 
   if (current < 3) await v3(q, ins);
+  if (current < 6) {
+    // an image that no longer exists on ccraf.com
+    for (const [t, c] of [["programs", "image"], ["posts", "cover"]] as const)
+      await q(`UPDATE ${t} SET ${c} = ? WHERE ${c} LIKE '%Gemini_Generated_Image_zcsd0wzcsd0wzcsd%'`, [IMG("2025/12/Mental-Health-Mission-683x1024.png")]);
+  }
 
   await q(`INSERT INTO settings (key, value, updatedAt) VALUES ('content_version', ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value`, [String(VERSION)]);
 }

@@ -99,7 +99,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
               </div>
             </div>
             <div className="relative py-6 lg:py-10">
-              {show3D && <div className="absolute -inset-6 lg:-inset-10 z-0 pointer-events-none"><Hero3DLoader /></div>}
+              {show3D && <div className="absolute -inset-4 lg:-inset-6 z-0 pointer-events-none hidden sm:block"><Hero3DLoader /></div>}
               <div className="relative z-10 rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70">
                 <Slideshow images={[p.image, ...((Array.isArray(p.images) ? p.images : []) as string[])].filter(Boolean)} alt={p.title} />
               </div>

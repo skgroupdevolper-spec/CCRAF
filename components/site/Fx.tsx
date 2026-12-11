@@ -44,14 +44,14 @@ export function WordRotator({ words, className }: { words: string[]; className?:
 }
 
 /** Crossfading slideshow with slow zoom (Ken Burns). Images are shown whole. */
-export function Slideshow({ images, alt = "" }: { images: string[]; alt?: string }) {
+export function Slideshow({ images, alt = "", fit = "cover" }: { images: string[]; alt?: string; fit?: "cover" | "contain" }) {
   const [i, setI] = useState(0);
   useEffect(() => { if (images.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % images.length), 4500); return () => clearInterval(t); }, [images.length]);
   return (
-    <div className="relative aspect-[4/3] overflow-hidden" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 10%, #fff), color-mix(in srgb, var(--c-highlight) 10%, #fff))" }}>
+    <div className="relative aspect-[3/2] overflow-hidden" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 10%, #fff), color-mix(in srgb, var(--c-highlight) 10%, #fff))" }}>
       {images.map((src, k) => (
         <img key={src + k} src={src} alt={k === 0 ? alt : ""} loading={k === 0 ? "eager" : "lazy"}
-          className="absolute inset-0 w-full h-full object-contain transition-all duration-[1400ms] ease-out"
+          className={cx("absolute inset-0 w-full h-full transition-all duration-[1400ms] ease-out", fit === "cover" ? "object-cover" : "object-contain")}
           style={{ opacity: k === i ? 1 : 0, transform: k === i ? "scale(1.06)" : "scale(1)" }} />
       ))}
       {images.length > 1 && (

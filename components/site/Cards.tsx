@@ -12,7 +12,7 @@ export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hov
   if (ratio === "auto") return <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("block w-full h-auto", hover && "group-hover:scale-[1.03] transition duration-700", className)} />;
   return (
     <div className={cx("relative overflow-hidden", ratio, className)} style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 8%, #fff), color-mix(in srgb, var(--c-highlight) 8%, #fff))" }}>
-      <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("relative w-full h-full object-contain", hover && "group-hover:scale-[1.03] transition duration-700")} />
+      <img src={u} alt={alt} loading={priority ? "eager" : "lazy"} className={cx("relative w-full h-full object-contain text-transparent", hover && "group-hover:scale-[1.03] transition duration-700")} />
     </div>
   );
 }
@@ -147,7 +147,8 @@ export function EventCard({ e }: { e: any }) {
 export function ProgramCard({ p, i = 0 }: { p: any; i?: number }) {
   return (
     <Link href={`/focus-areas/${p.slug}`} className="group relative block rounded-[28px] overflow-hidden min-h-[340px] reveal shadow-[0_20px_45px_-25px_rgba(0,0,0,.45)]" style={{ transitionDelay: `${i * 70}ms` }}>
-      {p.image ? <img src={p.image} alt={p.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition duration-[1200ms]" /> : <div className="absolute inset-0 bg-gradient-brand" />}
+      <div className="absolute inset-0 bg-gradient-brand" />
+      {p.image && <img src={p.image} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover text-transparent group-hover:scale-110 transition duration-[1200ms]" />}
       <div className="absolute inset-0 transition duration-500" style={{ background: `linear-gradient(180deg, transparent 20%, color-mix(in srgb, ${p.color} 55%, #000) 100%)` }} />
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${p.color} 35%, transparent), color-mix(in srgb, ${p.color} 85%, #000))` }} />
       <span className="absolute top-5 left-5 w-12 h-12 rounded-2xl chip-glass grid place-items-center shadow" style={{ color: p.color }}><Icon name={p.icon} size={22} /></span>
