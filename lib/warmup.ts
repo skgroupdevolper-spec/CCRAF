@@ -4,7 +4,14 @@ import "server-only";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function warmUp() {
-  const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
+  // Prefer the server's own port; on hosts where that isn't reachable, go through the public address
+  // (which also fills the hosting provider's cache).
+  const candidates = [process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : "", (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "")].filter(Boolean);
+  let base = "";
+  for (const c of candidates) {
+    try { const r = await fetch(c + "/sitemap.xml", { signal: AbortSignal.timeout(8000) }); if (r.ok && (await r.text()).includes("<loc>")) { base = c; break; } } catch {}
+  }
+  if (!base) { console.log("[warmup] skipped: site not reachable yet"); return; }
   const get = (u: string, ms = 60000) => fetch(base + u, { signal: AbortSignal.timeout(ms), headers: { "x-warmup": "1", "Accept": "image/webp,text/html,*/*" } });
   let pages: string[] = ["/"];
   try {
@@ -25,5 +32,5 @@ export async function warmUp() {
     try { const r = await get(u); await r.arrayBuffer(); done++; } catch {}
     await sleep(150); // gentle: never competes with real visitors
   }
-  console.log(`[warmup] ${pages.length} pages, ${done}/${images.size} images ready`);
+  console.log(`[warmup] ${pages.length} pages, ${done}/${images.size} images ready via ${base.startsWith("http://127") ? "local" : "public"} address`);
 }

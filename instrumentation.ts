@@ -12,7 +12,7 @@ export async function register() {
   process.on("uncaughtException", (e) => console.error("[guard] uncaught exception:", e));
 
   const { warmUp } = await import("./lib/warmup");
-  setTimeout(() => warmUp().catch((e) => console.error("[warmup]", e)), 20_000);
+  setTimeout(() => warmUp().catch((e) => console.error("[warmup]", e)), 45_000);
 
   const { dailyBackup } = await import("./lib/backup");
   setTimeout(() => dailyBackup().catch((e) => console.error("[backup]", e)), 60_000);
