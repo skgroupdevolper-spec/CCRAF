@@ -57,6 +57,12 @@ export async function markPaid(id: number, extra: Record<string, any> = {}) {
 
   const who = paid.anonymous || !paid.showOnWall ? "Someone" : String(paid.name).split(" ")[0];
   publish("public", "donation", { who, amount: paid.amount, cause: paid.campaignTitle || "General Fund", campaignId: paid.campaignId });
+  // Everything below (alerts, emails) runs in the background so the donor sees the receipt instantly.
+  void afterPaid(paid, receiptNo).catch((e) => console.error("[afterPaid]", e));
+  return paid;
+}
+
+async function afterPaid(paid: Record<string, any>, receiptNo: string) {
   await notify({ audience: "admin", kind: "donation", title: `New donation ${inr(paid.amount)}${paid.showOnWall && paid.message ? " 💬 awaiting wall approval" : ""}`, body: `${paid.name} · ${paid.campaignTitle || "General Fund"} · ${paid.method}${paid.message ? ` · "${String(paid.message).slice(0, 80)}"` : ""}`, link: `/admin/r/donations/${paid.id}` });
 
   const receiptUrl = `${siteUrl()}/donate/receipt/${paid.token}`;
@@ -66,8 +72,7 @@ export async function markPaid(id: number, extra: Record<string, any> = {}) {
     rows: [["Donor", String(paid.name)], ["Email", String(paid.email || "-")], ["Phone", String(paid.phone || "-")], ["Amount", inr(paid.amount)], ["Cause", String(paid.campaignTitle || "General Fund")], ["Method", String(paid.method)], ["Receipt", String(receiptNo)], ...(paid.message ? [["Message", String(paid.message)] as [string, string]] : [])],
   });
   // also add donor to subscribers (ignore duplicates)
-  if (paid.email) await sql(`INSERT OR IGNORE INTO subscribers (email, name, active) VALUES (?, ?, 1)`, [paid.email, paid.name]);
-  return paid;
+  if (paid.email) await sql(`INSERT OR IGNORE INTO subscribers (email, name, active) VALUES (?, ?, 1)`, [paid.email, paid.name]).catch(() => {});
 }
 
 export { insert };

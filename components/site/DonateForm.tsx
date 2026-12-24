@@ -10,13 +10,19 @@ type Cause = { id: number; slug: string; title: string; image?: string; impactNo
 
 declare global { interface Window { Razorpay?: any } }
 
+const scripts = new Map<string, Promise<boolean>>();
 function loadScript(src: string) {
-  return new Promise<boolean>((res) => {
-    if (document.querySelector(`script[src="${src}"]`)) return res(true);
-    const s = document.createElement("script");
-    s.src = src; s.onload = () => res(true); s.onerror = () => res(false);
-    document.body.appendChild(s);
-  });
+  if (typeof window !== "undefined" && (window as any).Razorpay && src.includes("razorpay")) return Promise.resolve(true);
+  let p = scripts.get(src);
+  if (!p) {
+    p = new Promise<boolean>((res) => {
+      const s = document.createElement("script");
+      s.src = src; s.async = true; s.onload = () => res(true); s.onerror = () => { scripts.delete(src); res(false); };
+      document.body.appendChild(s);
+    });
+    scripts.set(src, p);
+  }
+  return p;
 }
 
 export default function DonateForm({ s, causes, initialCause, initialAmount }: { s: PublicSettings; causes: Cause[]; initialCause?: string; initialAmount?: number }) {
@@ -43,6 +49,15 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
 
   const finalAmount = custom ? Number(custom) : amount;
   const upiLink = `upi://pay?pa=${encodeURIComponent(p.upi.vpa)}&pn=${encodeURIComponent(p.upi.payeeName)}&am=${finalAmount}&cu=INR&tn=${encodeURIComponent("Donation " + (cause?.title || s.general.siteName)).slice(0, 80)}`;
+
+  // Warm up Razorpay while the donor types: connect early and download the checkout script in advance.
+  useEffect(() => {
+    if (step !== 2 || method !== "razorpay") return;
+    for (const h of ["https://checkout.razorpay.com", "https://api.razorpay.com"]) {
+      if (!document.querySelector(`link[rel="preconnect"][href="${h}"]`)) { const l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = "anonymous"; document.head.appendChild(l); }
+    }
+    loadScript("https://checkout.razorpay.com/v1/checkout.js");
+  }, [step, method]);
 
   useEffect(() => {
     if (method === "upi" && step === 2) QRCode.toDataURL(upiLink, { width: 260, margin: 1, color: { dark: "#111827" } }).then(setQr).catch(() => {});
@@ -75,6 +90,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
     if (!check()) return;
     setErr(""); setBusy(true);
     try {
+      const scriptReady = loadScript("https://checkout.razorpay.com/v1/checkout.js"); // in parallel with the order
       const r = await fetch("/api/donate/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, phone: f.phone.trim(), pan: f.want80G ? f.pan.replace(/\s/g, "").toUpperCase() : "", amount: finalAmount, cause: causeSlug }) });
       const o = await r.json();
       if (!r.ok) throw new Error(o.error || "Could not start payment");
@@ -83,7 +99,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
         if (v.token) return router.push(`/donate/receipt/${v.token}`);
         throw new Error(v.error || "Demo payment failed");
       }
-      const ok = await loadScript("https://checkout.razorpay.com/v1/checkout.js");
+      const ok = await scriptReady;
       if (!ok || !window.Razorpay) throw new Error("Could not load Razorpay. Check your connection.");
       const rz = new window.Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR",
