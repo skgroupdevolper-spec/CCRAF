@@ -106,6 +106,7 @@ function transport(s: S) {
   return nodemailer.createTransport({
     host: smtp.host, port: Number(smtp.port) || 587, secure: !!smtp.secure || Number(smtp.port) === 465,
     auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000, // a slow mail server never blocks the site
   });
 }
 

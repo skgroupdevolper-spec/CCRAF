@@ -27,6 +27,12 @@ const nextConfig: NextConfig = {
       r("/advocacy-training-research", "/blog/advocacy-training-research"), r("/community-resilience-livelihoods", "/blog/community-resilience-livelihoods"),
       r("/youth-life-skills-education", "/blog/youth-life-skills-education"), r("/womens-empowerment-gender-justice", "/blog/womens-empowerment-gender-justice"),
       r("/mental-health-psychosocial-support", "/blog/mental-health-psychosocial-support"),
+      // other old WordPress address patterns
+      r("/feed", "/blog"), r("/feed/:x*", "/blog"), r("/comments/feed", "/blog"),
+      r("/category/:x*", "/blog"), r("/tag/:x*", "/blog"), r("/author/:x*", "/about-us"),
+      r("/product-category/:x*", "/causes"), r("/shop", "/causes"), r("/cart", "/donate"), r("/checkout", "/donate"), r("/my-account", "/donate"),
+      r("/our-team-2", "/our-team"), r("/home", "/"), r("/index.php", "/"),
+      r("/newsletter-2", "/newsletter"), r("/media-2", "/media"), r("/blog-2", "/blog"), r("/donate-2", "/donate"),
     ];
   },
   async headers() {

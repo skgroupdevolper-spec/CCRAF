@@ -1,0 +1,29 @@
+import "server-only";
+// After each start (every deploy starts with an empty image cache) the server visits its own pages and
+// prepares every resized image one at a time, so real visitors never wait for a first-time resize.
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function warmUp() {
+  const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
+  const get = (u: string, ms = 60000) => fetch(base + u, { signal: AbortSignal.timeout(ms), headers: { "x-warmup": "1", "Accept": "image/webp,text/html,*/*" } });
+  let pages: string[] = ["/"];
+  try {
+    const xml = await (await get("/sitemap.xml")).text();
+    pages = [...new Set(["/", ...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname)])];
+  } catch {}
+  const images = new Set<string>();
+  for (const p of pages) {
+    try {
+      const html = await (await get(p, 30000)).text();
+      for (const m of html.matchAll(/\/_next\/image\?url=[^"'\s,]+?&amp;w=\d+&amp;q=\d+/g)) images.add(m[0].replace(/&amp;/g, "&"));
+      for (const m of html.matchAll(/\/api\/pdf-cover\?f=[^"'\s]+/g)) images.add(m[0].replace(/&amp;/g, "&"));
+    } catch {}
+    await sleep(200);
+  }
+  let done = 0;
+  for (const u of images) {
+    try { const r = await get(u); await r.arrayBuffer(); done++; } catch {}
+    await sleep(150); // gentle: never competes with real visitors
+  }
+  console.log(`[warmup] ${pages.length} pages, ${done}/${images.size} images ready`);
+}

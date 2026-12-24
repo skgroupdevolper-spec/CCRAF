@@ -15,7 +15,7 @@ async function resolveChannel(input: string): Promise<string> {
   if (!input) return DEFAULT_CHANNEL;
   try {
     const url = input.startsWith("http") ? input : `https://www.youtube.com/${input.startsWith("@") ? input : "@" + input}`;
-    const h = await (await fetch(url, { headers: { "Accept-Language": "en" }, cache: "no-store" })).text();
+    const h = await (await fetch(url, { headers: { "Accept-Language": "en" }, cache: "no-store", signal: AbortSignal.timeout(6000) })).text();
     return (h.match(/"channelId":"(UC[\w-]{22})"/) || h.match(/channel\/(UC[\w-]{22})/) || [])[1] || DEFAULT_CHANNEL;
   } catch { return DEFAULT_CHANNEL; }
 }
@@ -31,7 +31,7 @@ export async function fetchYouTube(limit = 15): Promise<{ videos: YtVideo[]; cha
   let videos: YtVideo[] = hit && Date.now() - hit.at < 30 * 60_000 ? hit.videos : [];
   if (!videos.length) {
     try {
-      const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, { cache: "no-store" })).text();
+      const xml = await (await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, { cache: "no-store", signal: AbortSignal.timeout(6000) })).text();
       videos = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
         id: (e.match(/<yt:videoId>([\w-]{11})<\/yt:videoId>/) || [])[1] || "",
         title: dec((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ""),

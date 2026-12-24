@@ -14,6 +14,7 @@ export async function razorpayCreateOrder(amountINR: number, receipt: string, no
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64") },
     body: JSON.stringify({ amount: Math.round(amountINR * 100), currency: "INR", receipt, notes }),
+    signal: AbortSignal.timeout(15000),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json?.error?.description || "Razorpay order failed");

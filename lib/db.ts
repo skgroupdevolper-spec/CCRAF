@@ -53,6 +53,9 @@ export async function db(): Promise<Client> {
   const c = client();
   if (!g.__dbReady) {
     g.__dbReady = (async () => {
+      if ((process.env.DATABASE_URL || "file:").startsWith("file:")) {
+        for (const pragma of ["PRAGMA journal_mode = WAL", "PRAGMA busy_timeout = 8000", "PRAGMA synchronous = NORMAL"]) await c.execute(pragma).catch(() => {});
+      }
       await migrate(c);
       const { seedIfEmpty } = await import("./seed");
       await seedIfEmpty(c);

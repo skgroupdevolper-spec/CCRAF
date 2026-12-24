@@ -47,7 +47,7 @@ export default async function RenderSections({ sections, query = {}, page = "" }
     <>
       {list.map((s, i) => (
         <SectionShell key={i} s={s}>
-          <Section s={s} q={query} page={page} />
+          <SafeSection s={s} q={query} page={page} />
         </SectionShell>
       ))}
     </>
@@ -86,6 +86,12 @@ function Divider({ kind }: { kind: string }) {
   return <svg aria-hidden className="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-bg pointer-events-none" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor"><path d={d} /></svg>;
 }
 
+
+// If one section fails (bad data, a service down), it is skipped and logged — the rest of the page still loads.
+async function SafeSection(props: { s: Sec; q: Query; page?: string }) {
+  try { return await Section(props); }
+  catch (e) { console.error(`[section ${props.s?.type}]`, e); return null; }
+}
 
 async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string }) {
   const p = s.props || {};

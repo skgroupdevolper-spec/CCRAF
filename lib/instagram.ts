@@ -13,7 +13,7 @@ async function maybeRefresh(token: string, refreshedAt: string) {
   const age = Date.now() - (refreshedAt ? new Date(refreshedAt).getTime() : 0);
   if (age < 20 * 864e5) return token;
   try {
-    const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`, { cache: "no-store" });
+    const r = await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`, { cache: "no-store", signal: AbortSignal.timeout(6000) });
     const j = await r.json();
     if (r.ok && j.access_token) {
       await saveSettings({ instagram: { accessToken: j.access_token, refreshedAt: new Date().toISOString() } });
@@ -31,7 +31,7 @@ export async function fetchInstagram(force = false): Promise<{ posts: IgPost[]; 
   if (!force && g.__ig && g.__ig.token === token && Date.now() - g.__ig.at < ttl) return { posts: g.__ig.posts, source: "api" };
   token = await maybeRefresh(token, s.instagram.refreshedAt);
   try {
-    const r = await fetch(`https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=24&access_token=${encodeURIComponent(token)}`, { cache: "no-store" });
+    const r = await fetch(`https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=24&access_token=${encodeURIComponent(token)}`, { cache: "no-store", signal: AbortSignal.timeout(6000) });
     const j = await r.json();
     if (!r.ok) throw new Error(j?.error?.message || "Instagram API error");
     const posts = (j.data || []) as IgPost[];
