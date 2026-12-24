@@ -11,6 +11,8 @@ import { getSettings } from "@/lib/settings";
 import { activeAnnouncements } from "@/lib/queries";
 import { safeHtml, youtubeEmbed, fmtDate, cx, timeAgo } from "@/lib/utils";
 import ReelSlider from "../site/ReelSlider";
+import PartnerShowcase from "../site/PartnerShowcase";
+import TestimonialCards from "../site/TestimonialCards";
 import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, Pic, img } from "../site/Cards";
 import Icon from "../Icon";
 import Counter from "./Counter";
@@ -32,13 +34,13 @@ const WIDTH: Record<string, string> = { normal: "container-x", narrow: "containe
 const OVERLAY: Record<string, string> = { light: "bg-white/70", dark: "bg-black/55", brand: "bg-gradient-brand opacity-80" };
 const FULL_BLEED = ["hero", "slider", "whatsNew", "spacer", "cta", "pageBanner", "parallax"];
 
-export default async function RenderSections({ sections, query = {} }: { sections: Sec[]; query?: Query }) {
+export default async function RenderSections({ sections, query = {}, page = "" }: { sections: Sec[]; query?: Query; page?: string }) {
   const list = (sections || []).filter((s) => s && !s.props?.hidden);
   return (
     <>
       {list.map((s, i) => (
         <SectionShell key={i} s={s}>
-          <Section s={s} q={query} />
+          <Section s={s} q={query} page={page} />
         </SectionShell>
       ))}
     </>
@@ -77,9 +79,8 @@ function Divider({ kind }: { kind: string }) {
   return <svg aria-hidden className="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-bg pointer-events-none" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor"><path d={d} /></svg>;
 }
 
-const personInitials = (n: string) => n.replace(/^(Dr\.?|Prof\.?|Sh\.?|Shri|Smt\.?|Shrimati|Ms\.?|Mrs\.?|Mr\.?|Er\.?)\s+/i, "").replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-Za-z\u0900-\u097F]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "★";
 
-async function Section({ s, q }: { s: Sec; q: Query }) {
+async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string }) {
   const p = s.props || {};
   const light = ["primary", "secondary", "accent", "gradient", "dark"].includes(p.bg) || !!p.bgImage;
   switch (s.type) {
@@ -262,42 +263,24 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="text-ink"><Carousel>
-            {rows.map((t, i) => (
-              <figure key={t.id} className="glow p-7 relative text-ink h-full flex flex-col" >
-                <QuoteIcon className="absolute top-5 right-5 text-primary/15" size={56} />
-                <blockquote className="text-[1.05rem] leading-relaxed pr-8 flex-1">{t.quote}</blockquote>
-                <figcaption className="mt-6 pt-5 border-t border-black/5 flex items-center gap-3">
-                  <span className="shrink-0 w-14 h-14 rounded-full p-[3px] bg-gradient-brand shadow-md">
-                    {t.photo ? <Img src={t.photo} alt="" sizes="112px" maxW={640} className="w-full h-full rounded-full object-cover bg-white" />
-                      : t.icon ? <span className="w-full h-full rounded-full bg-white grid place-items-center text-primary"><Icon name={t.icon} size={24} /></span>
-                      : <span className="w-full h-full rounded-full bg-white grid place-items-center font-head font-extrabold text-lg"><span className="text-gradient">{personInitials(String(t.name))}</span></span>}
-                  </span>
-                  <span className="min-w-0"><b className="block leading-tight">{t.name}</b><span className="block text-sm text-muted leading-snug mt-0.5">{t.role}</span></span>
-                </figcaption>
-              </figure>
-            ))}
-          </Carousel></div>
+          <TestimonialCards items={rows.map((t) => ({ id: t.id, name: String(t.name || ""), role: t.role || "", quote: String(t.quote || ""), photo: t.photo || "", icon: t.icon || "" }))} />
         </>
       );
     }
     case "partners": {
-      const approved = (await sql(`SELECT organization, photo, details FROM applications WHERE kind = 'partner' AND published = 1 ORDER BY id DESC`)).map((a: any) => {
-        let url = ""; try { url = JSON.parse(a.details || "{}")["Website / Social Media Link"] || ""; } catch {}
-        return { id: "a" + a.organization, name: a.organization, logo: a.photo, url };
+      // Only public organisation details are shown — never contact names, phone numbers or emails.
+      const approved = (await sql(`SELECT id, organization, photo, details FROM applications WHERE kind = 'partner' AND published = 1 ORDER BY id DESC`)).map((a: any) => {
+        let d: any = {}; try { d = JSON.parse(a.details || "{}"); } catch {}
+        const areas = d["You may select more than one"] || d.interests;
+        return { id: "app" + a.id, name: String(a.organization || ""), logo: a.photo || "", url: d["Website / Social Media Link"] || d.website || "",
+          category: d["Type of Organization"] || d.orgType || "", areas: Array.isArray(areas) ? areas : typeof areas === "string" && areas ? areas.split(/,\s*/) : [] };
       });
-      const rows = [...(await all("partners")), ...approved];
+      const rows = [...(await all("partners")).map((r) => ({ id: "p" + r.id, name: String(r.name || ""), logo: r.logo || "", url: r.url || "", category: r.category || "", since: r.since ? String(r.since) : "", about: r.about || "", areas: String(r.areas || "").split(",").map((x: string) => x.trim()).filter(Boolean) })), ...approved].filter((r) => r.name);
+      const onPartnerPage = page === "join-as-a-partner" || page === "partners";
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {rows.map((r) => (
-              <a key={r.id} href={r.url || undefined} target="_blank" rel="noreferrer" className="glow min-h-36 flex flex-col items-center justify-center gap-2 p-5 text-center reveal tilt text-ink">
-                {r.logo ? <Img src={r.logo} alt={r.name} sizes="256px" maxW={828} className="max-h-20 max-w-full object-contain" /> : <span className="w-14 h-14 rounded-2xl bg-gradient-brand text-white grid place-items-center font-head font-bold text-xl">{String(r.name).charAt(0)}</span>}
-                <span className="text-sm font-semibold">{r.name}</span>
-              </a>
-            ))}
-          </div>
+          <PartnerShowcase partners={rows} showJoin={page !== "join-as-a-partner"} showAll={!onPartnerPage} />
         </>
       );
     }

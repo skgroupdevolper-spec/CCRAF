@@ -24,7 +24,7 @@ export default async function CmsPage({ params, searchParams }: P) {
     <>
       {page.customCss ? <style dangerouslySetInnerHTML={{ __html: page.customCss }} /> : null}
       {page.showBanner !== false && <PageBanner title={page.title} subtitle={page.subtitle} image={page.bannerImage} crumbs={[{ label: page.title }]} />}
-      <RenderSections sections={page.sections || []} query={await searchParams} />
+      <RenderSections sections={page.sections || []} query={await searchParams} page={page.slug} />
     </>
   );
 }

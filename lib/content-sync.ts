@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 11;
+const VERSION = 12;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -146,6 +146,16 @@ async function syncContentInner(db: Client) {
       if (pg.slug === "media" && !secs.some((x) => x?.type === "youtube")) { secs.unshift({ id: "yt" + Date.now(), type: "youtube", props: { eyebrow: "YouTube", title: "Videos", subtitle: "Watch our sessions, campaigns and community stories.", limit: 15 } }); changed = true; }
       if (changed) await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(secs), pg.id]);
     }
+  }
+  if (current < 12) {
+    const P: [string, string, string, string][] = [
+      ["desire", "Foundation / Trust", "Desire Foundation is a non-profit that works with children and communities on education, health and well-being.", "Child well-being, Education, Community outreach"],
+      ["national health mission", "Government", "The National Health Mission is the Government of India's flagship programme for accessible, affordable and quality health care, including adolescent and mental health.", "Mental health, Adolescent health, Awareness"],
+      ["rajasthan education", "Government", "The Department of School Education, Government of Rajasthan, runs the state's government schools and student-welfare programmes.", "School programmes, Life skills, Student well-being"],
+      ["wcd", "Government", "The Women & Child Development Department, Government of Rajasthan, leads programmes for the safety, nutrition and empowerment of women and children.", "Women empowerment, Child protection, Gender equity"],
+    ];
+    for (const [match, category, about, areas] of P)
+      await q(`UPDATE partners SET category = COALESCE(NULLIF(category, ''), ?), about = COALESCE(NULLIF(about, ''), ?), areas = COALESCE(NULLIF(areas, ''), ?) WHERE lower(name) LIKE ?`, [category, about, areas, `%${match}%`]);
   }
   if (current < 10) await dedupe(q);
   if (current < 8) {
