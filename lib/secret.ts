@@ -9,7 +9,7 @@ export function authSecret(): Uint8Array {
   if (cached) return cached;
   let s = process.env.AUTH_SECRET || "";
   if (!s || s.startsWith("change-me")) {
-    const dir = path.resolve(process.env.DATA_DIR || (process.env.VERCEL ? "/tmp" : "./data"));
+    const dir = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR || (process.env.VERCEL ? "/tmp" : "./data"));
     const file = path.join(dir, ".auth-secret");
     try { s = fs.readFileSync(file, "utf8").trim(); } catch {}
     if (s.length < 32) {

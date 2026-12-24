@@ -4,7 +4,7 @@ import { MIME } from "@/lib/storage";
 
 // After the move from WordPress, the old media library (wp-content/uploads) is kept in WP_UPLOADS_DIR,
 // so every old image / PDF link (https://ccraf.com/wp-content/uploads/…) keeps working on the new site.
-const ROOT = path.resolve(process.env.WP_UPLOADS_DIR || "./data/wp-uploads");
+const ROOT = path.resolve(/*turbopackIgnore: true*/ process.env.WP_UPLOADS_DIR || "./data/wp-uploads");
 
 export async function GET(_: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path;
