@@ -10,3 +10,6 @@ data/uploads/*
 *.log
 next-env.d.ts
 .DS_Store
+
+# private runtime data
+/data/
