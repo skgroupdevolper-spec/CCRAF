@@ -61,15 +61,15 @@ export default function Publications({ rows, showFilters = true }: { rows: Row[]
               <article key={r.id} className="card overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-xl transition">
                 <button type="button" onClick={() => r.fileUrl && setOpen(r)} className="relative block text-left group" aria-label={`Open ${r.title}`}>
                   {(() => {
-                    const photo = r.cover ? <Img src={r.cover} alt={r.title} sizes="(max-width: 640px) 100vw, 33vw" className="w-full h-full object-contain" /> : (
-                      <span className="w-[62%] aspect-[3/4] bg-white rounded-lg shadow-lg border border-black/5 p-4 flex flex-col items-center justify-center gap-2 text-secondary">
+                    const photo = r.cover ? <Img src={r.cover} alt={r.title} sizes="(max-width: 640px) 100vw, 33vw" className="block w-full h-auto" /> : (
+                      <span className="mx-auto my-6 w-[62%] aspect-[3/4] bg-white rounded-lg shadow-lg border border-black/5 p-4 flex flex-col items-center justify-center gap-2 text-secondary">
                         <I size={34} /><b className="font-head text-ink text-sm text-center leading-tight">{r.title}</b><span className="text-[10px] uppercase tracking-wider text-muted">{isPdf ? "PDF" : r.kind}</span>
                       </span>
                     );
                     return (
-                      <div className="aspect-[4/5] p-5 grid place-items-center overflow-hidden bg-[linear-gradient(135deg,color-mix(in_srgb,var(--c-primary)_9%,#fff),color-mix(in_srgb,var(--c-highlight)_9%,#fff))]">
+                      <div className="overflow-hidden">
                         {/* A PDF always shows its own first page as the cover */}
-                        {isPdf ? <PdfCover src={r.fileUrl!} alt={r.title} fallback={photo} className="group-hover:scale-[1.03] transition duration-500" /> : photo}
+                        {isPdf ? <PdfCover src={r.fileUrl!} alt={r.title} fallback={photo} className="" /> : photo}
                       </div>
                     );
                   })()}

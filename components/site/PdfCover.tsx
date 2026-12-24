@@ -9,11 +9,11 @@ export default function PdfCover({ src, alt, fallback, className = "" }: { src: 
   const [state, setState] = useState<"loading" | "ok" | "fail">("loading");
   if (state === "fail" && fallback) return <>{fallback}</>;
   return (
-    <div className={"relative w-full h-full grid place-items-center " + className}>
-      {state === "loading" && <span className="absolute w-[62%] aspect-[3/4] rounded-md bg-white/80 shadow animate-pulse" aria-hidden />}
+    <div className={"relative w-full " + className}>
+      {state === "loading" && <span className="block w-full aspect-[1/1.414] bg-black/5 animate-pulse" aria-hidden />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={pdfCoverUrl(src)} alt={alt} loading="lazy" decoding="async" onLoad={() => setState("ok")} onError={() => setState("fail")}
-        className={"relative max-w-full max-h-full object-contain shadow-[0_10px_30px_-12px_rgba(0,0,0,.35)] rounded-sm bg-white transition-opacity duration-300 " + (state === "ok" ? "opacity-100" : "opacity-0")} />
+        className={"block w-full h-auto bg-white transition-opacity duration-300 " + (state === "ok" ? "opacity-100" : "absolute inset-0 opacity-0")} />
     </div>
   );
 }
