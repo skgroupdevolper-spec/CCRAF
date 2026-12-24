@@ -32,7 +32,7 @@ export default async function Page({ params }: P) {
 
       <section className="container-x py-12 md:py-16 grid lg:grid-cols-[minmax(0,1fr)_360px] gap-10 items-start">
         <article className="stick min-w-0">
-          <div className="glow p-3"><div className="rounded-[22px] overflow-hidden"><Pic src={e.image} alt={e.title} ratio="aspect-[16/10]" sizes="(max-width: 1024px) 100vw, 900px" hover={false} priority /></div></div>
+          <div className="glow p-3"><div className="rounded-[22px] overflow-hidden"><Pic src={e.image} alt={e.title} ratio="auto" sizes="(max-width: 1024px) 100vw, 900px" hover={false} priority /></div></div>
 
           <div className="mt-10">
             <span className="eyebrow-pill">{e.kind === "project" ? "About the project" : "About the event"}</span>

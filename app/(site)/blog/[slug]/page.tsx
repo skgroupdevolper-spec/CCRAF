@@ -21,7 +21,7 @@ export default async function Page({ params }: P) {
     <>
       <PageBanner title={p.title} subtitle={`${p.category || ""} · ${fmtDate(p.publishedAt)} · ${p.author || ""}`} image={p.cover} crumbs={[{ label: "Blog", href: "/blog" }, { label: p.category || "Story" }]} />
       <article className="container-x py-12 max-w-3xl">
-        <div className="rounded-theme overflow-hidden shadow-xl mb-10"><Pic src={p.cover} alt={p.title} ratio="aspect-video" sizes="(max-width: 1024px) 100vw, 900px" hover={false} priority /></div>
+        <div className="rounded-theme overflow-hidden shadow-xl mb-10"><Pic src={p.cover} alt={p.title} ratio="auto" sizes="(max-width: 1024px) 100vw, 900px" hover={false} priority /></div>
         <div className="prose-c" dangerouslySetInnerHTML={{ __html: safeHtml(p.content) }} />
         <div className="flex flex-wrap items-center gap-2 mt-10 pt-6 border-t border-black/10">
           {(p.tags || []).map((t: string) => <span key={t} className="px-3 py-1 rounded-full bg-primary/10 text-primary text-sm">#{t}</span>)}

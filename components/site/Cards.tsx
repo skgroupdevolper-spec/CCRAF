@@ -7,19 +7,19 @@ import { inr, fmtDate, cx } from "@/lib/utils";
 const FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='#fdba74'/><stop offset='1' stop-color='#f0abfc'/></linearGradient></defs><rect width='400' height='300' fill='url(#g)'/></svg>`);
 export const img = (u?: string) => u || FALLBACK;
 
-/** Shows the WHOLE image in its own shape — the frame fits the image exactly: never cropped,
- *  no empty or coloured bands on any side, no blur. `maxH` caps the height (e.g. team photos) and
- *  the frame shrinks with it. Any image size or shape can be uploaded. */
-export function Pic({ src, alt = "", className = "", hover = true, priority = false, zoom = true, maxH, sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean; zoom?: boolean; maxH?: string; sizes?: string }) {
+/** Image box. Cards, galleries and team photos: every box has the same height (4:3) and the WHOLE image
+ *  is shown inside on plain white — never cropped, no blur, no colour. ratio="auto" (heroes, banners,
+ *  side-by-side sections) lets the frame take the image's own shape instead. */
+export function Pic({ src, alt = "", className = "", ratio, hover = true, priority = false, zoom = true, sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean; zoom?: boolean; maxH?: string; sizes?: string }) {
   const u = img(src);
-  if (maxH) return (
-    <div className={cx("inline-block max-w-full overflow-hidden align-top", className)}>
-      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className="block w-auto h-auto max-w-full" style={{ maxHeight: maxH }} />
+  if (ratio === "auto") return (
+    <div className={cx("pic relative overflow-hidden", className)}>
+      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("block w-full h-auto", hover && "group-hover:scale-[1.03] transition duration-700")} />
     </div>
   );
   return (
-    <div className={cx("pic relative overflow-hidden", className)}>
-      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("block w-full h-auto text-transparent", hover && "group-hover:scale-[1.03] transition duration-700")} />
+    <div className={cx("pic relative overflow-hidden aspect-[4/3] bg-white", className)}>
+      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("absolute inset-0 w-full h-full object-contain text-transparent", hover && "group-hover:scale-[1.03] transition duration-700")} />
     </div>
   );
 }

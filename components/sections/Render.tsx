@@ -311,9 +311,9 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="columns-2 md:columns-4 gap-4 [&>*]:mb-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {rows.filter((r) => r.kind === "image").map((r) => (
-              <figure key={r.id} className="break-inside-avoid rounded-theme overflow-hidden reveal group bg-white shadow-sm cursor-zoom-in"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" /></figure>
+              <figure key={r.id} className="rounded-theme overflow-hidden reveal group bg-white shadow-sm cursor-zoom-in"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" /></figure>
             ))}
           </div>
         </>
@@ -436,8 +436,8 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
           )}
           {p.showPhotos !== false && images.length > 0 && (
             <div><h2 className="mb-6">Photo gallery</h2>
-              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [&>*]:mb-4">
-                {images.map((r) => <figure key={r.id} className="break-inside-avoid rounded-theme overflow-hidden group relative reveal bg-white shadow-sm cursor-zoom-in flex flex-col"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" />{r.title && <figcaption className="px-3 py-2.5 text-sm text-muted leading-snug" title={r.title}><span className="line-clamp-2">{r.title}</span></figcaption>}</figure>)}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {images.map((r) => <figure key={r.id} className="rounded-theme overflow-hidden group relative reveal bg-white shadow-sm cursor-zoom-in flex flex-col"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" />{r.title && <figcaption className="px-3 py-2.5 text-sm text-muted leading-snug" title={r.title}><span className="line-clamp-2">{r.title}</span></figcaption>}</figure>)}
               </div>
             </div>
           )}
@@ -647,8 +647,8 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 text-ink">
               {rows.map((m: any, i: number) => (
                 <div key={i} className="glow p-4 text-center reveal">
-                  <div className="inline-block max-w-full rounded-2xl p-[3px]" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }}>
-                    {m.photo ? <Pic src={m.photo} alt={m.name} sizes="200px" maxH="130px" className="rounded-[13px] block" hover={false} />
+                  <div className="rounded-2xl p-[3px]" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }}>
+                    {m.photo ? <Pic src={m.photo} alt={m.name} sizes="200px" className="rounded-[13px]" hover={false} />
                       : <span className="aspect-[4/3] rounded-[13px] bg-surface grid place-items-center text-3xl font-head font-bold" style={{ color: colors[i % 4] }}>{String(m.name).trim().charAt(0).toUpperCase()}</span>}
                   </div>
                   <b className="block mt-3 text-[15px] leading-tight">{m.name}</b>
@@ -876,8 +876,8 @@ export function TeamGrid({ rows }: { rows: any[] }) {
           <div className="flip-inner">
             <div className="flip-face glow p-3 sm:p-6 flex flex-col items-center justify-center text-center overflow-hidden">
               <div className="absolute inset-x-0 top-0 h-16 sm:h-24 opacity-90" style={{ background: grads[i % 5] }} />
-              <div className="relative max-w-full rounded-2xl p-1 shadow-xl" style={{ background: grads[i % 5] }}>
-                {m.photo ? <Pic src={m.photo} alt={m.name} sizes="240px" maxH="clamp(110px, 22vw, 170px)" className="rounded-xl bg-white block" hover={false} />
+              <div className="relative w-full max-w-[220px] rounded-2xl p-1 shadow-xl" style={{ background: grads[i % 5] }}>
+                {m.photo ? <Pic src={m.photo} alt={m.name} sizes="240px" className="rounded-xl" hover={false} />
                   : <span className="aspect-[4/3] rounded-xl bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
               </div>
               <h3 className="mt-3 sm:mt-4 text-[15px] sm:text-lg leading-tight">{m.name}</h3>
