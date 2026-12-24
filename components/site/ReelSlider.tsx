@@ -30,8 +30,9 @@ export default function ReelSlider({ reels }: { reels: Reel[] }) {
             <div className="relative aspect-[9/16] rounded-[26px] overflow-hidden bg-black shadow-[0_20px_40px_-22px_rgba(0,0,0,.6)] ring-1 ring-black/5">
               {r.embed ? (
                 // Instagram embed: header is shifted out of view so the reel fills the tall card
+                // Instagram shows reels inside a 4:5 frame with black side bars; zooming by 16/9 ÷ 5/4 makes the video fill the 9:16 card exactly
                 <iframe src={`https://www.instagram.com/${r.embed}/embed/`} title="Instagram reel" loading="lazy" scrolling="no"
-                  className="absolute left-0 w-full border-0 bg-white" style={{ top: -56, height: "calc(100% + 56px + 190px)" }} allow="autoplay; encrypted-media; picture-in-picture" />
+                  className="absolute left-0 top-0 w-full border-0 bg-black origin-top" style={{ height: 1400, transform: "translateY(calc(-54px * 1.4222)) scale(1.4222)" }} allow="autoplay; encrypted-media; picture-in-picture" />
               ) : playing === r.key && r.video ? (
                 <video src={r.video} poster={r.image} autoPlay controls playsInline className="absolute inset-0 w-full h-full object-cover" />
               ) : (
