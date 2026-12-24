@@ -27,6 +27,9 @@ function localFile(f: string): string | null {
 async function render(file: string): Promise<Buffer> {
   const { createCanvas } = await import("@napi-rs/canvas");
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  // load the worker in-process (and make sure the build includes it)
+  const g = globalThis as unknown as { pdfjsWorker?: unknown };
+  if (!g.pdfjsWorker) g.pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
   const data = new Uint8Array(await fs.readFile(file));
   const assets = path.join(/*turbopackIgnore: true*/ process.cwd(), "node_modules/pdfjs-dist");
   const doc = await pdfjs.getDocument({ data, isEvalSupported: false, useSystemFonts: true, disableFontFace: true, verbosity: 0,
