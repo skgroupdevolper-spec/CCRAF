@@ -49,12 +49,33 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
   }, [method, step, upiLink]);
 
   const set = (k: string, v: any) => setF((x) => ({ ...x, [k]: v }));
-  const valid = f.name.trim().length > 1 && /\S+@\S+\.\S+/.test(f.email) && /^[0-9+\s-]{10,15}$/.test(f.phone) && (!f.want80G || (/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(f.pan.toUpperCase()) && f.address.trim().length > 3));
+  // Field-by-field checks: the button always works; if something is missing, that field turns red with a clear message.
+  const digits = f.phone.replace(/\D/g, "");
+  const errors: Record<string, string> = {};
+  if (f.name.trim().length < 2) errors.name = "Please enter your full name";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) errors.email = "Please enter a valid email, e.g. name@gmail.com";
+  if (digits.length < 10 || digits.length > 13) errors.phone = "Please enter a 10-digit mobile number";
+  if (f.want80G && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(f.pan.replace(/\s/g, "").toUpperCase())) errors.pan = "PAN should be 10 characters like ABCDE1234F (or untick 80G receipt)";
+  if (f.want80G && f.address.trim().length < 4) errors.address = "Address is needed for the 80G receipt";
+  const valid = Object.keys(errors).length === 0;
+  const [tried, setTried] = useState(false);
+  const bad = (k: string) => tried && errors[k];
+  const fieldCls = (k: string) => cx("input", bad(k) && "!border-red-500 ring-2 ring-red-200");
+  const Err = ({ k }: { k: string }) => (bad(k) ? <p className="text-xs text-red-600 mt-1 font-medium">{errors[k]}</p> : null);
+  function check() {
+    if (valid) return true;
+    setTried(true);
+    const first = ["name", "email", "phone", "pan", "address"].find((k) => errors[k]);
+    const el = first ? (document.querySelector(`[data-field="${first}"]`) as HTMLInputElement | null) : null;
+    el?.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => el?.focus(), 350);
+    return false;
+  }
 
   async function payOnline() {
+    if (!check()) return;
     setErr(""); setBusy(true);
     try {
-      const r = await fetch("/api/donate/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, pan: f.want80G ? f.pan.toUpperCase() : "", amount: finalAmount, cause: causeSlug }) });
+      const r = await fetch("/api/donate/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, phone: f.phone.trim(), pan: f.want80G ? f.pan.replace(/\s/g, "").toUpperCase() : "", amount: finalAmount, cause: causeSlug }) });
       const o = await r.json();
       if (!r.ok) throw new Error(o.error || "Could not start payment");
       if (o.demo) {
@@ -158,15 +179,15 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
         <div className="page-enter">
           <button onClick={() => setStep(1)} className="text-sm text-muted flex items-center gap-1 mb-4"><ArrowLeft size={14} /> ₹{finalAmount.toLocaleString("en-IN")} · {cause?.title || "General Fund"} (change)</button>
           <div className="grid sm:grid-cols-2 gap-3">
-            <div className="sm:col-span-2"><label className="label">Full name *</label><input className="input" value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" /></div>
-            <div><label className="label">Email *</label><input type="email" className="input" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" /></div>
-            <div><label className="label">Mobile *</label><input type="tel" className="input" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" placeholder="10-digit mobile" /></div>
+            <div className="sm:col-span-2"><label className="label">Full name *</label><input data-field="name" className={fieldCls("name")} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" /><Err k="name" /></div>
+            <div><label className="label">Email *</label><input data-field="email" type="email" className={fieldCls("email")} value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" /><Err k="email" /></div>
+            <div><label className="label">Mobile *</label><input data-field="phone" type="tel" inputMode="tel" className={fieldCls("phone")} value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" placeholder="10-digit mobile" /><Err k="phone" /></div>
           </div>
           <label className="flex items-center gap-2 mt-4 text-[15px] cursor-pointer"><input type="checkbox" checked={f.want80G} onChange={(e) => set("want80G", e.target.checked)} className="w-4 h-4 accent-[var(--c-primary)]" /> I want an 80G tax-exemption receipt</label>
           {f.want80G && (
             <div className="grid sm:grid-cols-2 gap-3 mt-3 page-enter">
-              <div><label className="label">PAN *</label><input className="input uppercase" maxLength={10} value={f.pan} onChange={(e) => set("pan", e.target.value.toUpperCase())} placeholder="ABCDE1234F" /></div>
-              <div><label className="label">Address *</label><input className="input" value={f.address} onChange={(e) => set("address", e.target.value)} /></div>
+              <div><label className="label">PAN *</label><input data-field="pan" className={cx(fieldCls("pan"), "uppercase")} maxLength={10} value={f.pan} onChange={(e) => set("pan", e.target.value.replace(/\s/g, "").toUpperCase())} placeholder="ABCDE1234F" /><Err k="pan" /></div>
+              <div><label className="label">Address *</label><input data-field="address" className={fieldCls("address")} value={f.address} onChange={(e) => set("address", e.target.value)} autoComplete="street-address" /><Err k="address" /></div>
             </div>
           )}
           <label className="label mt-4">Leave a message of support (optional)</label>
@@ -186,7 +207,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
           {method === "razorpay" && (
             <div className="mt-5">
               {p.demoMode && !p.razorpay.keyId && <p className="text-xs p-3 rounded-xl bg-amber-50 text-amber-800 mb-3">Demo mode: Razorpay keys aren&apos;t set yet, so payments are simulated. Add keys in Admin → Settings → Payments.</p>}
-              <button disabled={!valid || busy} onClick={payOnline} className="btn btn-primary w-full !py-4 text-base disabled:opacity-50">
+              <button disabled={busy} onClick={payOnline} className="btn btn-primary w-full !py-4 text-base disabled:opacity-50">
                 {busy ? <Loader2 className="animate-spin" size={18} /> : <Heart size={18} fill="currentColor" />} Donate ₹{finalAmount.toLocaleString("en-IN")} securely
               </button>
               <p className="text-xs text-center text-muted mt-2">UPI · GPay · PhonePe · Paytm · Cards · Netbanking · Wallets</p>
@@ -201,7 +222,7 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
                 <button type="button" onClick={() => copy(p.upi.vpa)} className="w-full flex justify-between items-center px-4 py-3 rounded-xl bg-black/5 font-mono text-sm">{p.upi.vpa} <Copy size={15} /></button>
                 <a href={upiLink} className="btn btn-secondary w-full lg:hidden"><Smartphone size={16} /> Pay with UPI app</a>
                 <input className="input" placeholder="UPI transaction ID / UTR (after paying)" value={utr} onChange={(e) => setUtr(e.target.value)} />
-                <button disabled={!valid || utr.length < 6 || busy} onClick={submitManual} className="btn btn-primary w-full disabled:opacity-50">I have paid</button>
+                <button disabled={utr.length < 6 || busy} onClick={() => check() && submitManual()} className="btn btn-primary w-full disabled:opacity-50">I have paid</button>
               </div>
             </div>
           )}
@@ -214,10 +235,10 @@ export default function DonateForm({ s, causes, initialCause, initialAmount }: {
                 ))}
               </div>
               <input className="input" placeholder="UTR / reference number (after transfer)" value={utr} onChange={(e) => setUtr(e.target.value)} />
-              <button disabled={!valid || utr.length < 6 || busy} onClick={submitManual} className="btn btn-primary w-full disabled:opacity-50">Submit transfer details</button>
+              <button disabled={utr.length < 6 || busy} onClick={() => check() && submitManual()} className="btn btn-primary w-full disabled:opacity-50">Submit transfer details</button>
             </div>
           )}
-          {!valid && (f.name || f.email) ? <p className="text-xs text-muted mt-3">Please fill name, a valid email, mobile{f.want80G ? ", PAN (ABCDE1234F) and address" : ""}.</p> : null}
+          {tried && !valid ? <p className="text-sm text-red-600 mt-3 font-medium">Please correct the field{Object.keys(errors).length > 1 ? "s" : ""} marked in red above.</p> : null}
           {err && <p className="text-sm text-red-600 mt-3">{err}</p>}
         </div>
       )}
