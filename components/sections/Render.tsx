@@ -526,7 +526,7 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
     case "contactInfo": {
       const st = await getSettings();
       const items = [
-        { i: "Phone", l: "Call us", v: st.contact.phone, h: `tel:${st.contact.phone}` },
+        { i: "Phone", l: "Call us", v: st.contact.phone, h: `tel:${String(st.contact.phone || "").replace(/[^\d+]/g, "")}` },
         { i: "Mail", l: "Email", v: st.contact.email, h: `mailto:${st.contact.email}` },
         { i: "MapPin", l: "Corporate office", v: st.contact.address },
         ...((st.contact as any).address2 ? [{ i: "Building2", l: "Field office / Centre", v: (st.contact as any).address2 }] : []),
@@ -856,7 +856,7 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
           <div className="card p-7 space-y-5 reveal">
             <h2>{p.title || "Visit us"}</h2>
             <p className="flex gap-3"><MapPin className="text-primary shrink-0" />{st.contact.address}</p>
-            <p className="flex gap-3"><Phone className="text-primary shrink-0" /><a href={`tel:${st.contact.phone}`}>{st.contact.phone}</a></p>
+            <p className="flex gap-3"><Phone className="text-primary shrink-0" /><a href={`tel:${String(st.contact.phone || "").replace(/[^\d+]/g, "")}`}>{st.contact.phone}</a></p>
             <p className="flex gap-3"><Mail className="text-primary shrink-0" /><a href={`mailto:${st.contact.email}`}>{st.contact.email}</a></p>
           </div>
           {st.contact.mapEmbed && <iframe src={st.contact.mapEmbed} className="w-full min-h-[340px] rounded-theme border-0 reveal" loading="lazy" title="map" />}

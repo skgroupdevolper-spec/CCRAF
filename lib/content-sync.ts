@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 14;
+const VERSION = 15;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -145,6 +145,18 @@ async function syncContentInner(db: Client) {
       });
       if (pg.slug === "media" && !secs.some((x) => x?.type === "youtube")) { secs.unshift({ id: "yt" + Date.now(), type: "youtube", props: { eyebrow: "YouTube", title: "Videos", subtitle: "Watch our sessions, campaigns and community stories.", limit: 15 } }); changed = true; }
       if (changed) await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(secs), pg.id]);
+    }
+  }
+  if (current < 15) {
+    // phone number changed to +91 77372 24701 — update every saved text (settings, pages, content)
+    const swaps: [string, string][] = [["+91 9799024701", "+91 77372 24701"], ["+919799024701", "+917737224701"], ["9799024701", "7737224701"], ["97990 24701", "77372 24701"], ["97990-24701", "77372-24701"], ["979 902 4701", "773 722 4701"]];
+    const tables = await q(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`);
+    for (const t of tables) {
+      const table = String(t.name);
+      if (["donations", "applications", "messages", "subscribers", "users"].includes(table)) continue; // never touch people's own records
+      const cols = (await q(`PRAGMA table_info("${table}")`)).filter((c: any) => /TEXT/i.test(String(c.type))).map((c: any) => String(c.name));
+      for (const col of cols) for (const [from, to] of swaps)
+        await q(`UPDATE "${table}" SET "${col}" = replace("${col}", ?, ?) WHERE "${col}" LIKE ?`, [from, to, `%${from}%`]);
     }
   }
   if (current < 14) {

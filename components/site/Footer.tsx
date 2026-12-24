@@ -52,7 +52,7 @@ export default function Footer({ s }: { s: PublicSettings }) {
           <h4 className="text-white font-bold mb-4">Reach us</h4>
           <ul className="space-y-3 text-[14px]">
             <li className="flex gap-2"><MapPin size={16} className="shrink-0 mt-1 text-primary" />{s.contact.address}</li>
-            <li className="flex gap-2"><Phone size={16} className="shrink-0 mt-0.5 text-primary" /><a href={`tel:${s.contact.phone}`}>{s.contact.phone}</a></li>
+            <li className="flex gap-2"><Phone size={16} className="shrink-0 mt-0.5 text-primary" /><a href={`tel:${String(s.contact.phone || "").replace(/[^\d+]/g, "")}`}>{s.contact.phone}</a></li>
             <li className="flex gap-2"><Mail size={16} className="shrink-0 mt-0.5 text-primary" /><a href={`mailto:${s.contact.email}`}>{s.contact.email}</a></li>
             {s.contact.hours && <li className="flex gap-2"><Clock size={16} className="shrink-0 mt-0.5 text-primary" />{s.contact.hours}</li>}
           </ul>

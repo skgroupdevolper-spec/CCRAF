@@ -7,7 +7,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
         <h1 style={{ fontSize: 30, margin: 0 }}>CCRAF</h1>
         <p style={{ color: "#6b6478", margin: "12px 0 22px" }}>We&apos;re refreshing the page. Please try again in a moment.</p>
         <button onClick={() => reset()} style={{ background: "linear-gradient(90deg,#f97316,#db2777)", color: "#fff", border: 0, borderRadius: 999, padding: "12px 26px", fontWeight: 700, cursor: "pointer" }}>Try again</button>
-        <p style={{ marginTop: 18 }}><a href="/" style={{ color: "#db2777" }}>Home</a> · <a href="tel:+919799024701" style={{ color: "#db2777" }}>+91 97990 24701</a></p>
+        <p style={{ marginTop: 18 }}><a href="/" style={{ color: "#db2777" }}>Home</a> · <a href="tel:+917737224701" style={{ color: "#db2777" }}>+91 77372 24701</a></p>
       </div>
     </body></html>
   );

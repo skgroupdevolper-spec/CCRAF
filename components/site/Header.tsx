@@ -37,7 +37,7 @@ export default function Header({ s }: { s: PublicSettings }) {
         <div className="hidden md:block text-white text-[13px] bg-gradient-brand">
           <div className="container-x flex items-center justify-between h-9 gap-4">
             <div className="flex items-center gap-5 opacity-95">
-              <a href={`tel:${s.contact.phone}`} className="flex items-center gap-1.5 hover:opacity-80"><Phone size={13} />{s.contact.phone}</a>
+              <a href={`tel:${String(s.contact.phone || "").replace(/[^\d+]/g, "")}`} className="flex items-center gap-1.5 hover:opacity-80"><Phone size={13} />{s.contact.phone}</a>
               <a href={`mailto:${s.contact.email}`} className="flex items-center gap-1.5 hover:opacity-80"><Mail size={13} />{s.contact.email}</a>
             </div>
             <div className="truncate font-medium">{s.header.topbarText}</div>

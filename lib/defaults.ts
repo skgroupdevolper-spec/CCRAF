@@ -14,8 +14,8 @@ export const DEFAULT_SETTINGS = {
     logoBadge: true,
   },
   contact: {
-    phone: "+91 9799024701",
-    whatsapp: "919799024701",
+    phone: "+91 77372 24701",
+    whatsapp: "917737224701",
     email: "info@ccraf.com",
     address: "507, City Corporate, Malviya Marg, C-Scheme, Jaipur-302001, Rajasthan",
     address2: "Plot No. 06, C Block, Krishna City, Madarampura, Sanganer, Jaipur-302029",
