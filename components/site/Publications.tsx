@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, FileText, Download, Eye, X, ExternalLink, BadgeCheck, Newspaper, BookOpen } from "lucide-react";
 import Img from "../Img";
+import PdfCover from "./PdfCover";
 import { cx } from "@/lib/utils";
 
 type Row = { id: number; title: string; kind: string; summary?: string; cover?: string; fileUrl?: string; date?: string };
@@ -52,25 +53,27 @@ export default function Publications({ rows, showFilters = true }: { rows: Row[]
             return (
               <article key={r.id} className="card overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-xl transition">
                 <button type="button" onClick={() => r.fileUrl && setOpen(r)} className="relative block text-left group" aria-label={`Open ${r.title}`}>
-                  {r.cover ? (
-                    <div className="aspect-[4/3] bg-[color-mix(in_srgb,var(--c-primary)_6%,#fff)] grid place-items-center overflow-hidden">
-                      <Img src={r.cover} alt={r.title} sizes="(max-width: 640px) 100vw, 33vw" className="w-full h-full object-contain" />
-                    </div>
-                  ) : (
-                    <div className="aspect-[4/3] grid place-items-center bg-[color-mix(in_srgb,var(--c-secondary)_8%,#fff)]">
-                      <span className="w-[46%] aspect-[3/4] bg-white rounded-lg shadow-lg border border-black/5 p-4 flex flex-col items-center justify-center gap-2 text-secondary">
+                  {(() => {
+                    const photo = r.cover ? <Img src={r.cover} alt={r.title} sizes="(max-width: 640px) 100vw, 33vw" className="w-full h-full object-contain" /> : (
+                      <span className="w-[62%] aspect-[3/4] bg-white rounded-lg shadow-lg border border-black/5 p-4 flex flex-col items-center justify-center gap-2 text-secondary">
                         <I size={34} /><b className="font-head text-ink text-sm text-center leading-tight">{r.title}</b><span className="text-[10px] uppercase tracking-wider text-muted">{isPdf ? "PDF" : r.kind}</span>
                       </span>
-                    </div>
-                  )}
-                  {r.fileUrl && <span className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition grid place-items-center"><span className="opacity-0 group-hover:opacity-100 transition btn btn-primary !py-2 text-sm"><Eye size={16} /> Read now</span></span>}
+                    );
+                    return (
+                      <div className="aspect-[4/5] p-5 grid place-items-center overflow-hidden bg-[linear-gradient(135deg,color-mix(in_srgb,var(--c-primary)_9%,#fff),color-mix(in_srgb,var(--c-highlight)_9%,#fff))]">
+                        {/* A PDF always shows its own first page as the cover */}
+                        {isPdf ? <PdfCover src={r.fileUrl!} alt={r.title} fallback={photo} className="group-hover:scale-[1.03] transition duration-500" /> : photo}
+                      </div>
+                    );
+                  })()}
+                  {r.fileUrl && <span className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition grid place-items-center"><span className="opacity-0 group-hover:opacity-100 transition btn btn-primary !py-2 text-sm"><Eye size={16} /> Read now</span></span>}
                 </button>
                 <div className="p-5 flex flex-col flex-1">
-                  <span className="flex items-center justify-between text-xs"><span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-secondary"><I size={14} />{r.kind}</span><span className="text-muted">{fmt(r.date)}</span></span>
-                  <h3 className="mt-2 text-lg">{r.title}</h3>
-                  {r.summary && <p className="text-muted text-[15px] mt-1.5 flex-1">{r.summary}</p>}
+                  <span className="flex items-center justify-between text-xs"><span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-secondary"><I size={14} />{r.kind}</span><span className="text-muted font-semibold">{fmt(r.date)}</span></span>
+                  {r.kind !== "Newsletter" && <h3 className="mt-2 text-lg">{r.title}</h3>}
+                  {r.kind !== "Newsletter" && r.summary && <p className="text-muted text-[15px] mt-1.5 flex-1">{r.summary}</p>}
                   {r.fileUrl ? (
-                    <div className="flex gap-2 mt-4">
+                    <div className="flex gap-2 mt-auto pt-4">
                       <button onClick={() => setOpen(r)} className="btn btn-ghost flex-1 !py-2.5 text-sm"><Eye size={16} />Read</button>
                       <a href={r.fileUrl} download target="_blank" rel="noreferrer" className="btn btn-primary flex-1 !py-2.5 text-sm"><Download size={16} />Download</a>
                     </div>
