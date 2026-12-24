@@ -44,21 +44,25 @@ export function WordRotator({ words, className }: { words: string[]; className?:
   );
 }
 
-/** Crossfading slideshow. Images are shown whole and sharp (never cropped). */
-export function Slideshow({ images, alt = "", fit = "contain" }: { images: string[]; alt?: string; fit?: "cover" | "contain" }) {
+/** Crossfading slideshow. The frame takes the shape of the current image, so every image is shown
+ *  whole and sharp — never cropped, never blurred, no empty bands. */
+export function Slideshow({ images, alt = "" }: { images: string[]; alt?: string; fit?: "cover" | "contain" }) {
   const [i, setI] = useState(0);
+  const [ratios, setRatios] = useState<Record<number, number>>({});
   useEffect(() => { if (images.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % images.length), 4500); return () => clearInterval(t); }, [images.length]);
+  const measure = (k: number, im: HTMLImageElement) => { if (im.naturalWidth && im.naturalHeight) setRatios((r) => (r[k] ? r : { ...r, [k]: im.naturalWidth / im.naturalHeight })); };
+  const ratio = ratios[i] || ratios[0] || 4 / 3;
   return (
-    <div className="pic relative aspect-[4/3] overflow-hidden">
-      {images[i] && <Img src={images[i]} alt="" aria-hidden sizes="64px" maxW={320} className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60 saturate-150 transition-all duration-1000" />}
+    <div className="relative overflow-hidden bg-white transition-[aspect-ratio] duration-700 ease-out" style={{ aspectRatio: String(ratio) }}>
       {images.map((src, k) => (
-        <Img key={src + k} src={src} alt={k === 0 ? alt : ""} priority={k === 0} zoom sizes="(max-width: 1024px) 100vw, 600px"
-          className={cx("absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out cursor-zoom-in", void fit, "object-contain")}
+        <Img key={src + k} src={src} alt={k === 0 ? alt : ""} priority={k === 0} zoom sizes="(max-width: 1024px) 100vw, 640px"
+          onLoad={(e) => measure(k, e.currentTarget)} ref={(el: HTMLImageElement | null) => { if (el?.complete) measure(k, el); }}
+          className="absolute inset-0 w-full h-full object-contain transition-opacity duration-1000 ease-out cursor-zoom-in"
           style={{ opacity: k === i ? 1 : 0, zIndex: k === i ? 1 : 0 }} />
       ))}
       {images.length > 1 && (
         <div className="absolute bottom-3 inset-x-0 flex justify-center gap-1.5 z-10">
-          {images.map((_, k) => <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={cx("h-2 rounded-full transition-all", k === i ? "w-6 bg-primary" : "w-2 bg-black/25")} />)}
+          {images.map((_, k) => <button key={k} aria-label={`Slide ${k + 1}`} onClick={() => setI(k)} className={cx("h-2 rounded-full transition-all shadow", k === i ? "w-6 bg-primary" : "w-2 bg-white/80")} />)}
         </div>
       )}
     </div>

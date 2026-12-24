@@ -1,7 +1,7 @@
 // Drop-in <img>: original resolution, responsive sizes, lazy + async decoding. Never crops by itself.
 import { responsive } from "@/lib/image";
 
-type P = React.ImgHTMLAttributes<HTMLImageElement> & { src?: string | null; sizes?: string; maxW?: number; zoom?: boolean; priority?: boolean };
+type P = React.ImgHTMLAttributes<HTMLImageElement> & { ref?: React.Ref<HTMLImageElement>; src?: string | null; sizes?: string; maxW?: number; zoom?: boolean; priority?: boolean };
 export default function Img({ src, sizes, maxW, zoom, priority, loading, ...rest }: P) {
   const r = responsive(src, sizes, maxW);
   if (!r.src) return null;
