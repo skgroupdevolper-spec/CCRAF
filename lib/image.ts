@@ -3,12 +3,16 @@
 const WP = /^(https?:\/\/(?:www\.)?ccraf\.com\/wp-content\/uploads\/|\/uploads\/ccraf\/)(.+?)-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp|gif))$/i;
 
 /** WordPress thumbnails (e.g. photo-400x300.jpg) are small and blurry → use the original file. */
+// When this app itself runs on ccraf.com (after the WordPress move), old media is served locally.
+const SELF = /^https?:\/\/(www\.)?ccraf\.com$/i.test((process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, ""));
+const local = (u: string) => (SELF ? u.replace(/^https?:\/\/(www\.)?ccraf\.com(?=\/wp-content\/uploads\/)/i, "") : u);
+
 export function full(u?: string | null): string {
   if (!u) return "";
   const m = u.match(WP);
-  if (!m) return u;
-  // a local copy may only have the thumbnail, so fetch the original from ccraf.com
-  return `https://ccraf.com/wp-content/uploads/${m[2]}${m[3]}`;
+  if (!m) return local(u);
+  // a local copy may only have the thumbnail, so use the original file
+  return local(`https://ccraf.com/wp-content/uploads/${m[2]}${m[3]}`);
 }
 
 const WIDTHS = [640, 828, 1200, 1920];
