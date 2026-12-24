@@ -3,7 +3,15 @@ import "server-only";
 // prepares every resized image one at a time, so real visitors never wait for a first-time resize.
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+import fs from "node:fs/promises";
+import path from "node:path";
+const MARK = path.resolve(/*turbopackIgnore: true*/ process.env.DATA_DIR || "./data", ".warmup");
+
 export async function warmUp() {
+  // several server copies may start together — only one warms up, at most every 6 hours per build
+  const build = process.env.NEXT_DEPLOYMENT_ID || (await fs.readFile(path.join(process.cwd(), ".next", "BUILD_ID"), "utf8").catch(() => "dev")).trim();
+  try { const [b, t] = (await fs.readFile(MARK, "utf8")).split("|"); if (b === build && Date.now() - Number(t) < 6 * 3600e3) return; } catch {}
+  await fs.writeFile(MARK, `${build}|${Date.now()}`).catch(() => {});
   // Prefer the server's own port; on hosts where that isn't reachable, go through the public address
   // (which also fills the hosting provider's cache).
   const candidates = [process.env.PORT ? `http://127.0.0.1:${process.env.PORT}` : "", (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "")].filter(Boolean);
