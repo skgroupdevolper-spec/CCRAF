@@ -1,6 +1,7 @@
 "use client";
 // Testimonial cards in a carousel; clicking one opens the full story in a popup with previous / next.
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Quote as QuoteIcon, X, ChevronLeft, ChevronRight } from "lucide-react";
 import Icon from "../Icon";
 import { Carousel } from "./Fx";
@@ -47,8 +48,8 @@ export default function TestimonialCards({ items }: { items: Testimonial[] }) {
         ))}
       </Carousel>
 
-      {t && (
-        <div className="fixed inset-0 z-[90] grid place-items-center p-4 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={`${t.name} testimonial`}>
+      {t && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[200] grid place-items-center p-4 bg-black/55 backdrop-blur-sm" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={`${t.name} testimonial`}>
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[28px] bg-white shadow-2xl p-7 md:p-10" onClick={(e) => e.stopPropagation()}>
             <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="absolute right-4 top-4 w-10 h-10 rounded-full bg-black/5 grid place-items-center hover:bg-black/10"><X size={18} /></button>
             <div className="flex items-center gap-4 pr-10">
@@ -65,8 +66,7 @@ export default function TestimonialCards({ items }: { items: Testimonial[] }) {
               </div>
             )}
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </div>
   );
 }

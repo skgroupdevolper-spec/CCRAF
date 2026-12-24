@@ -2,6 +2,7 @@
 // Partners: logo cards that auto-slide when there are more than fit in a row.
 // Clicking a card opens a public "partner card" (logo, name, type, about, areas, website). No personal details are ever shown.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, X, ExternalLink, Handshake, CalendarDays, ArrowRight, Sparkles } from "lucide-react";
 import { cx } from "@/lib/utils";
@@ -64,24 +65,22 @@ export default function PartnerShowcase({ partners, showJoin = true, showAll = t
           </div>
           {overflow && (
             <>
-              <button type="button" onClick={() => go(-1)} aria-label="Previous partners" className="hidden md:grid absolute -left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-xl place-items-center hover:scale-105 transition"><ChevronLeft size={20} /></button>
-              <button type="button" onClick={() => go(1)} aria-label="Next partners" className="hidden md:grid absolute -right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-xl place-items-center hover:scale-105 transition"><ChevronRight size={20} /></button>
+              <button type="button" onClick={() => go(-1)} aria-label="Previous partners" className="grid absolute -left-2 md:-left-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-xl place-items-center hover:scale-105 transition"><ChevronLeft size={20} /></button>
+              <button type="button" onClick={() => go(1)} aria-label="Next partners" className="grid absolute -right-2 md:-right-5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white shadow-xl place-items-center hover:scale-105 transition"><ChevronRight size={20} /></button>
             </>
           )}
         </div>
       )}
 
       {(showJoin || showAll) && (
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {overflow && <button type="button" onClick={() => go(-1)} aria-label="Previous" className="md:hidden w-11 h-11 rounded-full bg-white shadow grid place-items-center"><ChevronLeft size={18} /></button>}
-          {showJoin && <Link href="/join-as-a-partner" className="btn btn-primary"><Handshake size={18} /> Join as a partner</Link>}
-          {showAll && partners.length > 0 && <Link href="/partners" className="btn btn-ghost">All partners <ArrowRight size={16} /></Link>}
-          {overflow && <button type="button" onClick={() => go(1)} aria-label="Next" className="md:hidden w-11 h-11 rounded-full bg-white shadow grid place-items-center"><ChevronRight size={18} /></button>}
+        <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-xs sm:max-w-none mx-auto">
+          {showJoin && <Link href="/join-as-a-partner" className="btn btn-primary justify-center"><Handshake size={18} /> Join as a partner</Link>}
+          {showAll && partners.length > 0 && <Link href="/partners" className="btn btn-ghost justify-center">All partners <ArrowRight size={16} /></Link>}
         </div>
       )}
 
-      {p && (
-        <div className="fixed inset-0 z-[90] grid place-items-center p-4 bg-black/55 backdrop-blur-sm animate-[fadeIn_.2s_ease]" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={p.name}>
+      {p && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[200] grid place-items-center p-4 bg-black/55 backdrop-blur-sm animate-[fadeIn_.2s_ease]" onClick={() => setOpen(null)} role="dialog" aria-modal="true" aria-label={p.name}>
           <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[28px] bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="relative h-28 bg-gradient-brand">
               <Sparkles className="absolute right-6 top-5 text-white/30" size={42} />
@@ -120,8 +119,7 @@ export default function PartnerShowcase({ partners, showJoin = true, showAll = t
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </div>
   );
 }

@@ -689,7 +689,7 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
         <div className={cx("grid lg:grid-cols-2 gap-10 lg:gap-16 items-start")}>
           <div className={cx("relative reveal stick", p.imageSide === "right" && "lg:order-2")}>
             <div className="absolute -inset-4 rounded-[40px] bg-gradient-brand opacity-20 blur-2xl" />
-            <div className="relative rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70 bg-white"><Pic src={p.image} alt={p.title} ratio="auto" hover={false} /></div>
+            <div className="relative rounded-[32px] overflow-hidden shadow-2xl ring-8 ring-white/70 bg-white"><Pic src={p.image} alt={p.title} sizes="(max-width: 1024px) 100vw, 50vw" ratio="auto" hover={false} /></div>
             <div className="absolute -bottom-6 -right-4 md:-right-6 w-24 h-24 rounded-3xl bg-gradient-brand opacity-90 -z-10 floaty" />
           </div>
           <div className="reveal stick lg:pt-6">
