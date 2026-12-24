@@ -7,12 +7,47 @@ import { cx } from "@/lib/utils";
 
 export type Reel = { key: string; link: string; embed?: string; image?: string; video?: string; caption?: string; isVideo?: boolean; yt?: string; short?: boolean };
 
+// ---- One video at a time, across every slider on the page ----
+// A "media-play" event names the card that just started; every other card stops.
+// Clicks inside cross-origin players (Instagram/YouTube iframes) are detected through window blur.
+const PLAY_EVT = "ccraf-media-play";
+export const announcePlay = (id: string) => window.dispatchEvent(new CustomEvent(PLAY_EVT, { detail: id }));
+let wired = false;
+function wireGlobal() {
+  if (wired || typeof window === "undefined") return; wired = true;
+  window.addEventListener("blur", () => setTimeout(() => {
+    const el = document.activeElement as HTMLElement | null;
+    if (el?.tagName === "IFRAME" && el.dataset.mediaId) { announcePlay(el.dataset.mediaId); el.blur(); } // blur so the next click on another player is detected too
+  }, 0));
+  document.addEventListener("play", (e) => {
+    const v = e.target as HTMLVideoElement;
+    document.querySelectorAll("video").forEach((o) => { if (o !== v && !o.paused) o.pause(); });
+    announcePlay(v.dataset.mediaId || "native-video");
+  }, true);
+}
+
 export default function ReelSlider({ reels, brand = "instagram" }: { reels: Reel[]; brand?: "instagram" | "youtube" }) {
   const dot = brand === "youtube" ? "#ff0000" : "linear-gradient(90deg,#f9ce34,#ee2a7b,#6228d7)";
   const track = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
   const [playing, setPlaying] = useState<string | null>(null);
+  const active = useRef<string | null>(null); // Instagram embed that was last started
+  const [resets, setResets] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    wireGlobal();
+    const on = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setPlaying((cur) => (cur && cur !== id ? null : cur));
+      const cur = active.current;
+      if (cur && cur !== id) setResets((r) => ({ ...r, [cur]: (r[cur] || 0) + 1 })); // reload the old Instagram player = stop it
+      active.current = reels.some((r) => r.key === id && r.embed) ? id : null;
+    };
+    window.addEventListener(PLAY_EVT, on);
+    return () => window.removeEventListener(PLAY_EVT, on);
+  }, [reels]);
+  const play = (key: string) => { announcePlay(key); setPlaying(key); };
 
   useEffect(() => {
     const el = track.current; if (!el) return;
@@ -31,10 +66,10 @@ export default function ReelSlider({ reels, brand = "instagram" }: { reels: Reel
             <div className="relative aspect-[9/16] rounded-[22px] overflow-hidden bg-black shadow-[0_20px_40px_-22px_rgba(0,0,0,.6)] ring-1 ring-black/5">
               {r.yt ? (
                 playing === r.key ? (
-                  <iframe src={`https://www.youtube-nocookie.com/embed/${r.yt}?autoplay=1&rel=0&playsinline=1`} title={r.caption || "YouTube video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+                  <iframe data-media-id={r.key} src={`https://www.youtube-nocookie.com/embed/${r.yt}?autoplay=1&rel=0&playsinline=1`} title={r.caption || "YouTube video"} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
                     className={cx("absolute left-0 w-full border-0", r.short ? "inset-0 h-full" : "top-1/2 -translate-y-1/2 aspect-video")} />
                 ) : (
-                  <button type="button" onClick={() => setPlaying(r.key)} className="absolute inset-0 group" aria-label={`Play ${r.caption || "video"}`}>
+                  <button type="button" onClick={() => play(r.key)} className="absolute inset-0 group" aria-label={`Play ${r.caption || "video"}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg`} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-70" />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,12 +85,12 @@ export default function ReelSlider({ reels, brand = "instagram" }: { reels: Reel
               ) : r.embed ? (
                 // Instagram embed: header is shifted out of view so the reel fills the tall card
                 // Instagram shows reels inside a 4:5 frame with black side bars; zooming by 16/9 ÷ 5/4 makes the video fill the 9:16 card exactly
-                <iframe src={`https://www.instagram.com/${r.embed}/embed/`} title="Instagram reel" loading="lazy" scrolling="no"
+                <iframe key={`${r.key}-${resets[r.key] || 0}`} data-media-id={r.key} src={`https://www.instagram.com/${r.embed}/embed/`} title="Instagram reel" loading="lazy" scrolling="no"
                   className="absolute left-0 top-0 w-full border-0 bg-black origin-top" style={{ height: 1400, transform: "translateY(calc(-54px * 1.4222)) scale(1.4222)" }} allow="autoplay; encrypted-media; picture-in-picture" />
               ) : playing === r.key && r.video ? (
-                <video src={r.video} poster={r.image} autoPlay controls playsInline className="absolute inset-0 w-full h-full object-cover" />
+                <video data-media-id={r.key} src={r.video} poster={r.image} autoPlay controls playsInline className="absolute inset-0 w-full h-full object-cover" />
               ) : (
-                <button type="button" onClick={() => (r.video ? setPlaying(r.key) : window.open(r.link, "_blank"))} className="absolute inset-0 group" aria-label="Play reel">
+                <button type="button" onClick={() => (r.video ? play(r.key) : window.open(r.link, "_blank"))} className="absolute inset-0 group" aria-label="Play reel">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {r.image && <img src={r.image} alt={r.caption?.slice(0, 80) || "Instagram post"} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />}
                   <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />

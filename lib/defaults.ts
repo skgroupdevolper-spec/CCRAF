@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS = {
     logo: IMG("2026/01/FOUNDER-INFOTECH-LOGO.pdf.png"),
     logoDark: "",
     favicon: "/icons/icon-192.png",
+    appIcon: "",
     showNameNextToLogo: true,
     logoBadge: true,
   },

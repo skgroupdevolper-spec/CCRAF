@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: s.seo.title, template: `%s | ${s.general.siteName}` },
     description: s.seo.description,
     manifest: "/manifest.webmanifest",
-    icons: { icon: s.general.favicon || "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+    icons: { icon: s.general.favicon || "/icons/icon-192.png", apple: s.general.appIcon || s.general.favicon || "/icons/icon-192.png" },
     openGraph: { title: s.seo.title, description: s.seo.description, images: s.seo.ogImage ? [s.seo.ogImage] : [], siteName: s.general.fullName, type: "website" },
     appleWebApp: { capable: true, title: s.general.siteName, statusBarStyle: "default" },
   };
