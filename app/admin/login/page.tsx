@@ -2,6 +2,7 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock, Loader2 } from "lucide-react";
+import PasswordInput from "@/components/admin/PasswordInput";
 
 function Form() {
   const router = useRouter();
@@ -27,7 +28,7 @@ function Form() {
       <label className="label">Email</label>
       <input className="input mb-4" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
       <label className="label">Password</label>
-      <input className="input mb-4" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+      <div className="mb-4"><PasswordInput value={password} onChange={setPassword} autoComplete="current-password" required /></div>
       {err && <p className="text-red-600 text-sm mb-3">{err}</p>}
       <button disabled={busy} className="btn btn-primary w-full">{busy && <Loader2 className="animate-spin" size={16} />} Sign in</button>
     </form>

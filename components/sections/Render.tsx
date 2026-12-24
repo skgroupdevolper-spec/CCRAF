@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Img from "../Img";
+import MediaShowcase from "../site/MediaShowcase";
+import { fetchYouTube } from "@/lib/youtube";
 import { ArrowRight, Heart, Play, Quote as QuoteIcon, Download, ChevronDown, Phone, Mail, MapPin, Megaphone, CalendarDays, Newspaper } from "lucide-react";
 import { publicSettings } from "@/lib/settings";
 import DonateForm from "../site/DonateForm";
@@ -423,15 +425,9 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <div className="space-y-16">
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          {p.showVideos !== false && videos.length > 0 && (
-            <div><h2 className="mb-6">Videos</h2>
-              <div className="grid md:grid-cols-2 gap-6">
-                {videos.map((v) => {
-                  const e = youtubeEmbed(v.url);
-                  return e ? <div key={v.id} className="aspect-video rounded-theme overflow-hidden shadow-lg"><iframe src={e} className="w-full h-full" allowFullScreen loading="lazy" title={v.title} /></div>
-                    : <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="aspect-video rounded-theme bg-gradient-brand text-white grid place-items-center text-center p-6"><span><Play size={44} className="mx-auto" fill="currentColor" /><b className="block mt-3 text-xl">{v.title}</b><span className="text-white/80">{v.caption}</span></span></a>;
-                })}
-              </div>
+          {p.showVideos !== false && videos.some((v) => youtubeEmbed(v.url)) && (
+            <div><h2 className="mb-6">Featured videos</h2>
+              <MediaShowcase brand="youtube" accent="#ff0000" openLabel="Watch on YouTube" items={videos.map((v) => ({ v, id: (youtubeEmbed(v.url) || "").match(/embed\/([\w-]{11})/)?.[1] })).filter((x) => x.id).map(({ v, id }) => ({ key: String(v.id), kind: "youtube" as const, title: v.title, url: id!, link: `https://www.youtube.com/watch?v=${id}` }))} />
             </div>
           )}
           {p.showPhotos !== false && images.length > 0 && (
@@ -779,6 +775,32 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             <a href={p.url} target="_blank" rel="noreferrer" className="relative block aspect-video rounded-theme overflow-hidden bg-gradient-brand grid place-items-center text-white">
               <span className="w-20 h-20 rounded-full bg-white/25 grid place-items-center pulse-ring"><Play size={34} fill="currentColor" /></span>
               <span className="absolute bottom-5 font-semibold">Watch on YouTube</span>
+            </a>
+          )}
+        </div>
+      );
+    }
+    case "youtube": {
+      const { videos, channelUrl } = await fetchYouTube(Number(p.limit) || 15);
+      const subscribe = channelUrl.replace(/\/$/, "") + "?sub_confirmation=1";
+      return (
+        <div className="reveal">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              {p.eyebrow && <span className="eyebrow-pill">{p.eyebrow}</span>}
+              <h2 className="mt-3">{p.title || "Watch our stories"}</h2>
+              {p.subtitle && <p className="text-muted mt-2 max-w-2xl">{p.subtitle}</p>}
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <a href={channelUrl} target="_blank" rel="noreferrer" className="btn btn-ghost !py-2.5 text-sm">View channel</a>
+              <a href={subscribe} target="_blank" rel="noreferrer" className="btn !py-2.5 text-sm text-white" style={{ background: "#ff0000" }}><SocialIcon name="youtube" size={18} /> Subscribe</a>
+            </div>
+          </div>
+          {videos.length ? (
+            <MediaShowcase brand="youtube" accent="#ff0000" openLabel="Watch on YouTube" items={videos.map((v) => ({ key: v.id, kind: "youtube" as const, title: v.title, date: v.published, url: v.id, link: `https://www.youtube.com/watch?v=${v.id}` }))} />
+          ) : (
+            <a href={channelUrl} target="_blank" rel="noreferrer" className="relative block aspect-video rounded-[24px] overflow-hidden grid place-items-center text-white" style={{ background: "linear-gradient(135deg,#ff0000,#b20710)" }}>
+              <span className="text-center"><SocialIcon name="youtube" size={56} /><b className="block mt-3 font-head text-xl">Watch CCRAF on YouTube</b></span>
             </a>
           )}
         </div>

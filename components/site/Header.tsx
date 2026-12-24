@@ -60,8 +60,8 @@ export default function Header({ s }: { s: PublicSettings }) {
                 <img src={s.general.logo} alt={s.general.siteName} className="h-9 md:h-11 w-auto max-w-[130px] xl:max-w-[160px] object-contain" />
               </span>
             ) : null}
-            {s.general.showNameNextToLogo && (
-              <span className="leading-tight xl:hidden 2xl:inline">
+            {(s.general.showNameNextToLogo || !s.general.logo) && (
+              <span className={cx("leading-tight", s.general.logo ? "hidden 2xl:inline" : "")}>
                 <span className="block font-head font-extrabold text-lg md:text-xl text-gradient">{s.general.siteName}</span>
                 <span className="hidden sm:block lg:hidden 2xl:block text-[10px] uppercase tracking-wider text-muted max-w-[190px] truncate">{s.general.fullName}</span>
               </span>
@@ -121,7 +121,9 @@ export default function Header({ s }: { s: PublicSettings }) {
         <div className={cx("absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} />
         <div className={cx("absolute inset-y-0 right-0 w-[88%] max-w-sm bg-surface shadow-2xl flex flex-col transition-transform duration-300", open ? "translate-x-0" : "translate-x-full")}>
           <div className="flex items-center justify-between p-4 border-b border-black/5">
-            <span className="font-head font-extrabold text-xl text-gradient">{s.general.siteName}</span>
+            {s.general.logo ? (
+              <span className="inline-flex items-center rounded-xl px-2 py-1 shadow-sm" style={{ background: "linear-gradient(120deg, var(--c-primary), var(--c-accent) 55%, var(--c-highlight))" }}><img src={s.general.logo} alt={s.general.siteName} className="h-8 w-auto max-w-[120px] object-contain" /></span>
+            ) : <span className="font-head font-extrabold text-xl text-gradient">{s.general.siteName}</span>}
             <button onClick={() => setOpen(false)} className="p-2 rounded-full bg-black/5" aria-label="Close"><X size={20} /></button>
           </div>
           <div className="flex-1 overflow-y-auto p-3">

@@ -85,7 +85,7 @@ export default function AdminShell({ user, siteName, logo, children }: { user: {
     return () => es.close();
   }, []);
 
-  async function logout() { await fetch("/api/auth/logout", { method: "POST" }); router.replace("/admin/login"); }
+  async function logout() { await fetch("/api/auth/logout", { method: "POST" }); router.replace("/"); }
   async function markRead() { await fetch("/api/admin/mark-read", { method: "POST" }); setNotes((x) => x.map((n) => ({ ...n, isRead: true }))); }
 
   const groups = ["Content", "Fundraising", "People", "Engagement", "System"] as const;

@@ -186,3 +186,30 @@ img { image-rendering: auto; }
 .toast-in { animation: toastIn .35s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .toast-bar { transform-origin: left; animation: toastBar 7s linear forwards; }
+
+/* ---------- Focus areas: CSS 3D animated icons (GPU transforms only) ---------- */
+.fa-card { transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
+.fa-card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--fa) 55%, transparent); }
+.fa-stage { position: relative; height: 200px; overflow: hidden; perspective: 700px; display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--fa) 22%, #fff) 0%, color-mix(in srgb, var(--fa) 8%, #fff) 55%, #fff 100%); }
+.fa-stage::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, transparent, var(--fa), transparent); opacity: .7; }
+.fa-obj { position: relative; z-index: 2; width: 96px; height: 96px; transform-style: preserve-3d; animation: faFloat 6s ease-in-out infinite; }
+.fa-face { position: absolute; inset: 0; border-radius: 28px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--fa) 75%, #fff) 0%, var(--fa) 45%, color-mix(in srgb, var(--fa) 70%, #000) 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .55), inset 0 -10px 18px rgb(0 0 0 / .18), 0 18px 30px -12px color-mix(in srgb, var(--fa) 70%, transparent);
+  transform: translateZ(18px); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.fa-face::before { content: ""; position: absolute; inset: 6px 10px auto 10px; height: 38%; border-radius: 22px 22px 40% 40%; background: linear-gradient(rgb(255 255 255 / .45), transparent); }
+.fa-face svg { position: relative; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .25)); }
+.fa-obj::before { content: ""; position: absolute; inset: 0; border-radius: 28px; background: color-mix(in srgb, var(--fa) 55%, #000); transform: translateZ(0); }
+.fa-card:hover .fa-face { transform: translateZ(30px) rotateY(-14deg) rotateX(10deg); }
+.fa-card:hover .fa-obj { animation-play-state: paused; }
+.fa-shadow { position: absolute; z-index: 1; bottom: 30px; width: 80px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--fa) 45%, transparent); filter: blur(6px); animation: faShadow 6s ease-in-out infinite; }
+.fa-ring { position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--fa) 35%, transparent); animation: faSpin 24s linear infinite; }
+.fa-ring2 { width: 120px; height: 120px; border-style: solid; border-color: color-mix(in srgb, var(--fa) 18%, transparent); animation-duration: 16s; animation-direction: reverse; }
+.fa-ring::before { content: ""; position: absolute; top: -6px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--fa); box-shadow: 0 0 0 5px color-mix(in srgb, var(--fa) 18%, transparent); }
+.fa-ring2::before { top: auto; bottom: -4px; width: 8px; height: 8px; left: calc(50% - 4px); opacity: .7; }
+.fa-num { position: absolute; right: 16px; top: 12px; font: 800 13px var(--f-head); letter-spacing: .1em; color: color-mix(in srgb, var(--fa) 70%, #000); opacity: .55; }
+@keyframes faFloat { 0%, 100% { transform: translateY(4px) rotateX(12deg) rotateY(-16deg); } 50% { transform: translateY(-10px) rotateX(-6deg) rotateY(16deg); } }
+@keyframes faShadow { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(.72); opacity: .45; } }
+@keyframes faSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .fa-obj, .fa-shadow, .fa-ring { animation: none !important; } }

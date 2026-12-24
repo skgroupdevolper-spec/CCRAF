@@ -144,17 +144,24 @@ export function EventCard({ e }: { e: any }) {
   );
 }
 
+/** Focus-area card: a CSS-only 3D animated icon (no photo, no WebGL) — light and instant. */
 export function ProgramCard({ p, i = 0 }: { p: any; i?: number }) {
+  const c = p.color || "var(--c-primary)";
   return (
-    <Link href={`/focus-areas/${p.slug}`} className="group card overflow-hidden flex flex-col reveal hover:-translate-y-1 hover:shadow-xl transition" style={{ transitionDelay: `${i * 70}ms` }}>
-      <div className="relative">
-        <Pic src={p.image} alt={p.title} ratio="aspect-[4/3]" />
-        <span className="absolute top-4 left-4 w-11 h-11 rounded-2xl bg-white/95 grid place-items-center shadow" style={{ color: p.color }}><Icon name={p.icon} size={20} /></span>
+    <Link href={`/focus-areas/${p.slug}`} className="fa-card group card overflow-hidden flex flex-col reveal" style={{ transitionDelay: `${i * 70}ms`, ["--fa" as any]: c }}>
+      <div className="fa-stage" aria-hidden>
+        <span className="fa-ring" />
+        <span className="fa-ring fa-ring2" />
+        <span className="fa-obj" style={{ animationDelay: `${-i * 0.7}s` }}>
+          <span className="fa-face"><Icon name={p.icon} size={44} /></span>
+        </span>
+        <span className="fa-shadow" style={{ animationDelay: `${-i * 0.7}s` }} />
+        <span className="fa-num">{String(i + 1).padStart(2, "0")}</span>
       </div>
-      <div className="p-5 flex flex-col flex-1 border-t-4" style={{ borderTopColor: p.color }}>
+      <div className="p-5 md:p-6 flex flex-col flex-1">
         <h3 className="text-lg md:text-xl">{p.title}</h3>
         {p.summary && <p className="text-muted text-[15px] mt-2 line-clamp-3 flex-1">{p.summary}</p>}
-        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: p.color }}>Know more <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
+        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: c }}>Know more <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
       </div>
     </Link>
   );

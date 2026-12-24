@@ -1,4 +1,4 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { runReport, paramsFrom, fmtCell } from "@/lib/reports";
@@ -10,7 +10,7 @@ export const metadata = { title: "Report PDF", robots: { index: false } };
 // Branded, print-ready report. The browser's "Save as PDF" turns it into a real (text-searchable) PDF.
 export default async function PrintReport({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<Record<string, string>> }) {
   const s = await getSession();
-  if (!s) redirect("/admin/login");
+  if (!s) notFound();
   const { key } = await params;
   const sp = await searchParams;
   const r = await runReport(key, paramsFrom(sp));

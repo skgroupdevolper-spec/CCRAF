@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import PasswordInput from "./PasswordInput";
 import { Upload, X, Image as ImageIcon, Bold, Italic, List, ListOrdered, Heading2, Heading3, Link2, Quote, Code, Plus, Trash2, Copy, ChevronUp, ChevronDown, Loader2, Underline } from "lucide-react";
 import type { Field } from "@/lib/resources";
 import { slugify, cx } from "@/lib/utils";
@@ -232,7 +233,7 @@ export function FieldInput({ f, value, onChange, all }: { f: Field; value: any; 
           <button type="button" className="btn btn-ghost !py-2 text-xs" onClick={() => onChange(slugify(all?.[f.from || "title"] || ""))}>Generate</button>
         </div>
       );
-    case "password": return <input type="password" className="input" autoComplete="new-password" value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
+    case "password": return <PasswordInput value={value ?? ""} onChange={onChange} />;
     default: return <input type={f.type === "email" ? "email" : f.type === "url" ? "url" : "text"} readOnly={f.readOnly} className={cx("input", f.readOnly && "bg-gray-50 text-gray-500")} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />;
   }
 }
