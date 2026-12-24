@@ -1,11 +1,12 @@
 import "server-only";
+import { authSecret } from "./secret";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { getRaw } from "./db";
 
 export const COOKIE = "ccraf_admin";
-const secret = () => new TextEncoder().encode(process.env.AUTH_SECRET || "dev-secret-change-me-ccraf-please");
+const secret = () => authSecret();
 
 export type Session = { id: number; email: string; name: string; role: "admin" | "editor" };
 
