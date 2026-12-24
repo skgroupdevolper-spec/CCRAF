@@ -67,6 +67,7 @@ export const SECTIONS: SectionDef[] = [
   { type: "campaigns", label: "Causes / donate cards", icon: "HandHeart", description: "Fundraising campaigns with progress", dynamic: true, fields: [...head, limit, { name: "featuredOnly", label: "Featured only", type: "boolean" }, { name: "layout", label: "Layout", type: "select", options: ["carousel", "grid"], default: "carousel" }] },
   { type: "donateStrip", label: "Quick donate", icon: "Heart", description: "Amount buttons that open the donate page", fields: head },
   { type: "posts", label: "Blog posts", icon: "Newspaper", description: "Latest stories", dynamic: true, fields: [...head, limit, { name: "category", label: "Only category", type: "text" }] },
+  { type: "upcomingEvent", label: "Upcoming event promotion", icon: "Megaphone", description: "Highlighted banner with countdown for events marked 'Promote on home page'. Hides itself when there is none.", dynamic: true, fields: [{ name: "heading", label: "Badge text", type: "text", default: "Upcoming event" }] },
   { type: "events", label: "Events & projects", icon: "CalendarDays", description: "Latest events", dynamic: true, fields: [...head, limit] },
   { type: "testimonials", label: "Testimonials", icon: "Quote", description: "Feedback carousel", dynamic: true, fields: head },
   { type: "partners", label: "Partners", icon: "Handshake", description: "Partner logos", dynamic: true, fields: head },

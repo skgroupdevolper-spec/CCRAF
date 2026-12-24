@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 13;
+const VERSION = 14;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -145,6 +145,16 @@ async function syncContentInner(db: Client) {
       });
       if (pg.slug === "media" && !secs.some((x) => x?.type === "youtube")) { secs.unshift({ id: "yt" + Date.now(), type: "youtube", props: { eyebrow: "YouTube", title: "Videos", subtitle: "Watch our sessions, campaigns and community stories.", limit: 15 } }); changed = true; }
       if (changed) await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(secs), pg.id]);
+    }
+  }
+  if (current < 14) {
+    // home page: add the upcoming-event promotion right after the hero (it hides itself when nothing is promoted)
+    for (const pg of await q(`SELECT id, sections FROM pages WHERE slug = 'home'`)) {
+      let secs: any[] = []; try { secs = JSON.parse(String(pg.sections || "[]")); } catch { continue; }
+      if (!Array.isArray(secs) || secs.some((x) => x?.type === "upcomingEvent")) continue;
+      const at = Math.max(0, secs.findIndex((x) => x?.type === "hero") + 1);
+      secs.splice(at, 0, { id: "upev" + Date.now(), type: "upcomingEvent", props: { heading: "Upcoming event" } });
+      await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(secs), pg.id]);
     }
   }
   if (current < 13) {

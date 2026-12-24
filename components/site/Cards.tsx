@@ -123,25 +123,34 @@ export function PostCard({ p }: { p: any }) {
 
 export function EventCard({ e }: { e: any }) {
   const d = e.date ? new Date(e.date) : null;
+  const upcoming = !!d && d.getTime() >= new Date(new Date().toDateString()).getTime();
   return (
-    <Link href={`/events/${e.slug}`} className="glow group flex flex-col reveal">
+    <Link href={`/events/${e.slug}`} className="glow group flex flex-col reveal hover:-translate-y-1.5 transition duration-300">
       <div className="relative m-3 mb-0 rounded-[22px] overflow-hidden">
-        <Pic src={e.image} alt={e.title} ratio="aspect-[4/3]" />
+        <Pic src={e.image} alt={e.title} />
         {d && (
-          <div className="absolute top-3 left-3 chip-glass rounded-2xl px-3 py-1.5 text-center shadow">
-            <div className="text-xl font-extrabold font-head text-gradient leading-none">{d.getDate()}</div>
-            <div className="text-[10px] uppercase font-bold tracking-wider">{d.toLocaleString("en", { month: "short" })}</div>
+          <div className="absolute top-3 left-3 rounded-2xl overflow-hidden shadow-lg text-center bg-white min-w-[56px]">
+            <div className="bg-gradient-brand text-white text-[10px] uppercase font-bold tracking-wider px-2 py-0.5">{d.toLocaleString("en", { month: "short" })}</div>
+            <div className="text-2xl font-extrabold font-head leading-none px-2 pt-1 text-ink">{d.getDate()}</div>
+            <div className="text-[10px] font-semibold text-muted pb-1">{d.getFullYear()}</div>
           </div>
         )}
-        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-brand text-white shadow">{e.kind}</span>
+        <span className={cx("absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow inline-flex items-center gap-1.5", upcoming ? "bg-white text-ink" : "bg-black/55 text-white backdrop-blur")}>
+          {upcoming && <span className="relative flex w-2 h-2"><span className="absolute inset-0 rounded-full bg-red-500 animate-ping" /><span className="relative w-2 h-2 rounded-full bg-red-500" /></span>}
+          {upcoming ? "Upcoming" : e.kind === "project" ? "Project" : "Completed"}
+        </span>
       </div>
       <div className="p-5 pt-4 flex-1 flex flex-col">
-        <h3 className="line-clamp-2 group-hover:text-primary transition text-[1.08rem]">{e.title}</h3>
-        <div className="flex flex-wrap gap-3 text-sm text-muted mt-2">
-          {e.date && <span className="flex items-center gap-1"><CalendarDays size={14} />{fmtDate(e.date)}</span>}
-          {e.location && <span className="flex items-center gap-1"><MapPin size={14} />{e.location}</span>}
+        <h3 className="line-clamp-2 group-hover:text-primary transition text-[1.08rem] leading-snug">{e.title}</h3>
+        {e.summary && <p className="text-muted text-sm mt-2 line-clamp-2">{e.summary}</p>}
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted mt-3">
+          {e.date && <span className="flex items-center gap-1"><CalendarDays size={14} className="text-primary" />{fmtDate(e.date)}</span>}
+          {e.location && <span className="flex items-center gap-1 min-w-0"><MapPin size={14} className="text-primary shrink-0" /><span className="truncate">{e.location}</span></span>}
         </div>
-        <span className="mt-auto pt-4 inline-flex items-center gap-1.5 font-semibold text-primary text-sm">View details <ArrowRight size={15} className="group-hover:translate-x-1 transition" /></span>
+        <span className="mt-auto pt-4 border-t border-black/5 flex items-center justify-between font-semibold text-primary text-sm">
+          {upcoming && e.registrationUrl ? "Register / details" : "View details"}
+          <span className="w-8 h-8 rounded-full bg-primary/10 grid place-items-center group-hover:bg-gradient-brand group-hover:text-white transition"><ArrowRight size={15} className="group-hover:translate-x-0.5 transition" /></span>
+        </span>
       </div>
     </Link>
   );

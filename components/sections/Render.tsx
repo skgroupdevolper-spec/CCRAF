@@ -13,6 +13,7 @@ import { safeHtml, youtubeEmbed, fmtDate, cx, timeAgo } from "@/lib/utils";
 import ReelSlider from "../site/ReelSlider";
 import PartnerShowcase from "../site/PartnerShowcase";
 import TestimonialCards from "../site/TestimonialCards";
+import UpcomingEvent from "../site/UpcomingEvent";
 import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, Pic, img } from "../site/Cards";
 import Icon from "../Icon";
 import Counter from "./Counter";
@@ -35,7 +36,13 @@ const OVERLAY: Record<string, string> = { light: "bg-white/70", dark: "bg-black/
 const FULL_BLEED = ["hero", "slider", "whatsNew", "spacer", "cta", "pageBanner", "parallax"];
 
 export default async function RenderSections({ sections, query = {}, page = "" }: { sections: Sec[]; query?: Query; page?: string }) {
-  const list = (sections || []).filter((s) => s && !s.props?.hidden);
+  let list = (sections || []).filter((s) => s && !s.props?.hidden);
+  if (list.some((s) => s.type === "upcomingEvent")) {
+    // the promotion disappears completely (no empty band) when no upcoming event is promoted
+    const today = new Date().toISOString().slice(0, 10);
+    const n = await sql(`SELECT COUNT(*) AS n FROM events WHERE published = 1 AND promote = 1 AND date >= ?`, [today]).then((r: any) => Number(r[0]?.n || 0)).catch(() => 0);
+    if (!n) list = list.filter((s) => s.type !== "upcomingEvent");
+  }
   return (
     <>
       {list.map((s, i) => (
@@ -257,6 +264,12 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 text-ink">{rows.map((r) => <EventCard key={r.id} e={r} />)}</div>
         </>
       );
+    }
+    case "upcomingEvent": {
+      const today = new Date().toISOString().slice(0, 10);
+      const rows = await sql(`SELECT id, slug, title, date, time, location, summary, image, promoBanner, promoTagline, registrationUrl FROM events WHERE published = 1 AND promote = 1 AND date >= ? ORDER BY date ASC LIMIT 5`, [today]).catch(() => []);
+      if (!rows.length) return null;
+      return <UpcomingEvent heading={p.heading || "Upcoming event"} events={rows.map((r: any) => ({ id: r.id, slug: String(r.slug), title: String(r.title), date: r.date ? String(r.date) : "", time: r.time || "", location: r.location || "", summary: r.summary || "", tagline: r.promoTagline || "", banner: r.promoBanner || r.image || "", registrationUrl: r.registrationUrl || "" }))} />;
     }
     case "testimonials": {
       const rows = await all("testimonials");

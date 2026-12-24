@@ -213,3 +213,13 @@ img { image-rendering: auto; }
 @keyframes faShadow { 0%, 100% { transform: scale(1); opacity: .8; } 50% { transform: scale(.72); opacity: .45; } }
 @keyframes faSpin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .fa-obj, .fa-shadow, .fa-ring { animation: none !important; } }
+
+/* ---- Upcoming event promotion ---- */
+.promo-wrap { background: conic-gradient(from var(--pa, 0deg), var(--c-primary), var(--c-highlight), var(--c-accent), #fff, var(--c-primary)); animation: promoSpin 6s linear infinite; box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c-primary) 70%, transparent); }
+@property --pa { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes promoSpin { to { --pa: 360deg; } }
+.promo-float { animation: floaty 7s ease-in-out infinite; }
+.promo-in { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+.promo-shine { background: linear-gradient(100deg, #fff 40%, #ffe9a8 50%, #fff 60%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: promoShine 4.5s ease-in-out infinite; }
+@keyframes promoShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .promo-wrap, .promo-float, .promo-shine, .promo-in { animation: none; } .promo-shine { color: #fff; } }
