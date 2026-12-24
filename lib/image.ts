@@ -19,7 +19,10 @@ const WIDTHS = [640, 828, 1200, 1920];
 const canOptimize = (u: string) => /^https?:\/\//.test(u) || (u.startsWith("/") && !u.startsWith("//") && !/\.svg($|\?)/i.test(u) && !u.includes("?"));
 
 export function opt(u: string, w: number) {
-  return canOptimize(u) && !/\.svg($|\?)/i.test(u) && !/\.gif($|\?)/i.test(u) ? `/_next/image?url=${encodeURIComponent(u)}&w=${w}&q=75` : u;
+  // own resizer with a permanent cache (survives redeploys) — see app/api/img/route.ts
+  const ours = u.startsWith("/") || /^https?:\/\/(www\.)?ccraf\.com\//i.test(u);
+  if (!ours) return canOptimize(u) && !/\.(svg|gif)($|\?)/i.test(u) ? `/_next/image?url=${encodeURIComponent(u)}&w=${w}&q=75` : u;
+  return canOptimize(u) && !/\.(svg|gif)($|\?)/i.test(u) ? `/api/img?u=${encodeURIComponent(u)}&w=${w}` : u;
 }
 
 /** src + srcSet + sizes for a sharp, fast, responsive <img>. */

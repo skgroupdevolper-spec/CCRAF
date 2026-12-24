@@ -31,6 +31,7 @@ export async function warmUp() {
     try {
       const html = await (await get(p, 30000)).text();
       for (const m of html.matchAll(/\/_next\/image\?url=[^"'\s,]+?&amp;w=\d+&amp;q=\d+/g)) images.add(m[0].replace(/&amp;/g, "&"));
+      for (const m of html.matchAll(/\/api\/img\?u=[^"'\s,]+?&amp;w=\d+/g)) images.add(m[0].replace(/&amp;/g, "&"));
       for (const m of html.matchAll(/\/api\/pdf-cover\?f=[^"'\s]+/g)) images.add(m[0].replace(/&amp;/g, "&"));
     } catch {}
     await sleep(200);
