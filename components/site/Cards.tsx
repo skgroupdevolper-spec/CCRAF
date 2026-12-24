@@ -10,10 +10,11 @@ export const img = (u?: string) => u || FALLBACK;
 /** Shows the WHOLE image — never cropped — in its original sharpness. */
 export function Pic({ src, alt = "", className = "", ratio = "aspect-[4/3]", hover = true, priority = false, zoom = true, sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" }: { src?: string; alt?: string; className?: string; ratio?: string; hover?: boolean; priority?: boolean; zoom?: boolean; sizes?: string }) {
   const u = img(src);
-  if (ratio === "auto") return <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("block w-full h-auto", hover && "group-hover:scale-[1.03] transition duration-700", className)} />;
+  void ratio; // every photo frame on the site uses the same 4:3 shape; the whole image is fitted inside (never cropped)
   return (
-    <div className={cx("relative overflow-hidden", ratio, className)} style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 8%, #fff), color-mix(in srgb, var(--c-highlight) 8%, #fff))" }}>
-      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("relative w-full h-full object-contain text-transparent", hover && "group-hover:scale-[1.03] transition duration-700")} />
+    <div className={cx("pic relative overflow-hidden aspect-[4/3]", className)}>
+      <Img src={u} alt="" aria-hidden sizes="64px" maxW={320} className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60 saturate-150 pointer-events-none" />
+      <Img src={u} alt={alt} priority={priority} zoom={zoom} sizes={sizes} className={cx("relative w-full h-full object-contain text-transparent drop-shadow-[0_6px_14px_rgba(0,0,0,.18)]", hover && "group-hover:scale-[1.03] transition duration-700")} />
     </div>
   );
 }

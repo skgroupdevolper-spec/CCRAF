@@ -49,10 +49,11 @@ export function Slideshow({ images, alt = "", fit = "contain" }: { images: strin
   const [i, setI] = useState(0);
   useEffect(() => { if (images.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % images.length), 4500); return () => clearInterval(t); }, [images.length]);
   return (
-    <div className="relative aspect-[3/2] overflow-hidden" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--c-primary) 10%, #fff), color-mix(in srgb, var(--c-highlight) 10%, #fff))" }}>
+    <div className="pic relative aspect-[4/3] overflow-hidden">
+      {images[i] && <Img src={images[i]} alt="" aria-hidden sizes="64px" maxW={320} className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60 saturate-150 transition-all duration-1000" />}
       {images.map((src, k) => (
         <Img key={src + k} src={src} alt={k === 0 ? alt : ""} priority={k === 0} zoom sizes="(max-width: 1024px) 100vw, 600px"
-          className={cx("absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out cursor-zoom-in", fit === "cover" ? "object-cover" : "object-contain")}
+          className={cx("absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out cursor-zoom-in", void fit, "object-contain")}
           style={{ opacity: k === i ? 1 : 0, zIndex: k === i ? 1 : 0 }} />
       ))}
       {images.length > 1 && (

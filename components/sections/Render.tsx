@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Img from "../Img";
-import MediaShowcase from "../site/MediaShowcase";
 import { fetchYouTube } from "@/lib/youtube";
 import { ArrowRight, Heart, Play, Quote as QuoteIcon, Download, ChevronDown, Phone, Mail, MapPin, Megaphone, CalendarDays, Newspaper } from "lucide-react";
 import { publicSettings } from "@/lib/settings";
@@ -11,6 +10,7 @@ import { all, sql } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { activeAnnouncements } from "@/lib/queries";
 import { safeHtml, youtubeEmbed, fmtDate, cx, timeAgo } from "@/lib/utils";
+import ReelSlider from "../site/ReelSlider";
 import { SectionHead, CampaignCard, PostCard, EventCard, ProgramCard, PageBanner, Pic, img } from "../site/Cards";
 import Icon from "../Icon";
 import Counter from "./Counter";
@@ -315,9 +315,9 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className="columns-2 md:columns-4 gap-4 [&>*]:mb-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {rows.filter((r) => r.kind === "image").map((r) => (
-              <figure key={r.id} className="block rounded-theme overflow-hidden reveal group bg-white shadow-sm"><Img src={r.url} alt={r.title} zoom sizes="(max-width: 768px) 50vw, 25vw" className="w-full h-auto cursor-zoom-in group-hover:opacity-90 transition" /></figure>
+              <figure key={r.id} className="rounded-theme overflow-hidden reveal group bg-white shadow-sm cursor-zoom-in"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" /></figure>
             ))}
           </div>
         </>
@@ -435,13 +435,13 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           {p.showVideos !== false && videos.some((v) => youtubeEmbed(v.url)) && (
             <div><h2 className="mb-6">Featured videos</h2>
-              <MediaShowcase brand="youtube" accent="#ff0000" openLabel="Watch on YouTube" items={videos.map((v) => ({ v, id: (youtubeEmbed(v.url) || "").match(/embed\/([\w-]{11})/)?.[1] })).filter((x) => x.id).map(({ v, id }) => ({ key: String(v.id), kind: "youtube" as const, title: v.title, url: id!, link: `https://www.youtube.com/watch?v=${id}` }))} />
+              <ReelSlider brand="youtube" reels={videos.map((v) => ({ v, id: (youtubeEmbed(v.url) || "").match(/embed\/([\w-]{11})/)?.[1] })).filter((x) => x.id).map(({ v, id }) => ({ key: String(v.id), yt: id!, caption: v.title, link: `https://www.youtube.com/watch?v=${id}` }))} />
             </div>
           )}
           {p.showPhotos !== false && images.length > 0 && (
             <div><h2 className="mb-6">Photo gallery</h2>
-              <div className="columns-2 md:columns-3 lg:columns-4 gap-4 [&>*]:mb-4">
-                {images.map((r) => <figure key={r.id} className="block rounded-theme overflow-hidden group relative reveal bg-white shadow-sm"><Img src={r.url} alt={r.title} zoom sizes="(max-width: 768px) 50vw, 25vw" className="w-full h-auto cursor-zoom-in" />{r.title && <figcaption className="px-3 py-2 text-sm text-muted">{r.title}</figcaption>}</figure>)}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {images.map((r) => <figure key={r.id} className="rounded-theme overflow-hidden group relative reveal bg-white shadow-sm cursor-zoom-in flex flex-col"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" />{r.title && <figcaption className="px-3 py-2 text-sm text-muted line-clamp-1">{r.title}</figcaption>}</figure>)}
               </div>
             </div>
           )}
@@ -648,10 +648,9 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 text-ink">
               {rows.map((m: any, i: number) => (
                 <div key={i} className="glow p-4 text-center reveal">
-                  <div className="relative w-20 h-20 mx-auto">
-                    <div className="absolute inset-0 rounded-full" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }} />
-                    {m.photo ? <Img src={m.photo} alt={m.name} sizes="128px" maxW={640} className="absolute inset-[3px] w-[calc(100%-6px)] h-[calc(100%-6px)] rounded-full object-cover bg-white" loading="lazy" />
-                      : <span className="absolute inset-[3px] rounded-full bg-surface grid place-items-center text-2xl font-head font-bold" style={{ color: colors[i % 4] }}>{String(m.name).trim().charAt(0).toUpperCase()}</span>}
+                  <div className="rounded-2xl p-[3px]" style={{ background: `linear-gradient(135deg, ${colors[i % 4]}, var(--c-highlight))` }}>
+                    {m.photo ? <Pic src={m.photo} alt={m.name} sizes="200px" className="rounded-[13px]" hover={false} />
+                      : <span className="aspect-[4/3] rounded-[13px] bg-surface grid place-items-center text-3xl font-head font-bold" style={{ color: colors[i % 4] }}>{String(m.name).trim().charAt(0).toUpperCase()}</span>}
                   </div>
                   <b className="block mt-3 text-[15px] leading-tight">{m.name}</b>
                   <span className="block text-xs text-primary font-semibold mt-1 line-clamp-2">{m.role || m.kind}</span>
@@ -764,7 +763,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
     case "quote":
       return (
         <div className="grid md:grid-cols-[auto_minmax(0,1fr)] gap-8 items-center max-w-5xl mx-auto reveal">
-          {p.image && <Img src={p.image} alt="" sizes="224px" maxW={640} className="w-40 h-40 md:w-56 md:h-56 rounded-full object-cover mx-auto shadow-xl ring-8 ring-primary/15" />}
+          {p.image && <div className="w-60 md:w-72 mx-auto rounded-3xl overflow-hidden shadow-xl ring-8 ring-primary/15"><Pic src={p.image} alt="" sizes="288px" hover={false} /></div>}
           <div>
             <QuoteIcon size={44} className="text-primary" />
             <blockquote className="text-xl md:text-3xl font-head font-semibold leading-snug mt-3">{p.quote}</blockquote>
@@ -805,7 +804,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             </div>
           </div>
           {videos.length ? (
-            <MediaShowcase brand="youtube" accent="#ff0000" openLabel="Watch on YouTube" items={videos.map((v) => ({ key: v.id, kind: "youtube" as const, title: v.title, date: v.published, url: v.id, vertical: !!v.short, link: v.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}` }))} />
+            <ReelSlider brand="youtube" reels={videos.map((v) => ({ key: v.id, yt: v.id, short: !!v.short, caption: v.title, link: v.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}` }))} />
           ) : (
             <a href={channelUrl} target="_blank" rel="noreferrer" className="relative block aspect-video rounded-[24px] overflow-hidden grid place-items-center text-white" style={{ background: "linear-gradient(135deg,#ff0000,#b20710)" }}>
               <span className="text-center"><SocialIcon name="youtube" size={56} /><b className="block mt-3 font-head text-xl">Watch CCRAF on YouTube</b></span>
@@ -860,13 +859,13 @@ export function TeamGrid({ rows }: { rows: any[] }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 text-ink">
       {rows.map((m, i) => (
-        <div key={m.id} className="flip h-[250px] sm:h-[330px] reveal" style={{ transitionDelay: `${(i % 8) * 50}ms` }}>
+        <div key={m.id} className="flip h-[290px] sm:h-[390px] reveal" style={{ transitionDelay: `${(i % 8) * 50}ms` }}>
           <div className="flip-inner">
             <div className="flip-face glow p-3 sm:p-6 flex flex-col items-center justify-center text-center overflow-hidden">
               <div className="absolute inset-x-0 top-0 h-16 sm:h-24 opacity-90" style={{ background: grads[i % 5] }} />
-              <div className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-full p-1 shadow-xl" style={{ background: grads[i % 5] }}>
-                {m.photo ? <Img src={m.photo} alt={m.name} sizes="256px" maxW={640} className="w-full h-full rounded-full object-cover object-top border-4 border-white bg-white" />
-                  : <span className="w-full h-full rounded-full bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
+              <div className="relative w-full max-w-[220px] rounded-2xl p-1 shadow-xl" style={{ background: grads[i % 5] }}>
+                {m.photo ? <Pic src={m.photo} alt={m.name} sizes="240px" className="rounded-xl bg-white" hover={false} />
+                  : <span className="aspect-[4/3] rounded-xl bg-white grid place-items-center text-3xl font-head font-extrabold"><span className="text-gradient">{initials(m.name)}</span></span>}
               </div>
               <h3 className="mt-3 sm:mt-4 text-[15px] sm:text-lg leading-tight">{m.name}</h3>
               <p className="text-xs sm:text-sm text-primary font-semibold mt-1 line-clamp-2">{m.role}</p>
