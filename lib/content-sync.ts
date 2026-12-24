@@ -7,7 +7,7 @@ import { TEAM_PHOTOS } from "./team-photos";
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 10;
+const VERSION = 11;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -131,6 +131,22 @@ async function syncContentInner(db: Client) {
     await ins("jobs", { title: "General Application – All Roles", kind: "Job", location: "Jaipur (Corporate Office) / Field / Remote", summary: "Full-time, part-time, contractual and volunteer engagements across programme, research, field, training, counselling, advocacy, admin and media roles.", description: "<p>No specific opening right now? Send us your profile and preferred role — we'll contact you when a matching position opens.</p>", active: true });
 
   if (current < 3) await v3(q, ins);
+  if (current < 11) {
+    // swap the old single "video" block for the YouTube gallery and give Instagram blocks real posts
+    const IG = ["DhSf9-Ti4lq", "DhP-K2UxQQJ", "DhNYy2WCIhf", "DhNX144xvu-", "DhFpa0pRBy8", "DhDH-0Qya1A", "DhDFUzCC08A", "Dfre4pNRdEH", "DfCb5ixSoTc", "De1D89VxvDw"].map((c) => `https://www.instagram.com/reel/${c}/`);
+    for (const pg of await q(`SELECT id, slug, sections FROM pages`)) {
+      let secs: any[] = []; try { secs = JSON.parse(String(pg.sections || "[]")); } catch { continue; }
+      if (!Array.isArray(secs)) continue;
+      let changed = false;
+      secs = secs.map((sec) => {
+        if (sec?.type === "video" && /youtube\.com\/@|youtube\.com\/(c|channel)\//.test(String(sec.props?.url || ""))) { changed = true; return { ...sec, type: "youtube", props: { eyebrow: "YouTube", title: sec.props?.title || "Stories in motion", subtitle: "Sessions, workshops and voices from the communities we work with.", limit: 12, bg: sec.props?.bg } }; }
+        if (sec?.type === "instagram" && !(sec.props?.postUrls || []).length) { changed = true; return { ...sec, props: { ...sec.props, postUrls: IG, limit: Math.max(Number(sec.props?.limit) || 0, 12) } }; }
+        return sec;
+      });
+      if (pg.slug === "media" && !secs.some((x) => x?.type === "youtube")) { secs.unshift({ id: "yt" + Date.now(), type: "youtube", props: { eyebrow: "YouTube", title: "Videos", subtitle: "Watch our sessions, campaigns and community stories.", limit: 15 } }); changed = true; }
+      if (changed) await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(secs), pg.id]);
+    }
+  }
   if (current < 10) await dedupe(q);
   if (current < 8) {
     // the scrolling ticker repeated the top-bar message — switch it off unless edited
