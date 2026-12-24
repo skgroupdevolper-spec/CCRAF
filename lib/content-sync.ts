@@ -1,13 +1,13 @@
 import type { Client, InValue } from "@libsql/client";
 import { IMG } from "./defaults";
-import { SYSTEM_PAGES } from "./system-pages";
+import { SYSTEM_PAGES, BEST_PRACTICES } from "./system-pages";
 import { v3 } from "./content-v3";
 import { TEAM_PHOTOS } from "./team-photos";
 
 // Versioned content upgrades. Runs on startup; safe to run many times.
 // - Adds any missing pages; refreshes pages the admin has never edited.
 // - Replaces "(sample)" placeholders with CCRAF's real team, testimonials and documents.
-const VERSION = 12;
+const VERSION = 13;
 
 const T = (name: string, role: string, groupName: string, bio: string) => ({ name, role, groupName, bio });
 export const TEAM = [
@@ -145,6 +145,14 @@ async function syncContentInner(db: Client) {
       });
       if (pg.slug === "media" && !secs.some((x) => x?.type === "youtube")) { secs.unshift({ id: "yt" + Date.now(), type: "youtube", props: { eyebrow: "YouTube", title: "Videos", subtitle: "Watch our sessions, campaigns and community stories.", limit: 15 } }); changed = true; }
       if (changed) await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(secs), pg.id]);
+    }
+  }
+  if (current < 13) {
+    // Best Practices page only had an (empty) documents list — give it real content unless the admin already changed it
+    for (const pg of await q(`SELECT id, sections FROM pages WHERE slug = 'best-practices'`)) {
+      let secs: any[] = []; try { secs = JSON.parse(String(pg.sections || "[]")); } catch {}
+      if (Array.isArray(secs) && secs.length <= 1 && (!secs[0] || secs[0].type === "publications"))
+        await q(`UPDATE pages SET sections = ? WHERE id = ?`, [JSON.stringify(BEST_PRACTICES.map((x, i) => ({ id: "bp" + i, ...x }))), pg.id]);
     }
   }
   if (current < 12) {

@@ -9,6 +9,19 @@ export type SysPage = { title: string; slug: string; subtitle?: string; bannerIm
 const cta = (title: string, text: string, buttonLabel = "Donate Now", buttonHref = "/donate", secondaryLabel = "Become a Volunteer", secondaryHref = "/join-now"): S =>
   ({ type: "cta", props: { title, text, buttonLabel, buttonHref, secondaryLabel, secondaryHref } });
 
+export const BEST_PRACTICES = [
+  { type: "cards", props: { eyebrow: "From the field", title: "Practices that work", subtitle: "Approaches we use and refine across schools, colleges and communities in Rajasthan.", columns: "3", items: [
+    { title: "Community-based & rights-based", text: "Every programme starts from local needs, working hand in hand with schools, colleges, women's groups, Panchayati Raj Institutions and local NGOs.", icon: "Users" },
+    { title: "Psycho-education in schools", text: "Interactive mental-health and life-skills sessions that help students manage stress, build confidence and ask for help.", icon: "Brain" },
+    { title: "Skills linked to livelihoods", text: "Tailoring and stitching training for women, connected to job linkages and income support.", icon: "HeartHandshake" },
+    { title: "Youth as changemakers", text: "Internships and youth-leadership activities that grow the next generation of community leaders.", icon: "GraduationCap" },
+    { title: "Evidence-informed design", text: "Feedback from headmasters, teachers and participants shapes how each session and programme improves.", icon: "BarChart3" },
+    { title: "Partnerships for scale", text: "Collaboration with government departments, foundations and institutions to take what works to more people.", icon: "Handshake" },
+  ] } },
+  { type: "publications", props: { eyebrow: "Documents", title: "Best-practice documents", kind: "Best Practices", bg: "soft" } },
+  { type: "cta", props: { title: "Want to bring these practices to your school or community?", text: "Partner with us or invite our team for a session.", buttonLabel: "Partner with us", buttonHref: "/join-as-a-partner", secondaryLabel: "Contact us", secondaryHref: "/contact" } },
+];
+
 export const SYSTEM_PAGES: SysPage[] = [
   {
     title: "Home", slug: "home", showBanner: false, sections: [
@@ -79,7 +92,7 @@ export const SYSTEM_PAGES: SysPage[] = [
   { title: "Support Transformation", slug: "causes", subtitle: "Choose a cause close to your heart. Every gift is tax-exempt under 80G and receipted instantly.", sections: [{ type: "causesList", props: { showFilters: true } }, { type: "donorWall", props: { eyebrow: "Wall of Kindness", title: "Hearts Behind the Change", subtitle: "Messages from people who gave.", limit: 12, showAmount: true, layout: "grid", bg: "soft" } }, { type: "faq", props: { title: "Donation FAQs", bg: "soft" } }] },
   { title: "Donate", slug: "donate", showBanner: false, sections: [{ type: "donateForm", props: { eyebrow: "Donate", title: "Your kindness,", highlight: "their tomorrow", subtitle: "Every rupee strengthens a young mind, empowers a woman or supports a family in crisis. Donations are eligible for tax exemption under Section 80G.", showTrust: true, padding: "compact" } }, { type: "donorWall", props: { eyebrow: "Join them", title: "Hearts Behind the Change", subtitle: "Leave a message with your gift — after a quick review it appears here.", limit: 12, showAmount: true, layout: "marquee", bg: "soft" } }] },
   { title: "Newsletter", slug: "newsletter", subtitle: "Quarterly updates from our programmes.", sections: [{ type: "publications", props: { kind: "Newsletter" } }, { type: "newsletter", props: { title: "Get the next edition by email", bg: "soft" } }] },
-  { title: "Best Practices", slug: "best-practices", subtitle: "What we've learned from the field.", sections: [{ type: "publications", props: { kind: "Best Practices" } }] },
+  { title: "Best Practices", slug: "best-practices", subtitle: "What we've learned from the field.", sections: BEST_PRACTICES },
   { title: "Publications", slug: "publications", subtitle: "Newsletters, best practices, reports and certificates.", sections: [{ type: "publications", props: {} }] },
   { title: "Events & Projects", slug: "events", subtitle: "Where our work comes alive — in classrooms, bastis and villages.", sections: [{ type: "eventsList", props: { showFilters: true } }] },
   { title: "Transforming Young Minds: Feedback & Testimonials", slug: "testimonials", subtitle: "What headmasters, teachers, professors and social workers say about our sessions.", sections: [{ type: "testimonials", props: {} }, { type: "video", props: { title: "Watch our work", url: "https://www.youtube.com/@centreforcraf", bg: "soft" } }] },

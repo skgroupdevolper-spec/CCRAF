@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
+    "@napi-rs/canvas": "^0.1.80",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "bcryptjs": "^3.0.3",
@@ -23,7 +24,7 @@
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
     "nodemailer": "^10.6.6",
-    "pdfjs-dist": "^4.10.38",
+    "pdfjs-dist": "^5.4.296",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -44,7 +44,14 @@ export default function Publications({ rows, showFilters = true }: { rows: Row[]
       )}
 
       {list.length === 0 ? (
-        <p className="text-center text-muted py-16">No publications match your search.</p>
+        rows.length === 0 ? (
+          <div className="card max-w-xl mx-auto p-8 md:p-10 text-center">
+            <span className="mx-auto w-16 h-16 rounded-2xl bg-gradient-brand text-white grid place-items-center"><BookOpen size={30} /></span>
+            <h3 className="mt-4 text-xl">Documents coming soon</h3>
+            <p className="text-muted mt-2">We&apos;re preparing these documents. Subscribe to our newsletter to get them as soon as they&apos;re published.</p>
+            <a href="/newsletter" className="btn btn-primary mt-5">Get updates</a>
+          </div>
+        ) : <p className="text-center text-muted py-16">No publications match your search.</p>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {list.map((r) => {

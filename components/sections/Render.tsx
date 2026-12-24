@@ -424,7 +424,7 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
           {p.showPhotos !== false && images.length > 0 && (
             <div><h2 className="mb-6">Photo gallery</h2>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {images.map((r) => <figure key={r.id} className="rounded-theme overflow-hidden group relative reveal bg-white shadow-sm cursor-zoom-in flex flex-col"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" />{r.title && <figcaption className="px-3 py-2 text-sm text-muted line-clamp-1">{r.title}</figcaption>}</figure>)}
+                {images.map((r) => <figure key={r.id} className="rounded-theme overflow-hidden group relative reveal bg-white shadow-sm cursor-zoom-in flex flex-col"><Pic src={r.url} alt={r.title} sizes="(max-width: 768px) 50vw, 25vw" />{r.title && <figcaption className="px-3 py-2.5 text-sm text-muted leading-snug" title={r.title}><span className="line-clamp-2">{r.title}</span></figcaption>}</figure>)}
               </div>
             </div>
           )}
@@ -442,8 +442,8 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
       return (
         <>
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
-          <div className={cx("grid gap-10 text-ink", p.showForm !== false && "lg:grid-cols-[minmax(0,1fr)_420px]")}>
-            <div className="space-y-4 stick">
+          <div className="grid gap-10 text-ink">
+            <div className="grid md:grid-cols-2 gap-4 items-start">
               {rows.length === 0 && <p className="text-muted">No open positions right now — send us a general application.</p>}
               {rows.map((j) => (
                 <details key={j.id} className="card p-6 group reveal">
@@ -462,10 +462,13 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
               ))}
             </div>
             {p.showForm !== false && (
-              <div id="apply" className="card p-6 md:p-8 stick scroll-mt-28">
-                <h2 className="text-2xl mb-1">Apply now</h2>
-                <p className="text-muted mb-5 text-[15px]">Tell us about yourself and we&apos;ll be in touch.</p>
-                <SmartForm kind={(q.type === "Internship" ? "internship" : p.formKind || "career") as any} compact />
+              <div id="apply" className="card p-6 md:p-10 scroll-mt-28 w-full">
+                <div className="text-center max-w-2xl mx-auto mb-8">
+                  <span className="eyebrow-pill">Apply</span>
+                  <h2 className="mt-3">Apply now</h2>
+                  <p className="text-muted mt-2">Tell us about yourself and we&apos;ll be in touch.</p>
+                </div>
+                <SmartForm kind={(q.type === "Internship" ? "internship" : p.formKind || "career") as any} />
               </div>
             )}
           </div>
@@ -756,6 +759,20 @@ async function Section({ s, q, page = "" }: { s: Sec; q: Query; page?: string })
       );
     case "video": {
       const embed = youtubeEmbed(p.url);
+      if (!embed) {
+        // a channel link (or empty) — show the latest channel videos instead of an empty placeholder
+        const { videos, channelUrl } = await fetchYouTube(8);
+        if (!videos.length) return null;
+        return (
+          <div className="reveal">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+              <h2>{p.title || "Watch our work"}</h2>
+              <a href={channelUrl} target="_blank" rel="noreferrer" className="btn btn-ghost !py-2.5 text-sm shrink-0">View channel</a>
+            </div>
+            <ReelSlider brand="youtube" reels={videos.map((v) => ({ key: v.id, yt: v.id, short: !!v.short, caption: v.title, link: v.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}` }))} />
+          </div>
+        );
+      }
       return (
         <div className="max-w-4xl mx-auto reveal">
           {p.title && <h2 className="text-center mb-8">{p.title}</h2>}

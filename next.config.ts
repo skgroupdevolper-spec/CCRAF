@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // Hostinger's build sandbox blocks loopback TCP between Turbopack and its loader workers
   experimental: { turbopackPluginRuntimeStrategy: "workerThreads" },
   devIndicators: false,
-  serverExternalPackages: ["@libsql/client", "libsql", "nodemailer", "bcryptjs"],
+  serverExternalPackages: ["@libsql/client", "libsql", "nodemailer", "bcryptjs", "pdfjs-dist", "@napi-rs/canvas"],
   images: { remotePatterns: [{ protocol: "https", hostname: "**" }], formats: ["image/webp"], minimumCacheTTL: 60 * 60 * 24 * 30, deviceSizes: [640, 828, 1200, 1920], imageSizes: [96, 256, 384] },
   // Old ccraf.com (WordPress) URLs → new pages, so existing links & Google results keep working
   async redirects() {
