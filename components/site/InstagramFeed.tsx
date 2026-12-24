@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Play, Heart, ExternalLink } from "lucide-react";
 import { SocialIcon } from "../Social";
-import MediaShowcase from "./MediaShowcase";
+import ReelSlider from "./ReelSlider";
 
 type P = { id: string; caption?: string; type: string; image?: string; video?: string; link: string; at: string };
 
@@ -36,8 +36,7 @@ export default function InstagramFeed({ handle, profileUrl, limit, pinned }: { h
     return (
       <div>
         {follow}
-        <MediaShowcase brand="instagram" accent="#ee2a7b" openLabel="Open on Instagram"
-          items={posts.slice(0, Math.max(limit, 12)).map((p) => ({ key: p.id, kind: "ig-media" as const, title: p.caption?.slice(0, 160), date: p.at, thumb: p.image, url: p.type === "VIDEO" && p.video ? p.video : p.image || "", isVideo: p.type === "VIDEO" && !!p.video, link: p.link }))} />
+        <ReelSlider reels={posts.slice(0, Math.max(limit, 12)).map((p) => ({ key: p.id, link: p.link, image: p.image, video: p.video, caption: p.caption?.slice(0, 160), isVideo: p.type === "VIDEO" }))} />
       </div>
     );
 
@@ -47,8 +46,7 @@ export default function InstagramFeed({ handle, profileUrl, limit, pinned }: { h
     return (
       <div>
         {follow}
-        <MediaShowcase brand="instagram" accent="#ee2a7b" openLabel="Open on Instagram"
-          items={embeds.map((e, k) => ({ key: e.id, kind: "ig-embed" as const, title: e.kind === "reel" ? `Reel ${k + 1}` : `Post ${k + 1}`, url: `${e.kind}/${e.id}`, isVideo: e.kind === "reel", link: `https://www.instagram.com/${e.kind}/${e.id}/` }))} />
+        <ReelSlider reels={embeds.map((e) => ({ key: e.id, embed: `${e.kind}/${e.id}`, isVideo: e.kind === "reel", link: `https://www.instagram.com/${e.kind}/${e.id}/` }))} />
       </div>
     );
 

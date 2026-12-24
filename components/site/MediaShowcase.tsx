@@ -14,6 +14,7 @@ export type ShowItem = {
   url: string;        // youtube id, instagram embed path, or media url
   link: string;       // open on YouTube / Instagram
   isVideo?: boolean;
+  vertical?: boolean; // YouTube Shorts / reels: 9:16
 };
 
 const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -33,23 +34,45 @@ export default function MediaShowcase({ items, accent, brand, openLabel }: { ite
 
   const stage = (() => {
     if (cur.kind === "youtube") {
-      return playing ? (
-        <iframe key={cur.url} className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${cur.url}?autoplay=1&rel=0&modestbranding=1`} title={cur.title || "YouTube video"}
+      const poster = cur.vertical ? `https://i.ytimg.com/vi/${cur.url}/oar2.jpg` : `https://i.ytimg.com/vi/${cur.url}/maxresdefault.jpg`;
+      const player = playing ? (
+        <iframe key={cur.url} className="absolute inset-0 w-full h-full" src={`https://www.youtube-nocookie.com/embed/${cur.url}?autoplay=1&rel=0&modestbranding=1&playsinline=1`} title={cur.title || "YouTube video"}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
       ) : (
         <button type="button" onClick={() => setPlaying(true)} className="absolute inset-0 group" aria-label={`Play ${cur.title || "video"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`https://i.ytimg.com/vi/${cur.url}/maxresdefault.jpg`} onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${cur.url}/hqdefault.jpg`; }}
-            alt={cur.title || ""} className="w-full h-full object-cover" loading="eager" decoding="async" />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+          <img src={poster} onError={(e) => { (e.target as HTMLImageElement).src = `https://i.ytimg.com/vi/${cur.url}/hqdefault.jpg`; }} alt={cur.title || ""} className="w-full h-full object-cover" loading="eager" decoding="async" />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
           <span className="absolute inset-0 grid place-items-center">
-            <span className="w-20 h-20 md:w-24 md:h-24 rounded-full grid place-items-center text-white shadow-2xl group-hover:scale-110 transition" style={{ background: accent }}><Play size={38} fill="currentColor" className="ml-1" /></span>
+            <span className="w-20 h-20 rounded-full grid place-items-center text-white shadow-2xl group-hover:scale-110 transition" style={{ background: accent }}><Play size={36} fill="currentColor" className="ml-1" /></span>
           </span>
-          <span className="absolute left-0 right-0 bottom-0 p-4 md:p-6 text-left text-white">
-            {cur.date && <span className="text-xs opacity-80">{fmt(cur.date)}</span>}
-            <b className="block font-head text-lg md:text-2xl leading-snug line-clamp-2">{cur.title}</b>
-          </span>
+          {!cur.vertical && (
+            <span className="absolute left-0 right-0 bottom-0 p-4 md:p-6 text-left text-white">
+              {cur.date && <span className="text-xs opacity-80">{fmt(cur.date)}</span>}
+              <b className="block font-head text-lg md:text-2xl leading-snug line-clamp-2">{cur.title}</b>
+            </span>
+          )}
         </button>
+      );
+      if (!cur.vertical) return player;
+      // vertical Short: tall centred player on a blurred copy of itself, title beside it
+      return (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={poster} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-70" />
+          <span className="absolute inset-0 bg-black/45" />
+          <div className="absolute inset-0 flex items-center justify-center md:justify-between gap-8 md:px-14">
+            <div className="hidden md:block flex-1 max-w-sm text-white">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest rounded-full px-3 py-1" style={{ background: accent }}>Short</span>
+              {cur.date && <span className="block text-sm opacity-80 mt-4">{fmt(cur.date)}</span>}
+              <b className="block font-head text-2xl leading-snug mt-1 line-clamp-4">{cur.title}</b>
+            </div>
+            <div className="relative h-full py-4 md:py-6 aspect-[9/16] max-w-full">
+              <div className="relative h-full w-full rounded-[22px] overflow-hidden shadow-2xl ring-1 ring-white/20">{player}</div>
+            </div>
+            <div className="hidden md:block flex-1 max-w-sm" />
+          </div>
+        </>
       );
     }
     if (cur.kind === "ig-embed") return <iframe key={cur.url} src={`https://www.instagram.com/${cur.url}/embed/captioned/`} className="absolute inset-0 w-full h-full bg-white" title="Instagram post" loading="lazy" />;
@@ -59,7 +82,7 @@ export default function MediaShowcase({ items, accent, brand, openLabel }: { ite
       : <img key={cur.url} src={cur.url} alt={cur.title || "Instagram post"} className="absolute inset-0 w-full h-full object-contain bg-black/5" />;
   })();
 
-  const ratio = brand === "instagram" ? (cur.kind === "ig-embed" ? "aspect-[4/5] md:aspect-[16/11]" : "aspect-[4/5] md:aspect-[16/10]") : "aspect-video";
+  const ratio = brand === "instagram" ? (cur.kind === "ig-embed" ? "aspect-[4/5] md:aspect-[16/11]" : "aspect-[4/5] md:aspect-[16/10]") : cur.vertical ? "h-[min(82vh,620px)] md:h-[600px]" : "aspect-video";
 
   return (
     <div className="text-ink" onTouchStart={(e) => (touch.current = e.touches[0].clientX)} onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - touch.current; if (Math.abs(d) > 60 && !playing) go(d < 0 ? 1 : -1); }}>
@@ -76,7 +99,7 @@ export default function MediaShowcase({ items, accent, brand, openLabel }: { ite
 
       <div className="flex items-start justify-between gap-3 mt-4">
         <div className="min-w-0">
-          {cur.kind !== "youtube" && cur.title && <p className="text-sm text-muted line-clamp-2">{cur.title}</p>}
+          {(cur.kind !== "youtube" || cur.vertical) && cur.title && <p className={cx("text-sm text-muted line-clamp-2", cur.vertical && "md:hidden")}>{cur.title}</p>}
           {cur.kind === "youtube" && playing && <b className="font-head line-clamp-1">{cur.title}</b>}
         </div>
         <a href={cur.link} target="_blank" rel="noreferrer" className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: accent }}>{openLabel} <ExternalLink size={14} /></a>
@@ -87,10 +110,10 @@ export default function MediaShowcase({ items, accent, brand, openLabel }: { ite
           <div className="grid grid-cols-3 gap-3 md:gap-4">
             {strip.map((k) => {
               const it = items[k];
-              const th = it.kind === "youtube" ? `https://i.ytimg.com/vi/${it.url}/hqdefault.jpg` : it.thumb;
+              const th = it.kind === "youtube" ? `https://i.ytimg.com/vi/${it.url}/${it.vertical ? "oar2" : "hqdefault"}.jpg` : it.thumb;
               return (
                 <button key={it.key} type="button" onClick={() => pick(k)} className="group text-left min-w-0" aria-label={`Show ${it.title || "item"}`}>
-                  <span className={cx("relative block rounded-2xl overflow-hidden bg-black/5 ring-2 ring-transparent group-hover:ring-[color:var(--ac)] transition", brand === "youtube" ? "aspect-video" : "aspect-square")} style={{ ["--ac" as any]: accent }}>
+                  <span className={cx("relative block rounded-2xl overflow-hidden bg-black/5 ring-2 ring-transparent group-hover:ring-[color:var(--ac)] transition", brand === "youtube" ? (it.vertical ? "aspect-[3/4]" : "aspect-video") : "aspect-square")} style={{ ["--ac" as any]: accent }}>
                     {th
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={th} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />

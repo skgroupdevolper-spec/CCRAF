@@ -1,0 +1,67 @@
+"use client";
+// Instagram-style reel slider: tall 9:16 cards, 3 at a time on desktop (2 on tablet, 1.2 on phones).
+// Arrows / swipe move one page. Works with live API posts or with pinned reel links (Instagram embed).
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Play, ExternalLink } from "lucide-react";
+import { cx } from "@/lib/utils";
+
+export type Reel = { key: string; link: string; embed?: string; image?: string; video?: string; caption?: string; isVideo?: boolean };
+
+export default function ReelSlider({ reels }: { reels: Reel[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0);
+  const [pages, setPages] = useState(1);
+  const [playing, setPlaying] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = track.current; if (!el) return;
+    const upd = () => { setPages(Math.max(1, Math.round(el.scrollWidth / el.clientWidth))); setPage(Math.round(el.scrollLeft / el.clientWidth)); };
+    upd(); el.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd);
+    return () => { el.removeEventListener("scroll", upd); window.removeEventListener("resize", upd); };
+  }, [reels.length]);
+  const go = (d: number) => { const el = track.current; if (el) el.scrollBy({ left: d * el.clientWidth, behavior: "smooth" }); };
+  if (!reels.length) return null;
+
+  return (
+    <div className="relative text-ink">
+      <div ref={track} className="flex gap-4 md:gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth pb-2">
+        {reels.map((r) => (
+          <article key={r.key} className="reel-card snap-start shrink-0 w-[78%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]">
+            <div className="relative aspect-[9/16] rounded-[26px] overflow-hidden bg-black shadow-[0_20px_40px_-22px_rgba(0,0,0,.6)] ring-1 ring-black/5">
+              {r.embed ? (
+                // Instagram embed: header is shifted out of view so the reel fills the tall card
+                <iframe src={`https://www.instagram.com/${r.embed}/embed/`} title="Instagram reel" loading="lazy" scrolling="no"
+                  className="absolute left-0 w-full border-0 bg-white" style={{ top: -56, height: "calc(100% + 56px + 190px)" }} allow="autoplay; encrypted-media; picture-in-picture" />
+              ) : playing === r.key && r.video ? (
+                <video src={r.video} poster={r.image} autoPlay controls playsInline className="absolute inset-0 w-full h-full object-cover" />
+              ) : (
+                <button type="button" onClick={() => (r.video ? setPlaying(r.key) : window.open(r.link, "_blank"))} className="absolute inset-0 group" aria-label="Play reel">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {r.image && <img src={r.image} alt={r.caption?.slice(0, 80) || "Instagram post"} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition duration-700" />}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/10" />
+                  {r.isVideo && <span className="absolute inset-0 grid place-items-center"><span className="w-16 h-16 rounded-full bg-white/25 backdrop-blur text-white grid place-items-center group-hover:scale-110 transition"><Play size={26} fill="currentColor" className="ml-1" /></span></span>}
+                  {r.caption && <span className="absolute left-0 right-0 bottom-0 p-4 text-left text-white text-sm leading-snug line-clamp-3">{r.caption}</span>}
+                </button>
+              )}
+              <a href={r.link} target="_blank" rel="noreferrer" aria-label="Open on Instagram" className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-white/90 text-ink grid place-items-center shadow hover:scale-110 transition"><ExternalLink size={15} /></a>
+            </div>
+          </article>
+        ))}
+      </div>
+      {pages > 1 && (
+        <>
+          <button type="button" onClick={() => go(-1)} disabled={page === 0} aria-label="Previous reels" className="hidden md:grid absolute -left-5 top-[45%] -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white shadow-xl place-items-center disabled:opacity-0 transition hover:scale-105"><ChevronLeft /></button>
+          <button type="button" onClick={() => go(1)} disabled={page >= pages - 1} aria-label="Next reels" className="hidden md:grid absolute -right-5 top-[45%] -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-white shadow-xl place-items-center disabled:opacity-0 transition hover:scale-105"><ChevronRight /></button>
+          <div className="flex justify-center items-center gap-3 mt-5">
+            <button type="button" onClick={() => go(-1)} aria-label="Previous" className="md:hidden w-10 h-10 rounded-full bg-white shadow grid place-items-center"><ChevronLeft size={18} /></button>
+            {Array.from({ length: pages }).map((_, k) => (
+              <button key={k} type="button" aria-label={`Page ${k + 1}`} onClick={() => track.current?.scrollTo({ left: k * track.current.clientWidth, behavior: "smooth" })}
+                className={cx("h-2 rounded-full transition-all", k === page ? "w-7" : "w-2 bg-black/20")} style={k === page ? { background: "linear-gradient(90deg,#f9ce34,#ee2a7b,#6228d7)" } : undefined} />
+            ))}
+            <button type="button" onClick={() => go(1)} aria-label="Next" className="md:hidden w-10 h-10 rounded-full bg-white shadow grid place-items-center"><ChevronRight size={18} /></button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

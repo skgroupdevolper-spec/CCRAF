@@ -2,7 +2,7 @@ import "server-only";
 import { getSettings } from "./settings";
 
 // Latest videos from the YouTube channel's public RSS feed (no API key needed), cached for 30 minutes.
-export type YtVideo = { id: string; title: string; published: string; description?: string };
+export type YtVideo = { id: string; title: string; published: string; description?: string; short?: boolean };
 export const DEFAULT_CHANNEL = "UCjycjvL9VVV6qJl3yTS-_3w"; // @centreforcraf
 const g = globalThis as unknown as { __yt?: Record<string, { at: number; videos: YtVideo[] }> };
 const dec = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -25,7 +25,7 @@ export async function fetchYouTube(limit = 15): Promise<{ videos: YtVideo[]; cha
   const cfg = s.youtube || {};
   const channelUrl = s.social?.youtube || "https://www.youtube.com/@centreforcraf";
   const channelId = await resolveChannel(cfg.channelId || channelUrl);
-  const extra: YtVideo[] = ((cfg.videos || []) as string[]).map((u) => ({ id: ytId(u), title: "", published: "" })).filter((v) => v.id);
+  const extra: YtVideo[] = ((cfg.videos || []) as string[]).map((u) => ({ id: ytId(u), title: "", published: "", short: /shorts\//.test(u) })).filter((v) => v.id);
   g.__yt ||= {};
   const hit = g.__yt[channelId];
   let videos: YtVideo[] = hit && Date.now() - hit.at < 30 * 60_000 ? hit.videos : [];
@@ -37,6 +37,7 @@ export async function fetchYouTube(limit = 15): Promise<{ videos: YtVideo[]; cha
         title: dec((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || ""),
         published: (e.match(/<published>([^<]+)<\/published>/) || [])[1] || "",
         description: dec((e.match(/<media:description>([\s\S]*?)<\/media:description>/) || [])[1] || "").slice(0, 220),
+        short: /youtube\.com\/shorts\//.test((e.match(/<link rel="alternate" href="([^"]+)"/) || [])[1] || ""),
       })).filter((v) => v.id);
       if (videos.length) g.__yt[channelId] = { at: Date.now(), videos };
       else if (hit) videos = hit.videos; // keep the last good list

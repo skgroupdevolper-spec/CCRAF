@@ -77,6 +77,8 @@ function Divider({ kind }: { kind: string }) {
   return <svg aria-hidden className="absolute bottom-0 inset-x-0 w-full h-8 md:h-12 text-bg pointer-events-none" viewBox="0 0 1440 60" preserveAspectRatio="none" fill="currentColor"><path d={d} /></svg>;
 }
 
+const personInitials = (n: string) => n.replace(/^(Dr\.?|Prof\.?|Sh\.?|Shri|Smt\.?|Shrimati|Ms\.?|Mrs\.?|Mr\.?|Er\.?)\s+/i, "").replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-Za-z\u0900-\u097F]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "★";
+
 async function Section({ s, q }: { s: Sec; q: Query }) {
   const p = s.props || {};
   const light = ["primary", "secondary", "accent", "gradient", "dark"].includes(p.bg) || !!p.bgImage;
@@ -200,10 +202,12 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 text-ink">
             {rows.map((r, i) => <ProgramCard key={r.id} p={r} i={i} />)}
-            <Link href="/donate" className="relative rounded-[28px] p-7 overflow-hidden bg-gradient-brand text-white flex flex-col justify-between reveal min-h-[340px] hover:-translate-y-1 transition">
+            <Link href="/donate" className="group relative rounded-[28px] p-7 overflow-hidden text-white flex flex-col justify-between reveal min-h-[340px] hover:-translate-y-1 transition shadow-lg">
+              <Img src={p.donateImage || "https://ccraf.com/wp-content/uploads/2026/05/IMG_9031-scaled.jpg"} alt="" sizes="(max-width: 1024px) 100vw, 33vw" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(160deg, color-mix(in srgb, var(--c-primary) 82%, transparent) 0%, color-mix(in srgb, var(--c-accent) 70%, transparent) 50%, color-mix(in srgb, var(--c-highlight) 88%, transparent) 100%)" }} />
               <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full bg-white/15 blob" />
-              <Heart size={34} fill="currentColor" />
-              <div><h3 className="text-2xl">Fuel all five programmes</h3><p className="text-white/85 mt-2">A general gift goes where it is needed most.</p><span className="btn btn-white mt-5">Donate now</span></div>
+              <span className="relative w-14 h-14 rounded-2xl bg-white/20 backdrop-blur grid place-items-center"><Heart size={28} fill="currentColor" /></span>
+              <div className="relative"><h3 className="text-2xl">Fuel all five programmes</h3><p className="text-white/85 mt-2">A general gift goes where it is needed most.</p><span className="btn btn-white mt-5">Donate now</span></div>
             </Link>
           </div>
         </>
@@ -260,12 +264,16 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
           <SectionHead eyebrow={p.eyebrow} title={p.title} subtitle={p.subtitle} />
           <div className="text-ink"><Carousel>
             {rows.map((t, i) => (
-              <figure key={t.id} className="glow p-7 relative text-ink h-full" >
+              <figure key={t.id} className="glow p-7 relative text-ink h-full flex flex-col" >
                 <QuoteIcon className="absolute top-5 right-5 text-primary/15" size={56} />
-                <blockquote className="text-[1.05rem] leading-relaxed">{t.quote}</blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  {t.photo ? <Img src={t.photo} alt="" sizes="96px" maxW={640} className="w-12 h-12 rounded-full object-cover" /> : <span className="w-12 h-12 rounded-full bg-gradient-brand text-white grid place-items-center font-bold">{String(t.name).charAt(0)}</span>}
-                  <span><b className="block">{t.name}</b><span className="text-sm text-muted">{t.role}</span></span>
+                <blockquote className="text-[1.05rem] leading-relaxed pr-8 flex-1">{t.quote}</blockquote>
+                <figcaption className="mt-6 pt-5 border-t border-black/5 flex items-center gap-3">
+                  <span className="shrink-0 w-14 h-14 rounded-full p-[3px] bg-gradient-brand shadow-md">
+                    {t.photo ? <Img src={t.photo} alt="" sizes="112px" maxW={640} className="w-full h-full rounded-full object-cover bg-white" />
+                      : t.icon ? <span className="w-full h-full rounded-full bg-white grid place-items-center text-primary"><Icon name={t.icon} size={24} /></span>
+                      : <span className="w-full h-full rounded-full bg-white grid place-items-center font-head font-extrabold text-lg"><span className="text-gradient">{personInitials(String(t.name))}</span></span>}
+                  </span>
+                  <span className="min-w-0"><b className="block leading-tight">{t.name}</b><span className="block text-sm text-muted leading-snug mt-0.5">{t.role}</span></span>
                 </figcaption>
               </figure>
             ))}
@@ -797,7 +805,7 @@ async function Section({ s, q }: { s: Sec; q: Query }) {
             </div>
           </div>
           {videos.length ? (
-            <MediaShowcase brand="youtube" accent="#ff0000" openLabel="Watch on YouTube" items={videos.map((v) => ({ key: v.id, kind: "youtube" as const, title: v.title, date: v.published, url: v.id, link: `https://www.youtube.com/watch?v=${v.id}` }))} />
+            <MediaShowcase brand="youtube" accent="#ff0000" openLabel="Watch on YouTube" items={videos.map((v) => ({ key: v.id, kind: "youtube" as const, title: v.title, date: v.published, url: v.id, vertical: !!v.short, link: v.short ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}` }))} />
           ) : (
             <a href={channelUrl} target="_blank" rel="noreferrer" className="relative block aspect-video rounded-[24px] overflow-hidden grid place-items-center text-white" style={{ background: "linear-gradient(135deg,#ff0000,#b20710)" }}>
               <span className="text-center"><SocialIcon name="youtube" size={56} /><b className="block mt-3 font-head text-xl">Watch CCRAF on YouTube</b></span>
