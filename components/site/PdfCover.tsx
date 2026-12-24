@@ -8,7 +8,7 @@ const KEY = (u: string) => "pdfcover:v1:" + u;
 
 async function render(url: string): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
   const doc = await pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: true, rangeChunkSize: 65536 }).promise;
   try {
     const page = await doc.getPage(1);
